@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmic Abe &amp; Friends</title>
+<meta name="claude:search" content="An interactive picture-book comic where a boy and his cartoon planet friends travel across the solar system to find Pluto. Readers tap through each page as characters appear and speech bubbles pop in, with an optional read-aloud voice. Includes a bonus section of planet fact cards. Like a click-through storybook or motion comic for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+/* VOICE: playful, warm, for 6–9 year olds reading with a grown-up
+   IDEA: a picture book you page through on a night sky, like the deck it came from
+   PICTURE: the comic page itself fills the screen; bubbles pop in tap by tap
+   COLOUR and TYPE: deep night navy, the title's sky blue #00B0F0, sun yellow; Fredoka UI, Comic Sans/Comic Neue in bubbles
+   LAYOUT: stage centred at 16:9, big round controls under it, start and end cards over the stage */
+:root{color-scheme:dark;--bg:#070b24;--bg2:#121a45;--ink:#eef3ff;--sky:#00b0f0;--sun:#ffc21a;--muted:#a9b5e0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d2a6e 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:10px max(2vw,12px) 6px;flex:none}
+.brand{font-weight:700;font-size:20px;color:var(--sky);letter-spacing:.2px;white-space:nowrap}
+.brand b{color:var(--sun);font-weight:700}
+.chap{color:var(--muted);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ibtn{width:44px;height:44px;border-radius:50%;border:2px solid #2b3a85;background:#141d52;display:grid;place-items:center;cursor:pointer;flex:none}
+.ibtn:hover{border-color:var(--sky)}
+.ibtn[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#04122e}
+.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+</style>
+<header class="top">
+  <div class="brand">Cosmic Abe <b>&amp;</b> Friends</div>
+  <div class="chap" id="chap">Chapter 1: Finding Pluto</div>
+  <a class="ibtn" href="../" title="3D version" aria-label="Open the 3D version" style="width:auto;padding:0 14px;text-decoration:none;font-weight:600;font-size:15px;color:inherit">3D</a>
+  <button class="ibtn" id="home" title="Back to the cover" aria-label="Back to the cover"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  <button class="ibtn" id="voice" title="Read to me" aria-label="Read to me" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  <button class="ibtn" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</header>
+
+<style>
+.wrap{flex:1;display:grid;place-items:center;align-content:center;gap:18px;padding:4px max(2vw,8px);min-height:0}
+.stage{position:relative;width:min(96vw,calc((100dvh - 150px)*16/9));aspect-ratio:16/9;container-type:inline-size;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #1e2a6a,0 18px 60px #000a;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene img{position:absolute;display:block;pointer-events:none;will-change:transform,opacity}
+.ov{position:absolute;pointer-events:none}
+.ov .in{position:absolute;inset:0}
+.ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ov path,.ov rect{vector-effect:non-scaling-stroke;stroke-width:.12cqw}
+.tx{position:absolute;display:flex;flex-direction:column;overflow:hidden;font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Comic Sans","Trebuchet MS",sans-serif;line-height:1.18;color:#000}
+.tx p{margin:0;white-space:pre-wrap}
+.bubble .in,.caption .in{pointer-events:auto;cursor:pointer}
+.text .tx{overflow:visible;text-shadow:.15cqw .15cqw .25cqw #0008}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage" role="region" aria-label="Comic page. Tap the right side to go on, the left side to go back." tabindex="0">
+    <div id="live" class="sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+  </div>
+</main>
+
+<style>
+.card{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#0000 30%,#050a26e6 78%);z-index:5;cursor:default;padding:3cqw}
+.card .box{align-self:end;text-align:center;display:grid;gap:1.2cqw;justify-items:center;margin-bottom:2cqw}
+.card h1{margin:0;font-size:clamp(22px,4.2cqw,52px);line-height:1.05;color:#fff;text-wrap:balance;text-shadow:0 3px 14px #000}
+.card p{margin:0;font-size:clamp(14px,1.9cqw,22px);color:#d9e2ff;text-shadow:0 2px 8px #000}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.big{border:0;border-radius:999px;padding:12px 26px;min-height:48px;font-weight:700;font-size:clamp(16px,2cqw,22px);cursor:pointer;background:var(--sun);color:#2a1a00;box-shadow:0 5px 0 #b37f00;transition:transform .1s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b37f00}
+.big.alt{background:#e8f1ff;color:#0d1a4d;box-shadow:0 5px 0 #8794c4}
+.card.cover{background:none;place-items:end;padding:0}
+.card.cover .box{position:absolute;right:2.2cqw;bottom:2.2cqw;margin:0}
+.card.cover .row{flex-direction:column;align-items:stretch;gap:1cqw}
+.card.cover .big{font-size:clamp(14px,1.8cqw,22px);padding:10px 20px}
+.wrap>.card{position:static;background:none;padding:0 12px;width:100%;display:flex;justify-content:center}
+.wrap>.card .box,.wrap>.card.cover .box{position:static;margin:0;gap:12px}
+.wrap>.card.cover .row{flex-direction:row}
+.wrap>.card h1{font-size:28px}.wrap>.card p{font-size:17px}.wrap>.card .big{font-size:18px}
+</style>
+
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:14px;padding:8px max(2vw,12px) 14px;justify-content:center}
+.nav{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;background:var(--sky);color:#03122f;box-shadow:0 5px 0 #0074a3;flex:none}
+.nav:active{transform:translateY(3px);box-shadow:0 2px 0 #0074a3}
+.nav.back{background:#263474;color:#fff;box-shadow:0 5px 0 #121a45;width:54px;height:54px}
+.nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.nav:disabled{opacity:.35;cursor:default}
+.prog{flex:1;max-width:560px;display:grid;gap:4px}
+.prog input{width:100%;accent-color:var(--sun);height:28px;cursor:pointer}
+.plabel{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.plabel b{color:var(--ink);font-weight:600}
+.jump{background:none;border:0;color:var(--sun);cursor:pointer;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:600px){.brand{font-size:17px}.chap{display:none}.nav{width:56px;height:56px}.nav.back{width:48px;height:48px}.bar{gap:10px}}
+@media (max-height:480px){.top{padding-block:4px}.bar{padding-block:4px 6px}.stage{width:min(96vw,calc((100dvh - 120px)*16/9))}}
+</style>
+<nav class="bar" aria-label="Page controls">
+  <button class="nav back" id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="prog">
+    <input type="range" id="slider" min="1" max="102" value="1" aria-label="Choose a page">
+    <div class="plabel"><span>Page <b id="pnum">1</b> of 102</span><button class="jump" id="facts">Space facts</button></div>
+  </div>
+  <button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<script src="comic-data.js"></script>
+<script>
+{
+const D = window.COMIC || [];
+const stage = document.getElementById('stage');
+const live = document.getElementById('live');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FACTS = 76;            // index of slide 77, the bonus solar-system section
+const LAST = D.length - 1;
+let cur = 0, step = 0, scene = null, els = [], busy = [], speakOn = false, card = null;
+
+const store = {
+  get(k){ try{ return localStorage.getItem('abe.'+k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem('abe.'+k, v) }catch(e){} }
+};
+speakOn = store.get('voice') === '1';
+
+/* ---------- path helpers for motion-path animations ---------- */
+const svgNS = 'http://www.w3.org/2000/svg';
+const meas = document.createElementNS(svgNS,'svg');
+meas.setAttribute('style','position:absolute;width:0;height:0;visibility:hidden');
+document.body.appendChild(meas);
+function samplePath(p){
+  const toks = p.match(/[MLCZmlcz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [];
+  let d = '', n = 0;
+  for (const t of toks){
+    if (/^[A-Za-z]$/.test(t)) d += ' ' + t.toUpperCase();
+    else { d += ' ' + (parseFloat(t) * 1000 * (n % 2 ? 0.5625 : 1)).toFixed(3); n++; }
+  }
+  const el = document.createElementNS(svgNS,'path');
+  el.setAttribute('d', d.trim()); meas.appendChild(el);
+  const L = el.getTotalLength(), pts = [];
+  for (let i = 0; i <= 30; i++){ const q = el.getPointAtLength(L * i / 30); pts.push([q.x/10, q.y/10]); }
+  el.remove();
+  return pts; // in cqw
+}
+const tr = pt => `translate(${pt[0].toFixed(3)}cqw,${pt[1].toFixed(3)}cqw)`;
+
+/* ---------- state of one element at a step ---------- */
+function stateAt(fx, k){
+  const firstVis = fx.find(e => e.cls === 'entr' || e.cls === 'exit');
+  let v = !(firstVis && firstVis.cls === 'entr'), off = null;
+  for (const e of fx){
+    if (e.step > k) break;
+    if (e.cls === 'entr') v = true;
+    else if (e.cls === 'exit') v = false;
+    else if (e.cls === 'path'){ const pts = e.pts || (e.pts = samplePath(e.path)); off = e.rev ? null : pts[pts.length-1]; }
+  }
+  return {v, off};
+}
+
+/* ---------- build overlays (speech bubbles, captions, narration) ---------- */
+const FS = sz => (sz || 1800) * 0.00104167; // hundredths of a point -> cqw
+function textBox(o){
+  const tx = document.createElement('div'); tx.className = 'tx';
+  const wE = o.w / 100 * 12192000, hE = o.h / 100 * 6858000;
+  let [l,t,r,b] = o.ins.map((v,i) => v / (i % 2 ? hE : wE) * 100);
+  if (o.type === 'bubble'){ l += 14.6; r += 14.6; t += 14.6; b += 14.6; }
+  Object.assign(tx.style, {left:l+'%', right:r+'%', top:t+'%', bottom:b+'%',
+    justifyContent: o.anchor === 'ctr' ? 'center' : o.anchor === 'b' ? 'flex-end' : 'flex-start'});
+  if (o.type === 'text') { tx.style.overflow = 'visible'; if (o.wrap === 'none') { tx.style.left = '-20%'; tx.style.right = '-20%'; } }
+  tx.style.setProperty('--k', o.scale || 1);
+  let spoken = [];
+  for (const p of o.paras){
+    const el = document.createElement('p');
+    el.style.textAlign = ({ctr:'center', r:'right', just:'justify'})[p.a] || (o.type === 'text' ? 'center' : 'left');
+    let line = '';
+    for (const r of p.r){
+      if (r.t === '\n'){ el.appendChild(document.createElement('br')); continue; }
+      const s = document.createElement('span');
+      s.textContent = r.t || '​';
+      s.style.fontSize = `calc(var(--k) * ${FS(r.sz).toFixed(3)}cqw)`;
+      if (r.c) s.style.color = '#' + r.c;
+      if (r.b) s.style.fontWeight = '700';
+      if (r.i) s.style.fontStyle = 'italic';
+      el.appendChild(s); line += r.t;
+    }
+    if (line.trim()) spoken.push(line.trim()); else el.style.overflow = "hidden", el.style.height = `calc(var(--k) * ${(FS(p.r[0] && p.r[0].sz) * 0.45).toFixed(3)}cqw)`;
+    tx.appendChild(el);
+  }
+  tx.dataset.say = spoken.join(' ');
+  return tx;
+}
+function bubblePath(adj){
+  const tx = 500 + adj[0] / 100, ty = 500 + adj[1] / 100;
+  const th = Math.atan2(ty - 500, tx - 500), a = 11 * Math.PI / 180;
+  const p1 = [500 + 500 * Math.cos(th - a), 500 + 500 * Math.sin(th - a)];
+  const p2 = [500 + 500 * Math.cos(th + a), 500 + 500 * Math.sin(th + a)];
+  return `M${p1[0].toFixed(1)},${p1[1].toFixed(1)} L${tx.toFixed(1)},${ty.toFixed(1)} L${p2[0].toFixed(1)},${p2[1].toFixed(1)} A500,500 0 1 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}Z`;
+}
+function overlay(o){
+  const d = document.createElement('div'); d.className = 'ov ' + o.type;
+  Object.assign(d.style, {left:o.x+'%', top:o.y+'%', width:o.w+'%', height:o.h+'%'});
+  if (o.rot) d.style.transform = `rotate(${o.rot}deg)`;
+  const inn = document.createElement('div'); inn.className = 'in'; d.appendChild(inn);
+  const fill = o.fill ? '#' + o.fill : '#fff', line = o.line === 'none' ? 'none' : (o.line ? '#' + o.line : '#41719c');
+  if (o.type === 'bubble'){
+    inn.innerHTML = `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="${bubblePath(o.adj)}" fill="${fill}" stroke="${line}"/></svg>`;
+    inn.style.transformOrigin = `${50 + o.adj[0]/1000}% ${50 + o.adj[1]/1000}%`;
+  } else if (o.type === 'caption'){
+    const rx = Math.min(o.w, o.h * 0.5625) / 6;
+    Object.assign(inn.style, {background:fill, border: line === 'none' ? '0' : `.12cqw solid ${line}`, borderRadius: rx + 'cqw', boxShadow:'0 .3cqw .8cqw #0004'});
+  }
+  const tx = textBox(o); inn.appendChild(tx);
+  if (o.cam){ tx.style.transform = 'perspective(50cqw) rotateY(-26deg) rotateZ(-13deg) translateX(-4cqw) scale(.84)'; tx.style.transformOrigin = '30% 50%'; }
+  d._tx = tx; d._o = o;
+  return d;
+}
+
+/* ---------- build a scene for slide i ---------- */
+function buildScene(i){
+  const s = D[i], sc = document.createElement('div'); sc.className = 'scene';
+  const list = [];
+  for (const L of s.layers){
+    if (!L.src) continue;
+    const im = new Image(); im.src = L.src; im.alt = ''; im.decoding = 'async';
+    Object.assign(im.style, {left:L.x+'%', top:L.y+'%', width:L.w+'%', height:L.h+'%'});
+    sc.appendChild(im); list.push({el:im, fx:L.fx, kind:'layer'});
+  }
+  for (const o of s.overlays){
+    const el = overlay(o); sc.appendChild(el);
+    list.push({el, fx:o.fx, kind:o.type, inner:el.firstChild});
+  }
+  return {sc, list};
+}
+function fit(list){
+  for (const it of list){
+    const tx = it.el._tx; if (!tx || it.kind === 'text') continue;
+    const over = () => tx.scrollHeight > tx.clientHeight + 1 || tx.scrollWidth > tx.clientWidth + 1;
+    // largest text that still fits the bubble, never above ~2.7cqw (24pt-ish) and never tiny
+    const spans = tx.querySelectorAll('span'); let base = 0;
+    spans.forEach(sp => { const m = /\* ([\d.]+)cqw/.exec(sp.style.fontSize); if (m) base = Math.max(base, +m[1]); });
+    if (!base) continue;
+    let lo = 1.9 / base, hi = Math.max(lo, 2.7 / base);
+    tx.style.setProperty('--k', hi);
+    if (over()){
+      for (let n = 0; n < 8; n++){ const mid = (lo + hi) / 2; tx.style.setProperty('--k', mid); if (over()) hi = mid; else lo = mid; }
+      tx.style.setProperty('--k', lo);
+    }
+    // still too much text: grow the bubble around its centre instead of shrinking the words
+    const d = it.el, o = d._o; let g = 1;
+    while (over() && g < 1.6){
+      g += 0.05;
+      const w = o.w * g, h = o.h * g;
+      Object.assign(d.style, {width: w + '%', height: h + '%', left: (o.x - (w - o.w) / 2) + '%', top: Math.max(0, o.y - (h - o.h) / 2) + '%'});
+    }
+  }
+}
+/* ---------- apply / animate ---------- */
+function setState(it, k){
+  const st = stateAt(it.fx, k);
+  it.el.style.visibility = st.v ? 'visible' : 'hidden';
+  const tgt = it.inner || it.el;
+  if (it.kind === 'layer') it.el.style.transform = st.off ? tr(st.off) : '';
+  tgt.getAnimations().forEach(a => a.cancel());
+}
+const ease = 'cubic-bezier(.2,.8,.2,1)';
+function play(it, e){
+  const el = it.inner || it.el, dur = RM ? 1 : Math.min(Math.max(e.dur, 250), 1400), delay = RM ? 0 : e.delay;
+  const base = it.kind === 'layer' ? (it.el.style.transform || '') : '';
+  const opt = {duration:dur, delay, easing:ease, fill:'both'};
+  let a;
+  if (e.cls === 'path'){
+    const pts = e.pts || (e.pts = samplePath(e.path));
+    const fr = pts.map(p => ({transform: tr(p)}));
+    const kf = e.rev ? fr.concat(fr.slice(0,-1).reverse()) : fr;
+    a = it.el.animate(kf, {duration: RM ? 1 : e.dur * (e.rev ? 2 : 1), delay, easing:'ease-in-out', fill:'none'});
+    return a;
+  }
+  if (it.kind === 'bubble' || it.kind === 'caption'){
+    if (e.cls === 'entr') a = el.animate([{transform:'scale(.15)', opacity:0},{transform:'scale(1.07)', opacity:1, offset:.7},{transform:'scale(1)', opacity:1}], {...opt, duration:RM?1:420});
+    else a = el.animate([{opacity:1},{opacity:0}], opt);
+    return a;
+  }
+  if (it.kind === 'text'){
+    if (e.cls === 'entr') a = el.animate([{transform:'translateY(2cqw)', opacity:0},{transform:'none', opacity:1}], {...opt, duration:RM?1:700});
+    else a = el.animate([{opacity:1},{opacity:0}], opt);
+    return a;
+  }
+  const dir = {1:[0,-60], 2:[110,0], 4:[0,60], 8:[-110,0]}[e.sub] || [0,60];
+  const fly = `translate(${dir[0]}cqw,${dir[1]}cqw) ${base}`;
+  const show = e.cls === 'entr';
+  let kf;
+  switch (e.id){
+    case 2: kf = [{transform:fly, opacity:1},{transform:base || 'none', opacity:1}]; break;
+    case 53: case 45: kf = [{transform:`${base} scale(.4)`, opacity:0},{transform:base || 'none', opacity:1}]; break;
+    case 42: kf = [{transform:`${base} translateY(3cqw)`, opacity:0},{transform:base || 'none', opacity:1}]; break;
+    case 26: kf = [{transform:`${base} translateY(-2cqw)`, opacity:0},{transform:base || 'none', opacity:1}]; break;
+    default: kf = [{opacity:0},{opacity:1}];
+  }
+  if (!show) kf = kf.slice().reverse();
+  return el.animate(kf, opt);
+}
+
+/* ---------- read aloud ---------- */
+const synth = window.speechSynthesis;
+function say(text){
+  if (!text) return;
+  live.textContent = text;
+  if (!speakOn || !synth) return;
+  const t = text.replace(/[`’]/g,"'").replace(/\.{2,}|…+/g, ', ').replace(/([!?])\1+/g,'$1').replace(/\bAU\b/g,'A U');
+  const u = new SpeechSynthesisUtterance(t);
+  u.rate = 0.92; u.pitch = 1.08; u.lang = 'en-IN';
+  try { synth.speak(u); } catch(e){}
+}
+function hush(){ try { synth && synth.cancel(); } catch(e){} }
+
+/* ---------- navigation ---------- */
+function updateUi(){
+  const pageNo = Math.max(cur, 1);
+  document.getElementById('pnum').textContent = pageNo;
+  document.getElementById('slider').value = pageNo;
+  document.getElementById('prev').disabled = cur === 0 && step === 0;
+  document.getElementById('chap').textContent = cur >= FACTS ? 'Chapter 1: Space facts' : 'Chapter 1: Finding Pluto';
+  if (cur > 0) store.set('page', cur);
+}
+function show(i, k, animate){
+  closeCard();
+  hush();
+  const {sc, list} = buildScene(i);
+  const old = scene;
+  stage.appendChild(sc);
+  els = list; scene = sc; cur = i; step = k;
+  for (const it of els) setState(it, k);
+  fit(els);
+  if (document.fonts) document.fonts.ready.then(() => { if (scene === sc) fit(els); });
+  if (old){
+    if (RM) old.remove();
+    else { sc.animate([{opacity:0},{opacity:1}], {duration:260, easing:'ease-out'}).finished.then(() => old.remove()); }
+  }
+  if (animate) runStep(0, true);
+  else if (k === 0) speakVisible();
+  for (const j of [i+1, i+2]) if (D[j]) for (const L of D[j].layers) if (L.src) { const p = new Image(); p.src = L.src; }
+  updateUi();
+}
+function speakVisible(){
+  for (const it of els) if (it.el._tx && it.el.style.visibility !== 'hidden' && !it.fx.some(e => e.step === 0 && e.cls === 'entr')) say(it.el._tx.dataset.say);
+}
+function runStep(k, entering){
+  if (entering) speakVisible();
+  for (const it of els){
+    for (const e of it.fx){
+      if (e.step !== k) continue;
+      if (e.cls === 'entr') it.el.style.visibility = 'visible';
+      const a = play(it, e);
+      if (e.cls === 'exit' && a) a.finished.then(() => { if (stateAt(it.fx, step).v === false) it.el.style.visibility = 'hidden'; }).catch(()=>{});
+      if (e.cls === 'path' && a) a.finished.then(() => setState(it, step)).catch(()=>{});
+      if (e.cls === 'entr' && it.el._tx) say(it.el._tx.dataset.say);
+    }
+  }
+}
+function next(){
+  if (card) { if (card.dataset.kind === 'cover') { start(1); } return; }
+  const s = D[cur];
+  if (step < s.steps){
+    for (const it of els) setState(it, step); // finish anything still moving
+    step++; runStep(step, false); updateUi();
+  } else if (cur < LAST) show(cur + 1, 0, true);
+  else endCard();
+}
+function prev(){
+  if (card) { if (card.dataset.kind === 'end') { closeCard(); updateUi(); } return; }
+  if (step > 0){ hush(); step--; for (const it of els) setState(it, step); updateUi(); }
+  else if (cur > 1) show(cur - 1, D[cur - 1].steps, false);
+  else if (cur === 1) goCover();
+}
+function start(i){ show(i, 0, true); }
+function goCover(){ show(0, 0, false); coverCard(); }
+
+/* ---------- cards over the stage ---------- */
+function closeCard(){ if (card){ card.remove(); card = null; } }
+function makeCard(kind, html){
+  closeCard();
+  card = document.createElement('div'); card.className = 'card ' + kind; card.dataset.kind = kind;
+  card.innerHTML = `<div class="box">${html}</div>`;
+  card.addEventListener('click', e => e.stopPropagation());
+  if (matchMedia('(max-aspect-ratio: 4/5)').matches) stage.parentNode.appendChild(card); else stage.appendChild(card);
+  return card;
+}
+function coverCard(){
+  const saved = parseInt(store.get('page') || '0', 10);
+  const c = makeCard('cover', `<div class="row">
+      <button class="big" data-go="1">Start Chapter 1:<br>Finding Pluto</button>
+      ${saved > 1 && saved <= LAST ? `<button class="big alt" data-go="${saved}">Keep reading<br>from page ${saved}</button>` : ''}
+    </div>`);
+  c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => start(+b.dataset.go));
+  updateUi(); document.getElementById('prev').disabled = true;
+}
+function endCard(){
+  const c = makeCard('end', `<h1>The end of Chapter 1!</h1>
+    <p>Next time on Galaxy News: is Jupiter really fat? Chapter 2 is coming soon.</p>
+    <div class="row"><button class="big" data-go="1">Read it again</button><button class="big alt" data-go="${FACTS}">Look at the space facts</button></div>`);
+  c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => start(+b.dataset.go));
+}
+
+/* ---------- input ---------- */
+stage.addEventListener('click', e => {
+  const b = e.target.closest('.bubble .in, .caption .in');
+  if (b && !card){ const tx = b.querySelector('.tx'); if (tx){ hush(); const was = speakOn; speakOn = true; say(tx.dataset.say); speakOn = was; } return; }
+  const r = stage.getBoundingClientRect();
+  if (e.clientX - r.left < r.width * 0.3) prev(); else next();
+});
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('home').onclick = goCover;
+document.getElementById('facts').onclick = () => start(FACTS);
+const slider = document.getElementById('slider');
+slider.max = LAST;
+document.querySelector('.plabel span').lastChild.textContent = ' of ' + LAST;
+slider.addEventListener('input', () => { document.getElementById('pnum').textContent = slider.value; });
+slider.addEventListener('change', () => start(+slider.value));
+const vbtn = document.getElementById('voice');
+vbtn.setAttribute('aria-pressed', speakOn);
+if (!synth) vbtn.hidden = true;
+vbtn.onclick = () => { speakOn = !speakOn; vbtn.setAttribute('aria-pressed', speakOn); store.set('voice', speakOn ? '1' : '0'); if (!speakOn) hush(); else for (const it of els) if (it.el._tx && it.el.style.visibility !== 'hidden') say(it.el._tx.dataset.say); };
+document.getElementById('full').onclick = () => {
+  const d = document;
+  try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(()=>{}); } catch(e){}
+};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return; e.preventDefault(); next(); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if (e.key === 'Home') goCover();
+});
+
+if (D.length) goCover();
+}
+</script>
+</body>
+</html>
