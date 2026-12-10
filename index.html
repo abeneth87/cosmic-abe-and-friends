@@ -21,11 +21,12 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="booting">
 
 <style>
-#boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#22307a 0,#070b24 65%);text-align:center;padding:24px}
-#boot h1{margin:0 0 6px;font-size:clamp(30px,6vw,56px);line-height:1.05;color:var(--sky);text-shadow:0 4px 0 #04305c}
+#boot{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#22307a 0,#070b24 65%);text-align:center;padding:24px;padding:70px 16px 24px}
+#boot>div{margin:auto 0;width:100%;max-width:900px}
+#boot h1{margin:0 0 6px;font-size:clamp(28px,min(6vw,8vh),56px);line-height:1.05;color:var(--sky);text-shadow:0 4px 0 #04305c}
 #boot h1 b{color:var(--sun)}
 #boot p{margin:0 auto 18px;color:var(--muted);max-width:34em}
 #boot .sub{font-size:clamp(18px,3vw,26px);color:#fff;margin-bottom:6px}
@@ -36,6 +37,8 @@ button{font:inherit;color:inherit}
 .big.alt{background:#e8f1ff;color:#0d1a4d;box-shadow:0 5px 0 #8794c4}
 .big:disabled{opacity:.45;cursor:wait}
 .orbit{width:96px;height:96px;margin:0 auto 10px;position:relative}
+@media (max-height:520px){.orbit{display:none}}
+.linkbtn{background:none;border:0;color:var(--sun);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px;padding:8px;min-height:44px}
 .orbit i{position:absolute;inset:0;border:2px dashed #3c4ca0;border-radius:50%;animation:spin 6s linear infinite}
 .orbit i::after{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#c9a07a;box-shadow:inset -3px -3px 0 #7a5236}
 .orbit b{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff3a8,#ffc21a 55%,#f08a00);box-shadow:0 0 30px #ffb300}
@@ -49,6 +52,7 @@ button{font:inherit;color:inherit}
     <p>Walk the space road with Abe and his planet friends. Each chapter is a new adventure.</p>
     <div class="chgrid" id="bootGrid"></div>
     <div class="row"><button class="big alt" id="bExplore" disabled>Explore the solar system</button></div>
+    <button class="linkbtn" id="bAbout">About this story and credits</button>
     <p id="bootmsg" style="margin-top:14px">Loading the solar system…</p>
   </div>
 </div>
@@ -63,18 +67,50 @@ button{font:inherit;color:inherit}
 .ibtn[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#04122e}
 .ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ibtn .lbl{display:inline}
+#tFull .lbl{display:none}
+@media (max-width:980px){#tFull .lbl{display:inline}}
 a.ibtn{text-decoration:none;color:inherit}
-@media (max-width:760px){.ibtn .lbl{display:none}.ibtn{padding:0 10px}.brand{font-size:16px}}
-@media (max-width:420px){.brand{display:none}.top{justify-content:flex-end}}
+.tools{display:flex;gap:8px;align-items:center}
+#tMenu{display:none}
+.toggle{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:999px;border:2px solid #2b3a85;background:#141d52e6;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.toggle .track{position:relative;width:56px;height:32px;border-radius:999px;background:#26326f;transition:background .25s}
+.toggle .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--sun);display:grid;place-items:center;transition:left .25s,background .25s;color:#2a1a00}
+.toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;grid-area:1/1}
+.toggle .adult{opacity:0}
+.toggle[aria-checked=true] .track{background:#3e4f9e}
+.toggle[aria-checked=true] .knob{left:27px;background:#cfe2ff;color:#0d1a4d}
+.toggle[aria-checked=true] .kid{opacity:0}.toggle[aria-checked=true] .adult{opacity:1}
+.toggle:hover{border-color:var(--sky)}
+@media (max-width:980px){
+  #tMenu{display:inline-flex}
+  .tools{display:none;position:fixed;top:62px;right:max(2vw,10px);flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:var(--panel);border:2px solid #2f3f95;border-radius:18px;box-shadow:0 14px 40px #000a;z-index:35;min-width:210px}
+  .tools.open{display:flex}
+  .tools .ibtn{justify-content:flex-start;padding:0 14px}
+  .tools .ibtn .lbl{display:inline}
+  .brand{margin-right:auto}
+}
+.booting #storyBar,.booting #tChap,.booting #tMode,.booting #tAuto{display:none!important}
+.booting .brand{visibility:hidden}
+@media (max-width:480px){.brand{display:none}.top{justify-content:flex-end}}
+@media (max-width:300px){.toggle .tlbl{display:none}.toggle{padding:0 5px}}
+
 </style>
 <header class="top">
   <div class="brand">Cosmic Abe <b>&amp;</b> Friends</div>
+  <button class="toggle" id="tGrown" role="switch" aria-checked="false" title="Grown-up view: switch to real-looking planets">
+    <span class="track" aria-hidden="true"><span class="knob"><svg class="kid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10.5" r=".6"/><circle cx="14.5" cy="10.5" r=".6"/><path d="M9 14.5c1.6 1.6 4.4 1.6 6 0"/></svg><svg class="adult" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-20 12 12)"/></svg></span></span>
+    <span class="tlbl">Grown-up</span>
+  </button>
+  <button class="ibtn" id="tMenu" aria-label="Menu" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="tools" id="tools" aria-label="Page tools">
   <button class="ibtn" id="tChap" aria-label="Choose a chapter"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg><span class="lbl">Chapters</span></button>
-  <button class="ibtn" id="tMode" aria-label="Explore the solar system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/></svg><span class="lbl">Explore</span></button>
-  <button class="ibtn" id="tMusic" aria-pressed="true" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="lbl">Music</span></button>
-  <button class="ibtn" id="tAuto" aria-pressed="false" aria-label="Play by itself"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span class="lbl">Auto play</span></button>
-  <a class="ibtn" href="comic/" aria-label="Open the 2D comic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 4-3 5 4"/></svg><span class="lbl">Comic</span></a>
-  <button class="ibtn" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ibtn" id="tMode" aria-label="Explore the solar system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/></svg><span class="lbl">Explore</span></button>
+    <button class="ibtn" id="tMusic" aria-pressed="true" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="lbl">Music</span></button>
+    <button class="ibtn" id="tAuto" aria-pressed="false" aria-label="Play by itself"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span class="lbl">Auto play</span></button>
+    <a class="ibtn" id="tComic" href="comic/" aria-label="Open this chapter as a comic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 4-3 5 4"/></svg><span class="lbl">Comic</span></a>
+    <button class="ibtn" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Full screen</span></button>
+  <button class="ibtn" id="tAbout" aria-label="About and credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="lbl">About</span></button>
+  </nav>
 </header>
 
 <style>
@@ -143,7 +179,14 @@ a.ibtn{text-decoration:none;color:inherit}
 .card ul{text-align:left;margin:0 auto 16px;padding-left:1.2em;max-width:30em;color:#e6ecff}
 .card li{margin:4px 0}
 .card.wide{width:min(94vw,860px)}
-.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:min(52dvh,430px);overflow:auto;padding:4px;margin:0 auto 16px;max-width:860px;text-align:left}
+.card h3{margin:18px 0 6px;font-size:20px;color:var(--sun)}
+.card a.big{display:inline-flex;align-items:center;text-decoration:none}
+.card .support{color:#fff;font-weight:600}
+.card .credits{font-size:15px}
+.card .small{font-size:13px;color:var(--muted)}
+#aboutCard{text-align:left}#aboutCard h2,#aboutCard .row{justify-content:center;text-align:center}
+#endCard .eyes{display:inline-block;margin-top:14px;color:var(--sun)}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:10px;max-height:min(52dvh,430px);overflow:auto;padding:4px;margin:0 auto 16px;max-width:860px;text-align:left}
 .chap{display:grid;align-content:start;gap:3px;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid #2f3f95;background:#141d52;cursor:pointer;min-height:92px}
 .chap .num{font:700 13px Fredoka,sans-serif;color:var(--sun)}
 .chap .tt{font-weight:600;font-size:16px;line-height:1.2;color:#fff}
@@ -152,6 +195,7 @@ a.ibtn{text-decoration:none;color:inherit}
 .chap.soon .st{color:var(--muted)}
 .chap:not(.soon):hover,.chap.cur{border-color:var(--sun)}
 .chap:disabled:not(.soon){cursor:wait}
+@media (max-width:600px),(max-height:520px){#bootGrid{max-height:none;overflow:visible}.chap{min-height:78px;padding:8px 10px}.chap .tt{font-size:15px}}
 </style>
 <div class="card" id="endCard" role="dialog" aria-labelledby="endH">
   <h2 id="endH">To be continued…</h2>
@@ -159,6 +203,28 @@ a.ibtn{text-decoration:none;color:inherit}
   <ul id="endL"></ul>
   <div class="row"><button class="big" id="eNext">Next chapter</button><button class="big alt" id="eExplore">Explore the solar system</button></div>
   <div class="row" style="margin-top:12px"><button class="big alt" id="eAgain">Watch again</button><button class="big alt" id="eChapters">All chapters</button></div>
+  <a class="eyes" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Explore the real solar system in NASA's Eyes ›</a>
+</div>
+<div class="card wide" id="aboutCard" role="dialog" aria-labelledby="aboutH">
+  <h2 id="aboutH">About Cosmic Abe &amp; Friends</h2>
+  <p>Stories, characters and artwork by <b>Abe</b>. Abe and his planet friends go on adventures across the solar system, and every chapter explores a new idea about space.</p>
+  <div class="row"><a class="big" href="https://www.linkedin.com/in/abeneth/" target="_blank" rel="noopener">Abe on LinkedIn</a></div>
+  <p class="support">Would you like to support this story? Reach out to Abe on LinkedIn.</p>
+  <h3>Explore the real solar system</h3>
+  <p>For real-time 3D views of every planet, moon and spacecraft, visit NASA's Eyes on the Solar System.</p>
+  <div class="row"><a class="big alt" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Open NASA's Eyes on the Solar System</a></div>
+  <h3>Credits</h3>
+  <ul class="credits">
+    <li>Story, characters and artwork: Abe</li>
+    <li>Space facts: checked against NASA Science (science.nasa.gov)</li>
+    <li>Further exploring: NASA's Eyes on the Solar System, NASA/JPL-Caltech</li>
+    <li>3D engine: A-Frame and three.js (MIT licence)</li>
+    <li>Fonts: Fredoka and Comic Neue from Google Fonts (SIL Open Font Licence)</li>
+    <li>Music: an original ambient piece, played live in your browser</li>
+    <li>Grown-up view: planet surfaces generated by computer to look like the real worlds; they are not photographs</li>
+  </ul>
+  <p class="small">A fan-made learning project, not affiliated with or endorsed by NASA.</p>
+  <div class="row"><button class="big alt" id="aboutClose">Close</button></div>
 </div>
 <div class="card wide" id="chapCard" role="dialog" aria-labelledby="chapH">
   <h2 id="chapH">Choose a chapter</h2>
@@ -179,6 +245,8 @@ a.ibtn{text-decoration:none;color:inherit}
 #fact table{width:100%;border-collapse:collapse;font-size:15px}
 #fact td{padding:5px 0;border-top:1px solid #26337a;vertical-align:top}
 #fact td:first-child{color:var(--muted);width:44%;padding-right:8px}
+#fact .eyes{display:block;margin-top:12px;color:var(--sun);font-weight:600}
+#fact .src{font-size:12px;color:var(--muted);margin-top:6px}
 #fact .x{float:right;width:40px;height:40px;border-radius:50%;border:0;background:#26337a;cursor:pointer;font-size:20px;line-height:1}
 .tags{position:fixed;inset:0;z-index:12;pointer-events:none}
 .tag{position:absolute;transform:translate(-50%,-100%);font:600 13px/1 Fredoka,sans-serif;background:#0d1442cc;border:1px solid #3a4aa5;border-radius:999px;padding:4px 9px;white-space:nowrap;color:#fff}
@@ -197,9 +265,12 @@ a.ibtn{text-decoration:none;color:inherit}
   <a-entity id="cam" camera="fov: 50; near: 0.1; far: 3000; active: true" position="44 4 14"></a-entity>
 </a-scene>
 
-<script>window.CHAPTERS = {}; window.defineChapter = (n, data) => { window.CHAPTERS[n] = data; };</script>
+<script>window.CHAPTERS = {}; window.defineChapter = (n, data) => { window.CHAPTERS[n] = data; };
+// where each chapter's comic lives
+window.COMIC_LINKS = {1: 'comic/', 2: 'comic/', 3: 'comic/'};</script>
 <script src="chapters/ch01.js"></script>
 <script src="chapters/ch02.js"></script>
+<script src="chapters/ch03.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
 <script>
 {
@@ -497,6 +568,82 @@ function charTick(c, t, dt){
   const bl = c.blinkT < .12 ? .12 : 1;
   if (c.blinkT < 0) c.blinkT = 2 + Math.random() * 3.5;
   if (c.eyes) c.eyes.forEach(e => e.scale.y = bl);
+  realTick(c, dt);
+}
+
+/* ================= grown-up view: real-looking planets ================= */
+// Surfaces in tex/ are generated by computer to look like each world (they are not photographs).
+const REAL = {
+  sun: {tex: 'sun', tilt: 7.25, spin: .04, star: true},
+  mercury: {tex: 'mercury', tilt: .03, spin: .05},
+  venus: {tex: 'venus', tilt: 177.4, spin: -.04, atmo: 'rgba(255,226,170,.55)'},
+  earth: {tex: 'earth', clouds: 'earth-clouds', tilt: 23.4, spin: .22, atmo: 'rgba(110,170,255,.65)'},
+  moon: {tex: 'moon', tilt: 6.7, spin: 0},
+  mars: {tex: 'mars', tilt: 25.2, spin: .21, atmo: 'rgba(255,160,120,.3)'},
+  jupiter: {tex: 'jupiter', tilt: 3.1, spin: .5, atmo: 'rgba(255,225,190,.25)'},
+  saturn: {tex: 'saturn', tilt: 26.7, spin: .45, rings: [1.24, 2.27, 'saturn-rings'], atmo: 'rgba(255,235,190,.2)'},
+  uranus: {tex: 'uranus', tilt: 97.8, spin: -.3, rings: [1.64, 2.0, null], atmo: 'rgba(170,240,250,.4)'},
+  neptune: {tex: 'neptune', tilt: 28.3, spin: .3, atmo: 'rgba(100,150,255,.45)'},
+  pluto: {tex: 'pluto', tilt: 122.5, spin: -.05},
+  eris: {tex: 'eris', tilt: 0, spin: .05}, haumea: {tex: 'haumea', tilt: 0, spin: .6, egg: true},
+  makemake: {tex: 'makemake', tilt: 0, spin: .1}, ceres: {tex: 'ceres', tilt: 4, spin: .2},
+};
+let grown = false, realBuilt = false;
+const texCache = {}, texLoader = new THREE.TextureLoader();
+function realTex(n){ if (!texCache[n]){ const t = texLoader.load('tex/' + n + '.webp'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texCache[n] = t; } return texCache[n]; }
+const rimTex = {};
+function rimGlow(col){ return rimTex[col] || (rimTex[col] = canvasTex(256, 256, (g, W) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.78, 'rgba(0,0,0,0)'); gr.addColorStop(.86, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, W); })); }
+function attachReal(c){
+  const R = REAL[c.key]; if (!R || c.real) return;
+  const r = c.S.r, g = new THREE.Group(); g.position.y = c.cy;
+  const tilt = new THREE.Group(); tilt.rotation.z = -R.tilt * Math.PI / 180; g.add(tilt);
+  const spin = new THREE.Group(); tilt.add(spin);
+  const mat_ = R.star ? new THREE.MeshBasicMaterial({map: realTex(R.tex)}) : new THREE.MeshStandardMaterial({map: realTex(R.tex), roughness: .95, metalness: 0});
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 40), mat_); spin.add(ball);
+  if (R.egg) ball.scale.set(1.5, .8, 1);
+  if (R.clouds){ const cl = new THREE.Mesh(new THREE.SphereGeometry(r * 1.012, 64, 40), new THREE.MeshStandardMaterial({map: realTex(R.clouds), transparent: true, depthWrite: false, roughness: 1})); spin.add(cl); c.realClouds = cl; }
+  if (R.rings){
+    const [a, b, tx] = R.rings, geo = new THREE.RingGeometry(r * a, r * b, 160, 1), pos = geo.attributes.position, uv = geo.attributes.uv, v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++){ v.fromBufferAttribute(pos, i); uv.setXY(i, (v.length() / r - a) / (b - a), .5); }
+    const m = tx ? new THREE.MeshStandardMaterial({map: realTex(tx), transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: .9})
+                 : new THREE.MeshBasicMaterial({color: '#b9d3d8', transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false});
+    const ring = new THREE.Mesh(geo, m); ring.rotation.x = -Math.PI / 2; tilt.add(ring);
+  }
+  if (R.atmo){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: rimGlow(R.atmo), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); sp.scale.setScalar(r * 2.32); g.add(sp); }
+  if (R.star){
+    for (const [s, col] of [[2.6, 'rgba(255,214,120,.9)'], [5.5, 'rgba(255,170,60,.35)']]){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex(col, 'rgba(255,150,40,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); sp.scale.setScalar(r * s); g.add(sp); }
+  }
+  c.root.add(g); c.real = g; c.realSpin = spin; c.realR = R;
+  g.visible = grown;
+}
+function setGrown(on){
+  grown = on;
+  if (on && !realBuilt){ realBuilt = true; for (const c of Object.values(characters)) attachReal(c); for (const c of Object.values(solarChars)) attachReal(c); }
+  for (const c of [...Object.values(characters), ...Object.values(solarChars)]){
+    if (!c.real) continue;
+    c.real.visible = on; c.inner.visible = !on;
+  }
+  const t = document.getElementById('tGrown'); t.setAttribute('aria-checked', on); t.title = on ? 'Grown-up view is on: real-looking planets' : 'Grown-up view: switch to real-looking planets';
+  document.body.classList.toggle('grown', on);
+  store.set('grown', on ? '1' : '0');
+  lightsFor();
+}
+// in the solar-system view, grown-up mode lights the planets from the Sun, so they have a day side and a night side
+function lightsFor(){
+  if (!LIGHTS.hemi) return;
+  // A-Frame adds its own soft default lights; dim them in the asteroid scenes so dark asteroids really look dark
+  document.querySelectorAll('[data-aframe-default-light]').forEach(el => el.object3D.traverse(o => { if (o.isLight){ if (o.userData.i0 == null) o.userData.i0 = o.intensity; o.intensity = o.userData.i0 * (stage.view ? .15 : 1); } }));
+  if (stage.view){ LIGHTS.hemi.intensity = .12; LIGHTS.dir.intensity = 0; LIGHTS.sun.intensity = 0; return; }
+  const space = mode === 'explore' || storySolar;
+  const real = grown && space;
+  LIGHTS.hemi.intensity = real ? .14 : 1.25; LIGHTS.dir.intensity = real ? 0 : 1.6; LIGHTS.sun.intensity = real ? 1.9 : 0;
+}
+const LIGHTS = {};
+function realTick(c, dt){
+  if (!c.real || !c.real.visible) return;
+  c.realSpin.rotation.y += dt * c.realR.spin * (c.spinBoost || 1);
+  if (c.realClouds) c.realClouds.rotation.y += dt * .015;
+  c.real.position.y = c.cy + c.inner.position.y;
 }
 
 /* ================= world ================= */
@@ -887,10 +1034,51 @@ function hoverRocks(){
   });
 }
 
+/* ================= chapter 3 props: Phobos, Deimos and the parachute gift ================= */
+function lumpy(r, sx, seed, color){
+  const geo = new THREE.IcosahedronGeometry(r, 3), pa = geo.attributes.position, R = rng(seed), v = new THREE.Vector3();
+  const bumps = Array.from({length: 7}, () => [new THREE.Vector3(R() - .5, R() - .5, R() - .5).normalize(), .12 + R() * .2, (R() - .5) * .3]);
+  for (let i = 0; i < pa.count; i++){
+    v.fromBufferAttribute(pa, i); const n = v.clone().normalize(); let k = 1;
+    for (const [d, w, h] of bumps){ const dd = n.distanceTo(d); if (dd < w * 2) k += h * (1 - dd / (w * 2)); }
+    v.multiplyScalar(k); v.x *= sx; pa.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, mat(color, {flatShading: true, roughness: 1}));
+}
+function marsMoons(){
+  const phobos = lumpy(.21, 1.45, 21, '#9a8775');                       // the potato
+  const deimos = new THREE.Group();                                     // the peanut
+  const a = lumpy(.12, 1, 22, '#c2b19b'), b2 = lumpy(.1, 1, 23, '#c2b19b'); a.position.x = -.09; b2.position.x = .1; deimos.add(a, b2);
+  for (const m of [phobos, deimos]){
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex('rgba(255,236,200,.55)', 'rgba(255,220,160,0)'), depthWrite: false, transparent: true})); glow.scale.setScalar(m === phobos ? 1 : .7); m.add(glow);
+    m.visible = false; world.add(m); }
+  const trails = [0, 1].map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(120), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({color: '#ffd9a0', transparent: true, opacity: .7})); l.frustumCulled = false; l.visible = false; world.add(l); return l; });
+  props.mm = {list: [phobos, deimos], free: false, spin: 0, trails};
+}
+function giftBox(){
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(.9, .7, .9), mat('#2f8fd8')); box.position.y = .35; g.add(box);
+  const rib = mat('#ffd23f', {emissive: '#6a4a00', emissiveIntensity: .3});
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(.94, .72, .16), rib); r1.position.y = .35; g.add(r1);
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(.16, .72, .94), rib); r2.position.y = .35; g.add(r2);
+  for (const sx of [-1, 1]){ const bow = new THREE.Mesh(new THREE.TorusGeometry(.14, .05, 8, 16), rib); bow.position.set(sx * .13, .78, 0); bow.rotation.y = Math.PI / 2; bow.rotation.x = sx * .5; g.add(bow); }
+  // parachute: a striped dome on four strings
+  const chute = new THREE.Group();
+  const stripes = canvasTex(256, 64, (c, W, H) => { for (let i = 0; i < 8; i++){ c.fillStyle = i % 2 ? '#ffffff' : '#e8483a'; c.fillRect(i * W / 8, 0, W / 8 + 1, H); } });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2.4), new THREE.MeshStandardMaterial({map: stripes, side: THREE.DoubleSide, roughness: .8}));
+  dome.scale.y = .7; dome.position.y = 2.2; chute.add(dome);
+  const pts = []; for (const [x, z] of [[-.45, -.45], [.45, -.45], [.45, .45], [-.45, .45]]){ const a = Math.atan2(z, x); pts.push(new THREE.Vector3(x, .7, z), new THREE.Vector3(Math.cos(a) * 1.18, 2.2 + .25, Math.sin(a) * 1.18)); }
+  chute.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: '#f4f4f4'})));
+  g.add(chute); g.userData.chute = chute;
+  g.scale.setScalar(.75); g.visible = false; world.add(g); props.gift = g;
+}
+
 function buildWorld(scene){
   sky(scene);
-  scene.add(new THREE.HemisphereLight('#cfe0ff', '#3a2a40', 1.25));
-  const sunLight = new THREE.DirectionalLight('#fff0d8', 1.6); sunLight.position.set(-30, 40, 30); scene.add(sunLight);
+  LIGHTS.hemi = new THREE.HemisphereLight('#cfe0ff', '#3a2a40', 1.25); scene.add(LIGHTS.hemi);
+  LIGHTS.dir = new THREE.DirectionalLight('#fff0d8', 1.6); LIGHTS.dir.position.set(-30, 40, 30); scene.add(LIGHTS.dir);
+  LIGHTS.sun = new THREE.PointLight('#fff4e0', 0, 0, 0); LIGHTS.sun.position.set(0, 0, 0); solar.add(LIGHTS.sun);
   scene.add(world); scene.add(solar);
   road();
   rocks();
@@ -909,7 +1097,7 @@ function buildWorld(scene){
   sign(LOC.earth.x - 3.5, 2.4, ['1 AU', '← to Sun Castle']);
   for (const k of ['sun','mercury','venus','mars','jupiter','saturn','uranus','neptune','pluto']) sign(LOC[k].x - 5.4, -2.3, [LOC[k].name.replace('Near ', ''), LOC[k].au.replace(' from the Sun', '')], true);
   tv();
-  raceTrack(); gym(); telescope(); hoverRocks();
+  raceTrack(); gym(); telescope(); hoverRocks(); marsMoons(); giftBox();
   // smoky stretch between Mars and Neptune
   const n = 260, p = new Float32Array(n * 3), R = rng(9);
   for (let i = 0; i < n; i++){ const x = 90 + R() * 105; p.set([x, .6 + R() * 5, roadZ(x) - 9 + R() * 16], i * 3); }
@@ -942,12 +1130,11 @@ function drawTv(t){
     const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#0d2a7a'); grd.addColorStop(1, '#0a1440'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
     g.fillStyle = '#d61f2c'; g.fillRect(0, 40, W, 90); g.fillStyle = '#fff'; g.font = '700 62px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('GALAXY NEWS', 40, 86);
     g.font = '700 30px Fredoka, sans-serif'; g.fillText('SPECIAL REPORT', 730, 86);
-    g.textAlign = 'center'; g.fillStyle = '#ffd23f'; g.font = '700 78px Fredoka, sans-serif'; g.fillText('Jupiter: the Gentle Giant', W / 2, 205);
-    g.fillStyle = '#fff'; g.font = '600 44px Fredoka, sans-serif'; g.textAlign = 'left';
-    g.fillText('★  Fastest-spinning planet: a day lasts under 10 hours', 60, 300);
-    g.fillText('★  His gravity pulls many space rocks away', 60, 370);
-    g.fillText('     from Earth and Mars', 60, 422);
-    const R = 50 + Math.sin(t * 2) * 3; g.save(); g.translate(W - 120, 360); g.rotate(t * 1.5); g.fillStyle = '#e8975a'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.fillStyle = '#c9602e'; g.fillRect(-R, -12, R * 2, 10); g.fillRect(-R, 14, R * 2, 8); g.restore();
+    g.textAlign = 'center'; g.fillStyle = '#ffd23f'; g.font = '700 78px Fredoka, sans-serif'; g.fillText('Jupiter: the Gentle Giant', W / 2, 205, W - 60);
+    g.fillStyle = '#fff'; g.font = '600 38px Fredoka, sans-serif'; g.textAlign = 'left';
+    const lines = ['★  Fastest-spinning planet:', '     a day is under 10 hours', '★  His gravity pulls many space', '     rocks away from Earth and Mars'];
+    lines.forEach((l, i) => g.fillText(l, 50, 290 + i * 52, 800));
+    const R = 50 + Math.sin(t * 2) * 3; g.save(); g.translate(W - 110, 360); g.rotate(t * 1.5); g.fillStyle = '#e8975a'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.fillStyle = '#c9602e'; g.fillRect(-R, -12, R * 2, 10); g.fillRect(-R, 14, R * 2, 8); g.restore();
     g.fillStyle = '#ffd23f'; g.fillRect(0, H - 90, W, 90); g.fillStyle = '#0a1440'; g.font = '700 38px Fredoka, sans-serif'; g.textAlign = 'left';
     const msg = 'JUPITER AND PLUTO ARE FRIENDS AGAIN  •  JUPITER IS THE BIGGEST PLANET: 11 EARTHS WIDE  •  ';
     const off = (t * 160) % (msg.length * 19); g.fillText(msg + msg, 20 - off, H - 45);
@@ -956,7 +1143,7 @@ function drawTv(t){
   const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#0d2a7a'); grd.addColorStop(1, '#0a1440'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
   g.fillStyle = '#d61f2c'; g.fillRect(0, 40, W, 90); g.fillStyle = '#fff'; g.font = '700 62px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('GALAXY NEWS', 40, 86);
   g.fillStyle = (Math.floor(t * 2) % 2) ? '#ffd23f' : '#ffffff'; g.font = '700 30px Fredoka, sans-serif'; g.fillText('● LIVE TONIGHT', 680, 86);
-  g.fillStyle = '#fff'; g.font = '700 74px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('Pluto calls Jupiter', W / 2, 260); g.fillStyle = '#ffd23f'; g.font = '700 120px Fredoka, sans-serif'; g.fillText('"FAT"!!', W / 2, 380);
+  g.fillStyle = '#fff'; g.font = '700 74px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('Pluto calls Jupiter', W / 2, 260, W - 60); g.fillStyle = '#ffd23f'; g.font = '700 120px Fredoka, sans-serif'; g.fillText('"FAT"!!', W / 2, 380);
   g.fillStyle = '#ffd23f'; g.fillRect(0, H - 90, W, 90); g.fillStyle = '#0a1440'; g.font = '700 38px Fredoka, sans-serif'; g.textAlign = 'left';
   const msg = 'IS HE REALLY FAT? FIND OUT IN TONIGHT\'S SEGMENT  •  JUPITER: "MORE THAN 1,300 EARTHS FIT INSIDE ME"  •  ';
   const off = (t * 160) % (msg.length * 19);
@@ -973,7 +1160,7 @@ function buildChapter(n){
   const scene = (loc, party, lines, o = {}) => lines.forEach((l, i) => S.push(Object.assign({loc, party, who: l[0], text: l[1]}, i === 0 ? o : (o.keep || {}))));
   ch.build(scene, PARTY, k => SPEC[k].name);
   // flags carry forward so any beat can be shown directly (Back, slider)
-  const f = Object.assign({moonOut: false, glasses: false, mercuryDown: false, plutoOut: false, friends: false, jupiterAt: null, earthAway: false, telescope: false, cup: false, magnet: false, rocksNear: false}, ch.start || {});
+  const f = Object.assign({moonOut: false, glasses: false, mercuryDown: false, plutoOut: false, friends: false, jupiterAt: null, earthAway: false, telescope: false, cup: false, magnet: false, rocksNear: false, mmAt: null, gift: false}, ch.start || {});
   for (const b of S){
     if (b.set) Object.assign(f, b.set);
     if (b.act === 'moonJump') f.moonOut = true;
@@ -984,10 +1171,14 @@ function buildChapter(n){
     if (b.act === 'jupiterVisit') f.jupiterAt = 'pluto';
     if (b.act === 'cup') f.cup = true;
     if (b.act === 'magnet') f.magnet = true;
+    if (b.act === 'moonsShow' || b.act === 'catch') f.mmAt = 'orbit';
+    if (b.act === 'toss2') f.mmAt = null;
+    if (b.act === 'gift') f.gift = true;
     if (b.loc !== 'sun') f.glasses = false;   // the cooling glasses come off after the castle
     b.f = Object.assign({}, f);
   }
   chapter = n;
+  const cl = document.getElementById('tComic'); if (cl) cl.href = (COMIC_LINKS[n] || COMIC_LINKS[1]) + '#chapter-' + n;
 }
 
 /* ================= placement ================= */
@@ -1042,7 +1233,15 @@ cam.gPos.copy(cam.pos); cam.gTgt.copy(cam.tgt);
 const tmpM = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
 function frame(b, lay, speaker){
   if (b.view === 'solar'){ cam.gTgt.set(0, -1, 0); cam.gPos.set(0, 52, 34); return; }
-  if (b.cam === 'tv'){ const t = tvGroup.position.clone(); cam.gTgt.copy(t); cam.gPos.copy(t).add(new THREE.Vector3(-3, 1.5, 12)); return; }
+  if ((b.view === 'lab' || b.view === 'bennu') && stageFrame(b)) return;
+  if (b.cam === 'tv'){
+    // back off until the whole board fits the screen, whatever its shape, leaving room for the caption and the buttons
+    const t = tvGroup.position.clone(), sc = tvGroup.scale.x, asp = innerWidth / innerHeight, vf = 50 * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
+    const w = 7.4 * sc * 1.12, h = 7.4 * sc * 1.25;
+    const dist = Math.max((w / 2) / Math.tan(hf / 2), (h / 2) / Math.tan(vf / 2));
+    const dir = new THREE.Vector3(Math.sin(tvGroup.rotation.y), 0, Math.cos(tvGroup.rotation.y));
+    cam.gTgt.copy(t).add(new THREE.Vector3(0, .35 * sc, 0)); cam.gPos.copy(cam.gTgt).addScaledVector(dir, dist); return;
+  }
   if (b.cam === 'sign'){ const p = at(LOC.earth.x - 3.5, 2.4); cam.gTgt.set(p.x - 1, 1.6, p.z); cam.gPos.set(p.x + 1.5, 2.6, p.z + 6.5); return; }
   const keys = [...b.party]; const host = HOST[b.loc]; if (host && lay[host] && lay[host].v) keys.push(host);
   if (b.loc === 'pluto' && b.f.friends) keys.push('eris','haumea');
@@ -1052,11 +1251,14 @@ function frame(b, lay, speaker){
   // keep the props each scene is about in the shot
   if (b.loc === 'gym') box.expandByPoint(LOC.gym.c.clone().add(new THREE.Vector3(-6.4, 1.2, -3.6)));
   if (b.loc === 'jupiter' && b.f.rocksNear) props.rocks.forEach(r => box.expandByPoint(r.home));
+  if (b.loc === 'jupiter' && (b.f.mmAt === 'jupiter' || b.act === 'toss2')){ const jp = lay.jupiter.p; box.expandByPoint(jp.clone().add(new THREE.Vector3(7.5, 3.8, 0))); box.expandByPoint(jp.clone().add(new THREE.Vector3(-6, 3, 0))); }
   if (b.loc === 'mars' && b.f.telescope) box.expandByPoint(props.telescope.position.clone().setY(2));
+  if (b.loc === 'mars' && (b.f.mmAt === 'orbit' || b.act === 'catch')) box.expandByPoint(lay.mars.p.clone().setY(characters.mars.top + .5));
   const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-  if (speaker && lay[speaker]) { const sp = lay[speaker].p; ctr.x = lerp(ctr.x, sp.x, .2); }
+  const aspect = innerWidth / innerHeight, narrow = aspect < .9;
+  if (speaker && lay[speaker]) { const sp = lay[speaker].p; ctr.x = lerp(ctr.x, sp.x, narrow ? .65 : .2); }
+  if (narrow) size.x = Math.min(size.x, 5.5 + (characters[speaker] ? characters[speaker].size * 2 : 0));
   ctr.y = Math.min(ctr.y, 2.4) * .85 + .3;
-  const aspect = innerWidth / innerHeight;
   const fit = Math.max(size.x / Math.min(aspect, 1.9) * 1.25, size.y * 1.35);
   const dist = Math.max(6.5, fit / (2 * Math.tan(25 * Math.PI / 180)) + 1.5);
   const yaw = {sun: .0, mercury: -.18, venus: .15, earth: -.12, mars: .18, pluto: -.1, track: .12, gym: -.08, jupiter: .1}[b.loc] || 0;
@@ -1081,7 +1283,7 @@ let tweens = [];
 function tween(dur, fn, done, key){ const tw = {t: 0, dur: RM ? .001 : dur, fn, done, key}; tweens.push(tw); return tw; }
 function dropTweens(key){ tweens = tweens.filter(tw => tw.key !== key); }
 function finishTweens(){ for (const tw of tweens){ tw.fn(1); tw.done && tw.done(); } tweens = []; }
-function tweensTick(dt){ tweens = tweens.filter(tw => { tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.fn(k); if (k >= 1){ tw.done && tw.done(); return false; } return true; }); }
+function tweensTick(dt){ const fin = []; tweens = tweens.filter(tw => { tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.fn(k); if (k >= 1){ if (tw.done) fin.push(tw.done); return false; } return true; }); fin.forEach(f => f()); }   // a finished tween may start new ones
 
 /* ================= story playback ================= */
 let idx = 0, mode = 'intro', autoOn = false, autoTimer = 0;
@@ -1129,6 +1331,44 @@ function act(b){
     tween(1.8, e => { if (e < .4) r.m.position.lerpVectors(from, hit, e / .4); else r.m.position.lerpVectors(hit, away, (e - .4) / .6); r.m.rotation.x += .12; r.m.rotation.y += .08; }, () => { r.m.visible = false; });
     setTimeout(() => { j.jump = .7; j.talk = 1; }, RM ? 0 : 720); }
   if (b.act === 'flashback') flash();
+  const M = props.mm;
+  if (b.act === 'moonsShow'){ M.list.forEach((m, i) => { m.visible = true; m.scale.setScalar(.01); setTimeout(() => tween(.6, e => m.scale.setScalar(.01 + ease(e) * .99)), i * 300); }); c.mars.jump = 1; }
+  if (b.act === 'toss2'){
+    // Jupiter's gravity swings the two asteroids round in front of him and flings them off towards Mars (to the left)
+    const j = c.jupiter; M.free = true; j.jump = 1; j.wave = 2.2;
+    M.list.forEach((m, i) => {
+      const p0 = m.position.clone(), r = j.size * 1.9 + i * .5;
+      const p1 = j.pos.clone().add(new THREE.Vector3(.6 - i * .5, j.cy + .4 + i * .5, r));          // close pass, in front of Jupiter
+      const p2 = j.pos.clone().add(new THREE.Vector3(-24, 7 + i * 2.5, 6 - i * 3));                    // far away, towards Mars
+      const c1 = p0.clone().lerp(p1, .5).add(new THREE.Vector3(0, 1.2, 1.4)), c2 = p1.clone().add(new THREE.Vector3(-3.2, -.2, 1.2));
+      const tr = M.trails[i], pa = tr.geometry.attributes.position, hist = [];
+      m.visible = true; tr.visible = true; m.scale.setScalar(1.3);
+      setTimeout(() => tween(5, e => {
+        const qb = (a, c, b, k) => { const u = 1 - k; return m.position.set(0, 0, 0).addScaledVector(a, u * u).addScaledVector(c, 2 * u * k).addScaledVector(b, k * k); };
+        if (e < .42){ const k = e / .42; qb(p0, c1, p1, k * k); }                                   // pulled in, faster and faster
+        else { const k = (e - .42) / .58; qb(p1, c2, p2, k * (1.4 - .4 * k)); }                 // swung round and flung away
+        m.rotation.x += .08 + e * .25; m.rotation.z += .05;
+        hist.unshift(m.position.clone()); if (hist.length > 40) hist.pop();
+        for (let q = 0; q < 40; q++){ const h = hist[Math.min(q, hist.length - 1)]; pa.setXYZ(q, h.x, h.y, h.z); } pa.needsUpdate = true;
+        tr.material.opacity = .8 * (1 - Math.max(0, e - .85) * 6.6);
+      }, () => { m.visible = false; tr.visible = false; m.scale.setScalar(1); }), RM ? 0 : 400 + i * 250);
+    });
+  }
+  if (b.act === 'catch'){
+    const ms = c.mars; M.free = true; ms.jump = 1; ms.wave = 2;
+    M.list.forEach((m, i) => { const to = mmSpot(i, clock + 1.6), from = to.clone().add(new THREE.Vector3(16 + i * 4, 12 + i * 3, -10)); m.visible = true; m.scale.setScalar(1); m.position.copy(from);
+      tween(1.6, e => { m.position.lerpVectors(from, mmSpot(i, clock), ease(e)); }, () => { if (i === 1) M.free = false; }); });
+  }
+  if (b.act === 'gift'){
+    const g = props.gift, to = g.position.clone(), from = to.clone().add(new THREE.Vector3(0, 11, 0)); g.visible = true; g.userData.chute.visible = true; g.userData.chute.scale.setScalar(1); g.position.copy(from);
+    tween(3.2, e => { g.position.lerpVectors(from, to, e); g.rotation.z = Math.sin(e * 12) * .12 * (1 - e); }, () => { tween(.6, e => g.userData.chute.scale.setScalar(Math.max(.01, 1 - e)), () => g.userData.chute.visible = false); c.abe.jump = 1; c.moon.jump = 1; });
+  }
+}
+// where Phobos (0) and Deimos (1) are on their paths round Mars at time t
+function mmSpot(i, t){
+  const ms = characters.mars, cy = ms.pos.y + ms.cy + ms.inner.position.y + .35;
+  const r = i ? 1.6 : 1.05, w = i ? .5 : 1.2, a = t * w + i * 2.2, tilt = i ? .35 : -.25;
+  return new THREE.Vector3(ms.pos.x + Math.cos(a) * r, cy + Math.sin(a) * r * tilt, ms.pos.z + Math.sin(a) * r * .55);
 }
 function speakerColor(k){ return SPEC[k] ? SPEC[k].c : '#41719c'; }
 function showBeat(i, animate){
@@ -1138,6 +1378,13 @@ function showBeat(i, animate){
   finishTweens();
   const lay = place(b, animate, i > 0 ? prevB : null);
   if (!animate){ characters.abe.glasses.visible = b.f.glasses; characters.moon.glasses.visible = b.f.glasses; for (const k of Object.keys(SPEC)) characters[k].root.scale.setScalar(1); }
+  { const M = props.mm, hover = b.loc === 'jupiter' && (b.f.mmAt === 'jupiter' || (b.act === 'toss2')), orbit = b.loc === 'mars' && b.f.mmAt === 'orbit';
+    M.free = false;
+    M.trails.forEach(t => t.visible = false);
+    M.list.forEach((m, i) => { m.scale.setScalar(hover ? 1.3 : 1); m.visible = hover || (orbit && !(animate && b.act === 'catch')); if (hover) m.position.copy(characters.jupiter.pos).add(new THREE.Vector3(5.5 + i * 1.6, 2.4 + i * .9, 1.5 - i * 1.2)); });
+    if (animate && (b.act === 'toss2' || b.act === 'catch')) M.free = true; }
+  { const g = props.gift; g.visible = b.loc === 'mars' && b.f.gift; g.userData.chute.visible = false; g.rotation.set(0, .3, 0);
+    if (lay.moon && lay.mars) g.position.copy(lay.moon.p).lerp(lay.mars.p, .5).add(new THREE.Vector3(0, 0, .4)); }
   if (animate && b.act) act(b);
   if (!animate) characters.jupiter.spinBoost = 1;
   for (const k of ['abe','moon']){ const g = characters[k].glasses; if (!b.f.glasses && g.visible){ if (animate){ tween(.4, e => g.scale.setScalar(Math.max(.01, 1 - ease(e))), () => { g.visible = false; g.scale.setScalar(1); }); } else g.visible = false; } }
@@ -1150,6 +1397,8 @@ function showBeat(i, animate){
   if (animate && b.act === 'bounce') props.rocks[0].m.visible = true;
   setScope(b.scope || null);
   setStorySolar(b.view === 'solar');
+  setStage(b);
+  if (animate) stageAct(b);
   frame(b, lay, b.who);
   if (b.loc !== (prevB && prevB.loc) || !animate){ cam.yaw = 0; cam.pitch = 0; cam.zoom = 1; }
   // words
@@ -1157,13 +1406,17 @@ function showBeat(i, animate){
   bub.classList.remove('on'); cap.classList.remove('on');
   const myIdx = i;
   setTimeout(() => { if (idx !== myIdx) return; say(b); }, RM ? 0 : delay);
-  document.getElementById('where').innerHTML = '<b></b>'; document.querySelector('#where b').textContent = 'Ch. ' + chapter + ' · ' + (b.view === 'solar' ? 'The asteroid belt' : LOC[b.loc].name);
+  document.getElementById('where').innerHTML = '<b></b>'; document.querySelector('#where b').textContent = 'Ch. ' + chapter + ' · ' + ({solar: 'The asteroid belt', lab: 'Asteroid lab', bennu: 'Asteroid Bennu'}[b.view] || LOC[b.loc].name);
   const sk = document.getElementById('seek'); sk.value = i; sk.style.setProperty('--p', (i / (S.length - 1) * 100) + '%');
   document.getElementById('prev').disabled = i === 0;
   store.set('beat.' + chapter, i); store.set('chapter', chapter);
 }
 function say(b){
-  if (!b.who){ cap.textContent = b.text; cap.classList.add('on'); anchor = null; speakText(b.text); return; }
+  if (!b.who || b.view){
+    // in the big views (solar system, asteroid lab, Bennu) the speaker is off screen, so their words go in the caption
+    cap.textContent = '';
+    if (b.who){ const w = document.createElement('b'); w.textContent = SPEC[b.who].name + ': '; w.style.color = speakerColor(b.who); cap.appendChild(w); }
+    cap.appendChild(document.createTextNode(b.text)); cap.classList.add('on'); anchor = null; bub.classList.remove('on'); speakText(b.text); return; }
   const c = characters[b.who];
   bub.innerHTML = '<span class="who"></span><div class="t"></div>';
   bub.querySelector('.who').textContent = SPEC[b.who].name;
@@ -1317,6 +1570,8 @@ function makeSolarChar(k, s){
   const keep = characters[k]; delete characters[k];
   const c = makeChar(k); solarChars[k] = c; characters[k] = keep;
   c.root.scale.setScalar(s); c.baseScale = s; c.shadow.visible = false;
+  c.hit.scale.multiplyScalar(2.2);   // small planets are easier to tap
+  if (realBuilt){ attachReal(c); c.real.visible = grown; c.inner.visible = !grown; }
   return c;
 }
 function exploreTick(dt, t){
@@ -1327,8 +1582,10 @@ function exploreTick(dt, t){
     if (k !== 'sun'){
       if (e.size){
         const order = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto'];
-        let x = 14; for (const o of order){ if (o === k) break; x += REAL_R[o] * .9 + 1.2; }
-        x += REAL_R[k] * .45;
+        // half the width each world takes up, rings included, so Saturn's rings never cross its neighbours
+        const hw = o => REAL_R[o] * .45 * (o === 'saturn' ? 2.4 : o === 'uranus' ? 1.3 : 1);
+        let x = 14; for (const o of order){ if (o === k) break; x += hw(o) * 2 + 1.6; }
+        x += hw(k);
         c.pos.lerp(new THREE.Vector3(x, 0, 26), .08);
         const want = REAL_R[k] * .9 / c.S.r / 1.95;
         c.root.scale.setScalar(lerp(c.root.scale.x, want, .08));
@@ -1370,10 +1627,11 @@ function exploreTick(dt, t){
 function showFact(k){
   const F = FACTS[k]; if (!F) return;
   const el = document.getElementById('fact');
-  el.innerHTML = '<button class="x" aria-label="Close">×</button><h3></h3><div class="kind"></div><div class="say"></div><table></table>';
+  el.innerHTML = '<button class="x" aria-label="Close">×</button><h3></h3><div class="kind"></div><div class="say"></div><table></table><a class="eyes" target="_blank" rel="noopener"></a><div class="src">Facts: NASA Science. Learn more in NASA\'s Eyes on the Solar System.</div>';
   el.querySelector('h3').textContent = SPEC[k].name; el.querySelector('.kind').textContent = F.kind;
   el.querySelector('.say').textContent = (FUN[k] || [''])[0];
   const tb = el.querySelector('table'); for (const [a, b] of F.rows){ const tr = tb.insertRow(); tr.insertCell().textContent = a; tr.insertCell().textContent = b; }
+  const ey = el.querySelector('.eyes'); ey.href = 'https://eyes.nasa.gov/apps/solar-system/#/' + k; ey.textContent = 'See ' + SPEC[k].name + ' in NASA\'s Eyes ›';
   el.querySelector('.x').onclick = () => { el.classList.remove('on'); if (explore) explore.focus = null; exploreView(); };
   el.classList.add('on');
   if (explore && explore.planets[k]) explore.focus = k;
@@ -1392,10 +1650,226 @@ function setMode(m){
   document.getElementById('tMode').setAttribute('aria-label', ex ? 'Back to the story' : 'Explore the solar system');
   document.getElementById('endCard').classList.remove('on'); document.getElementById('chapCard').classList.remove('on');
   setScope(null); if (storySolar){ storySolar = false; if (explore) explore.beltBoost = 1; }
+  if (stage.view) setStage(null);
   bub.classList.remove('on'); cap.classList.remove('on'); pokeEl.classList.remove('on');
   sceneEl.object3D.fog.density = ex ? 0 : .004;
+  lightsFor();
   if (ex){ if (!explore) buildSolar(); explore.focus = null; exploreView(); cam.pos.set(0, 120, 160); }
   else showBeat(idx, false);
+}
+
+/* ================= asteroid lab and Bennu: stand-alone 3D scenes (chapter 3) ================= */
+// Sizes come from real measurements. In the lab, every asteroid in one set uses the same scale.
+const stage = {group: null, sets: {}, view: null, set: null, bennu: null, ship: null, puff: null, spin: []};
+function hash3(x, y, z){ const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); }
+function vnoise(x, y, z){
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const s = t => t * t * (3 - 2 * t), u = s(xf), v = s(yf), w = s(zf);
+  const L = (a, b, t) => a + (b - a) * t, h = (i, j, k) => hash3(xi + i, yi + j, zi + k);
+  return L(L(L(h(0,0,0), h(1,0,0), u), L(h(0,1,0), h(1,1,0), u), v), L(L(h(0,0,1), h(1,0,1), u), L(h(0,1,1), h(1,1,1), u), v), w);
+}
+function fbm(x, y, z, oct = 4){ let a = 0, amp = .5, f = 1; for (let i = 0; i < oct; i++){ a += amp * (vnoise(x * f, y * f, z * f) - .5); f *= 2.03; amp *= .5; } return a; }
+// a rocky body: o = {r:[rx,ry,rz], seed, rough, craters:[n, minAng, maxAng, depth], big:[[dir, ang, depth]], diamond, bend, color, colorVar}
+function rockBody(o){
+  const R = rng(o.seed || 1), cr = [];
+  const [n = 0, a0 = .1, a1 = .3, dep = .05] = o.craters || [];
+  for (let i = 0; i < n; i++){ const d = new THREE.Vector3(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1).normalize(); const t = R(); cr.push([d, a0 + (a1 - a0) * t * t, dep * (.6 + R() * .6)]); }
+  for (const [d, ang, depth] of (o.big || [])) cr.push([d.clone().normalize(), ang, depth]);
+  const so = (o.seed || 1) * 3.7;
+  const shape = d => {
+    let r = 1;
+    if (o.diamond){ const l1 = Math.abs(d.y) + Math.sqrt(1 - Math.min(1, d.y * d.y)); r = r * (1 - o.diamond) + o.diamond * (1.32 / l1); }
+    r += fbm(d.x * 1.7 + so, d.y * 1.7, d.z * 1.7) * (o.rough || .2) * 2 + fbm(d.x * 6 + so, d.y * 6, d.z * 6, 3) * (o.rough || .2) * .45;
+    for (const [c, ang, depth] of cr){
+      const a = Math.acos(Math.max(-1, Math.min(1, d.dot(c)))); if (a > ang * 1.7) continue;
+      const t = a / ang; r += t < 1 ? -depth * (1 - t * t) + depth * .25 : depth * .25 * (1 - (t - 1) / .7);
+    }
+    return r;
+  };
+  const geo = new THREE.SphereGeometry(1, o.seg || 128, (o.seg || 128) * .75 | 0), pa = geo.attributes.position, d = new THREE.Vector3();
+  const col = new Float32Array(pa.count * 3), base = new THREE.Color(o.color || '#888'), cv = o.colorVar || .25, c = new THREE.Color();
+  const [rx, ry, rz] = o.r;
+  for (let i = 0; i < pa.count; i++){
+    d.fromBufferAttribute(pa, i).normalize(); const r = shape(d);
+    let x = d.x * r * rx, y = d.y * r * ry, z = d.z * r * rz;
+    if (o.bend) y += o.bend * x * x;
+    pa.setXYZ(i, x, y, z);
+    const k = 1 + fbm(d.x * 3 + 9, d.y * 3, d.z * 3) * cv * 2 + (r - 1) * cv;
+    c.copy(base).multiplyScalar(k); col.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(Object.assign({vertexColors: true, roughness: .95, metalness: 0}, o.mat || {})));
+  m.userData.radiusAt = dir => { const dd = dir.clone().normalize(); const r = shape(dd); return new THREE.Vector3(dd.x * r * rx, dd.y * r * ry + (o.bend ? o.bend * (dd.x * r * rx) ** 2 : 0), dd.z * r * rz); };
+  return m;
+}
+// boulders scattered on a body (Bennu is covered in them)
+function boulders(body, count, size, seed, color){
+  const R = rng(seed), geo = new THREE.DodecahedronGeometry(1, 0), inst = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color, roughness: 1, flatShading: true}), count);
+  const o = new THREE.Object3D(), cc = new THREE.Color();
+  for (let i = 0; i < count; i++){
+    const d = new THREE.Vector3(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1).normalize(), p = body.userData.radiusAt(d);
+    const s = size * (.25 + Math.pow(R(), 3) * 1.6);
+    o.position.copy(p).addScaledVector(d, -s * .35); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.set(s, s * (.6 + R() * .5), s * (.7 + R() * .5)); o.updateMatrix();
+    inst.setMatrixAt(i, o.matrix); inst.setColorAt(i, cc.set(color).multiplyScalar(.7 + R() * .7));
+  }
+  body.add(inst); return inst;
+}
+function labelSprite(title, sub, w = 3.2){
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 170; const g = cv.getContext('2d');
+  g.fillStyle = 'rgba(10,14,40,.78)'; g.strokeStyle = 'rgba(160,190,255,.55)'; g.lineWidth = 4;
+  if (g.roundRect){ g.beginPath(); g.roundRect(4, 4, 632, 162, 30); g.fill(); g.stroke(); } else { g.fillRect(4, 4, 632, 162); }
+  g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '700 62px Fredoka, sans-serif'; g.fillText(title, 320, sub ? 76 : 104, 600);
+  if (sub){ g.fillStyle = '#ffd98a'; g.font = '500 40px Fredoka, sans-serif'; g.fillText(sub, 320, 136, 600); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true})); s.scale.set(w, w * 170 / 640, 1); s.renderOrder = 5; return s;
+}
+function bennuBody(R){
+  // Bennu: a dark spinning-top shaped rubble pile, about 490 m wide, with a ridge round its middle
+  const b = rockBody({r: [R, R * .9, R], seed: 31, rough: .05, diamond: .55, craters: [14, .08, .22, .05], color: '#45423e', colorVar: .3});
+  boulders(b, 520, R * .045, 32, '#4a4743');
+  boulders(b, 40, R * .1, 33, '#57534d');
+  const benben = new THREE.Mesh(new THREE.DodecahedronGeometry(R * .14, 1), new THREE.MeshStandardMaterial({color: '#3d3a36', roughness: 1, flatShading: true}));
+  const dB = new THREE.Vector3(.5, -.6, .62).normalize(); benben.position.copy(b.userData.radiusAt(dB)); b.add(benben);
+  return b;
+}
+function osirisRex(){
+  const s = new THREE.Group();
+  const foil = new THREE.MeshStandardMaterial({color: '#d6aa4a', metalness: .7, roughness: .35, emissive: '#3a2a08', emissiveIntensity: .3});
+  const white = new THREE.MeshStandardMaterial({color: '#eceff4', roughness: .5});
+  const grey = new THREE.MeshStandardMaterial({color: '#7d838c', metalness: .5, roughness: .45});
+  const cells = canvasTex(256, 128, (g, W, H) => { g.fillStyle = '#16245e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#6d83c9'; g.lineWidth = 2; for (let x = 0; x <= W; x += 32){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y <= H; y += 32){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } });
+  const panelMat = new THREE.MeshStandardMaterial({map: cells, metalness: .3, roughness: .35, emissive: '#0a1238', emissiveIntensity: .4});
+  const bus = new THREE.Mesh(new THREE.BoxGeometry(.6, .75, .6), foil); s.add(bus);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(.62, .05, .62), white); deck.position.y = .4; s.add(deck);
+  // high-gain antenna dish on top
+  const dishPts = []; for (let i = 0; i <= 10; i++){ const r = i / 10 * .42; dishPts.push(new THREE.Vector2(r, r * r * .9)); }
+  const dish = new THREE.Mesh(new THREE.LatheGeometry(dishPts, 28), new THREE.MeshStandardMaterial({color: '#f4f5f7', roughness: .4, side: THREE.DoubleSide})); dish.position.y = .48; s.add(dish);
+  const feed = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .3, 6), grey); feed.position.y = .62; s.add(feed);
+  // two solar arrays on short booms; they tilt up into a Y shape for touch-and-go
+  s.userData.wings = [-1, 1].map(sx => {
+    const pivot = new THREE.Group(); pivot.position.set(sx * .3, .05, 0); s.add(pivot);
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .35, 6), grey); boom.rotation.z = Math.PI / 2; boom.position.x = sx * .17; pivot.add(boom);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.05, .02, .5), panelMat); p.position.x = sx * .85; pivot.add(p);
+    pivot.userData.sx = sx; return pivot;
+  });
+  // the sample return capsule on one side
+  const src = new THREE.Mesh(new THREE.CylinderGeometry(.12, .2, .16, 18), new THREE.MeshStandardMaterial({color: '#cfc6b8', roughness: .7})); src.rotation.x = Math.PI / 2; src.position.set(0, .05, .38); s.add(src);
+  // TAGSAM: the long arm with the round sampler head
+  const arm = new THREE.Group(); arm.position.y = -.38; s.add(arm);
+  const a1 = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.3, 8), white); a1.position.y = -.65; arm.add(a1);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .08, 20), grey); head.position.y = -1.34; arm.add(head);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.13, .02, 8, 20), foil); ring.rotation.x = Math.PI / 2; ring.position.y = -1.38; arm.add(ring);
+  s.userData.arm = arm; s.userData.reach = 1.75;
+  return s;
+}
+function buildStage(){
+  const g = new THREE.Group(); g.visible = false; sceneEl.object3D.add(g); stage.group = g;
+  const key = new THREE.DirectionalLight('#fff3e2', 1.25); key.position.set(-8, 6, 9); g.add(key);
+  const fill = new THREE.DirectionalLight('#9db4ff', .18); fill.position.set(7, -3, 4); g.add(fill);
+  // a soft environment so the metal asteroid looks like metal
+  try {
+    const envScene = new THREE.Scene(); const envTex = canvasTex(256, 128, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f6f0e4'); gr.addColorStop(.45, '#6a7084'); gr.addColorStop(1, '#0b0d18'); c.fillStyle = gr; c.fillRect(0, 0, W, H); });
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({map: envTex, side: THREE.BackSide})));
+    const pm = new THREE.PMREMGenerator(sceneEl.renderer); stage.env = pm.fromScene(envScene).texture;
+  } catch (e) { stage.env = null; }
+  const set = (name, cam) => { const s = new THREE.Group(); s.visible = false; g.add(s); stage.sets[name] = {g: s, cam}; return s; };
+  const note = (s, text, y) => { const l = labelSprite(text, '', 4.6); l.position.set(0, y, 0); l.scale.multiplyScalar(.7); s.add(l); };
+
+  // Vesta and Ceres, to scale (1 unit = 200 km)
+  let s = set('shapes', {c: [0, .2, 0], w: 11.5, h: 6.2});
+  const vesta = rockBody({r: [1.43, 1.12, 1.39], seed: 41, rough: .12, craters: [40, .06, .22, .06], big: [[new THREE.Vector3(0, -1, .15), .75, .32], [new THREE.Vector3(.3, -.7, -.6), .5, .12]], color: '#a69d90', colorVar: .3});
+  vesta.position.set(-3.1, 0, 0); vesta.rotation.set(-.35, .5, .15); s.add(vesta); stage.spin.push(vesta);
+  const ceres = rockBody({r: [2.42, 2.24, 2.4], seed: 42, rough: .02, craters: [60, .03, .14, .025], color: '#6d6b68', colorVar: .18});
+  ceres.position.set(2.6, 0, -.5); s.add(ceres); stage.spin.push(ceres);
+  const spot = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({color: '#f4f6ff'})); spot.position.copy(ceres.userData.radiusAt(new THREE.Vector3(.1, .35, 1))); spot.scale.set(1, .5, 1); ceres.add(spot);
+  let l = labelSprite('Vesta', 'lumpy, 525 km (to scale)'); l.position.set(-3.1, -2.2, 1); s.add(l);
+  l = labelSprite('Ceres', 'round dwarf planet, 940 km'); l.position.set(2.6, -2.9, 1.5); s.add(l);
+
+  // the three main kinds of asteroid, real examples to scale (1 unit = 40 km)
+  s = set('types', {c: [.9, .1, 0], w: 12.6, h: 7.4});
+  const eros = rockBody({r: [.85, .3, .3], bend: .18, seed: 51, rough: .12, craters: [18, .08, .25, .06], color: '#a48e72', colorVar: .3});
+  eros.position.set(-4.3, .2, 0); eros.rotation.set(.3, .6, 0); s.add(eros); stage.spin.push(eros);
+  const mathilde = rockBody({r: [.83, .6, .56], seed: 52, rough: .2, craters: [7, .3, .55, .16], color: '#2b2927', colorVar: .25});
+  mathilde.position.set(-1.8, .2, 0); s.add(mathilde); stage.spin.push(mathilde);
+  const psyche = rockBody({r: [3.47, 2.12, 2.97], seed: 53, rough: .08, craters: [16, .1, .3, .05], color: '#a7abb2', colorVar: .2, mat: {metalness: .85, roughness: .38}});
+  psyche.position.set(3.4, 0, -1); s.add(psyche); stage.spin.push(psyche);
+  if (stage.env) psyche.material.envMap = stage.env;
+  l = labelSprite('S-type: stony', 'Eros, 34 km long', 2.7); l.position.set(-4.3, -1.25, 1); s.add(l);
+  l = labelSprite('C-type: carbon', 'Mathilde, 53 km, very dark', 2.7); l.position.set(-1.7, 1.35, 1); s.add(l);
+  l = labelSprite('M-type: metal', 'Psyche, 220 km, iron & nickel', 3.2); l.position.set(3.4, -2.35, 2); s.add(l);
+
+  // solid rock or rubble pile
+  s = set('rubble', {c: [0, .2, 0], w: 10.5, h: 6.2});
+  const solid = rockBody({r: [2, .75, .75], bend: .25, seed: 61, rough: .12, craters: [22, .08, .25, .06], color: '#a48e72', colorVar: .3});
+  solid.position.set(-2.8, 0, 0); solid.rotation.set(.2, .5, 0); s.add(solid); stage.spin.push(solid);
+  const rub = bennuBody(1.6); rub.position.set(2.6, 0, 0); s.add(rub); stage.spin.push(rub);
+  l = labelSprite('Solid rock', 'like Eros (not to scale)'); l.position.set(-2.8, -1.9, 1); s.add(l);
+  l = labelSprite('Rubble pile', 'like Bennu: loose rocks'); l.position.set(2.6, -2.25, 1); s.add(l);
+
+  // Bennu with OSIRIS-REx (the spacecraft is drawn much bigger than it really is)
+  s = set('bennu', {c: [0, 1.3, 0], w: 9, h: 8.6});
+  const bennu = bennuBody(3); s.add(bennu); stage.bennu = bennu;
+  stage.site = new THREE.Vector3(-.3, .8, .55).normalize();
+  stage.sitePos = bennu.userData.radiusAt(stage.site);
+  const ship = osirisRex(); s.add(ship); stage.ship = ship;
+  ship.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), stage.site);
+  l = labelSprite('Bennu', 'about 490 m wide', 2.6); l.position.set(3.2, -2.6, 1); s.add(l);
+  l = labelSprite('OSIRIS-REx', 'spacecraft, drawn bigger', 2.6); l.position.set(-3.5, 4.4, 0); s.add(l); stage.shipLabel = l;
+  // the puff of rocks and dust when the arm touches down
+  const N = 260, vel = [];
+  const R2 = rng(71);
+  for (let i = 0; i < N; i++){ const v = new THREE.Vector3(R2() * 2 - 1, R2() * 2 - 1, R2() * 2 - 1).normalize(); v.addScaledVector(stage.site, 1.2).normalize().multiplyScalar(.6 + R2() * 1.6); vel.push(v); }
+  const puff = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({color: '#8d867c', roughness: 1, flatShading: true, transparent: true, opacity: 0}), N);
+  puff.frustumCulled = false; s.add(puff);
+  const sizes = vel.map((v, i) => .025 + Math.pow(R2(), 2.5) * .09);
+  stage.puff = {p: puff, vel, n: N, sizes};
+  shipAt(0);
+}
+// 0 = hovering high above, 1 = arm touching the surface
+function shipAt(k){
+  const S = stage, hover = 3.6, reach = S.ship.userData.reach * .62;
+  S.ship.position.copy(S.sitePos).addScaledVector(S.site, reach + (hover - reach) * (1 - k));
+  S.ship.userData.wings.forEach(w => w.rotation.z = w.userData.sx * (.15 + .45 * Math.min(1, k * 1.4)));
+}
+function puffAt(e){
+  const P = stage.puff;
+  for (let i = 0; i < P.n; i++){ const v = P.vel[i], t = e * (1 + (i % 7) * .08) * .8; _o.position.set(stage.sitePos.x + v.x * t, stage.sitePos.y + v.y * t, stage.sitePos.z + v.z * t); _o.rotation.set(i + e * 3, i * 2 + e * 2, 0); _o.scale.setScalar(e <= 0 ? 0 : P.sizes[i]); _o.updateMatrix(); P.p.setMatrixAt(i, _o.matrix); }
+  P.p.instanceMatrix.needsUpdate = true; P.p.material.opacity = e <= 0 ? 0 : Math.min(1, 1.6 * Math.max(0, 1 - e / 2.6));
+}
+function stageAct(b){
+  if (b.act !== 'tag' || !stage.ship) return;
+  // touch-and-go: down, touch for a few seconds, puff of gas, back up
+  shipAt(0); puffAt(0);
+  tween(3.4, e => shipAt(ease(e)), () => {
+    tween(.6, e => { shipAt(1); stage.ship.position.addScaledVector(stage.site, -e * .12); });   // the arm sinks in a little
+    tween(3.2, e => puffAt(e * 2.6), () => puffAt(0));
+    setTimeout(() => tween(3.2, e => shipAt(1 - ease(e))), RM ? 0 : 900);
+  });
+}
+function setStage(b){
+  const v = b && (b.view === 'lab' || b.view === 'bennu') ? b.view : null;
+  const name = v === 'bennu' ? 'bennu' : v === 'lab' ? b.lab : null;
+  if (v && !stage.group) buildStage();
+  if (stage.group){
+    stage.group.visible = !!v;
+    for (const [k, st] of Object.entries(stage.sets)) st.g.visible = k === name;
+  }
+  stage.view = v; stage.set = name;
+  if (v){ world.visible = false; if (typeof solar !== 'undefined' && solar) solar.visible = false; sceneEl.object3D.fog.density = 0; shipAt(0); puffAt(0); }
+  else if (!storySolar){ world.visible = mode !== 'explore'; sceneEl.object3D.fog.density = mode === 'explore' ? 0 : .004; }
+  lightsFor();
+}
+function stageFrame(b){
+  const st = stage.sets[stage.set]; if (!st) return false;
+  const [cx, cy, cz] = st.cam.c, asp = innerWidth / innerHeight, vf = 50 * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
+  const dist = Math.max((st.cam.w / 2) / Math.tan(hf / 2), (st.cam.h * 1.3 / 2) / Math.tan(vf / 2)) * 1.08 + 2;
+  cam.gTgt.set(cx, cy, cz); cam.gPos.set(cx, cy + dist * .18, cz + dist);
+  return true;
+}
+function stageTick(dt){
+  if (!stage.view) return;
+  for (const m of stage.spin) if (m.parent && m.parent.visible) m.rotation.y += dt * .12;
+  if (stage.bennu && stage.set === 'bennu') stage.bennu.rotation.y = 0;
 }
 
 /* ================= telescope view, time-travel swirl, asteroid-belt view ================= */
@@ -1405,7 +1879,7 @@ const scopeStars = Array.from({length: 90}, (_, i) => { const R = rng(i + 5); re
 function setScope(m){
   if (m !== scopeMode) scopeT0 = clock;
   scopeMode = m; scopeEl.classList.toggle('on', !!m);
-  document.getElementById('scopeLbl').textContent = {galilean: 'Jupiter and its four Galilean moons', jupiter: 'Jupiter, up close', asteroids: 'Two asteroids, coming closer…'}[m] || '';
+  document.getElementById('scopeLbl').textContent = {galilean: 'Jupiter and its four Galilean moons', jupiter: 'Jupiter, up close', asteroids: 'Two asteroids, coming closer…', phobos: 'Mars with Phobos and Deimos', shapes: 'Lumpy Vesta and round Ceres', types: 'Three kinds of asteroids', rubble: 'Solid rock or rubble pile?'}[m] || '';
 }
 function jupiterDisc(g, x, y, R, t){
   g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip();
@@ -1440,6 +1914,35 @@ function drawScope(t){
       g.fillStyle = 'rgba(70,52,40,.6)'; for (let i = 0; i < 4; i++){ g.beginPath(); g.arc((R() - .5) * r, (R() - .5) * r, r * (.08 + R() * .1), 0, 7); g.fill(); } g.restore(); };
     rock(250 - grow * 30, 300, 40 + grow * 55, 3, .25);
     rock(420 + grow * 20, 330, 26 + grow * 36, 8, -.35);
+  } else {
+    const label = (txt, x, y, sub) => { g.fillStyle = '#e8f0ff'; g.font = '600 22px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText(txt, x, y); if (sub){ g.fillStyle = '#9fb3d9'; g.font = '500 16px Fredoka, sans-serif'; g.fillText(sub, x, y + 22); } };
+    const blob = (x, y, r, seed, sx, c0, c1, craters, spin = .1) => { const R = rng(seed); g.save(); g.translate(x, y); g.rotate(Math.sin(t * spin) * .3); g.scale(sx, 1); g.beginPath();
+      for (let i = 0; i <= 24; i++){ const a = i / 24 * Math.PI * 2, rr = r * (craters < 0 ? 1 : .8 + R() * .26); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath();
+      const sh = g.createRadialGradient(-r * .35, -r * .35, 2, 0, 0, r * 1.1); sh.addColorStop(0, c0); sh.addColorStop(1, c1); g.fillStyle = sh; g.fill();
+      for (let i = 0; i < Math.abs(craters); i++){ const cx = (R() - .5) * r * 1.1, cy = (R() - .5) * r * 1.1, cr = r * (.06 + R() * .12); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(cx, cy, cr, 0, 7); g.fill(); g.stroke(); }
+      g.restore(); };
+    if (scopeMode === 'phobos'){
+      const cx = 320, cy = 300, R = 92;
+      const moons = [['Phobos', 150, 1.1, 15, .6], ['Deimos', 235, .45, 10, .35]];
+      const pos = moons.map(([n, d, w, r, tl], i) => { const a = t * w + i * 2; return {n, r, x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * tl, z: Math.sin(a)}; });
+      const draw = m => { blob(m.x, m.y, m.r, m.n.length, m.n === 'Phobos' ? 1.35 : 1.1, '#c9b8a4', '#6d5d4e', 3); label(m.n, m.x, m.y + m.r + 26); };
+      pos.filter(m => m.z < 0).forEach(draw);
+      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); const mg = g.createRadialGradient(cx - 30, cy - 30, 10, cx, cy, R * 1.05); mg.addColorStop(0, '#f08a5a'); mg.addColorStop(1, '#8a2c14'); g.fillStyle = mg; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = 'rgba(255,245,235,.85)'; g.fillRect(cx - R, cy - R, R * 2, 12); g.restore();
+      pos.filter(m => m.z >= 0).forEach(draw);
+      label('Mars', cx, cy + 6);
+    } else if (scopeMode === 'shapes'){
+      blob(200, 300, 88, 41, 1.15, '#cbb79c', '#6b5a48', 9, .15); label('Vesta', 200, 440, 'lumpy, full of craters');
+      blob(450, 300, 70, 42, 1, '#bdbdc2', '#55565c', -5, .05); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(462, 290, 5, 0, 7); g.fill(); label('Ceres', 450, 440, 'round: a dwarf planet');
+    } else if (scopeMode === 'types'){
+      blob(150, 290, 62, 51, 1.2, '#4a4644', '#121111', 6, .2); label('C-type', 150, 400, 'carbon, looks black');
+      blob(325, 290, 62, 52, 1.1, '#cbbfae', '#6e6557', 6, .15); label('S-type', 325, 400, 'stony, looks grey');
+      blob(495, 290, 58, 53, 1.15, '#eef0f4', '#6e747e', 4, .25); label('M-type', 495, 400, 'iron and nickel');
+    } else if (scopeMode === 'rubble'){
+      blob(190, 300, 80, 61, 1.2, '#c4b29b', '#5f5042', 7, .1); label('Solid rock', 190, 430, 'once melted');
+      const R = rng(62), sp = Math.sin(t * .6) * .1; g.save(); g.translate(455, 300); g.rotate(sp);
+      for (let i = 0; i < 70; i++){ const a = R() * Math.PI * 2, d = Math.sqrt(R()) * 72, x = Math.cos(a) * d, y = Math.sin(a) * d * .92 + (Math.abs(Math.cos(a)) * 6), r = 6 + R() * 10; const sh = g.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); sh.addColorStop(0, '#5d5753'); sh.addColorStop(1, '#1d1b1a'); g.fillStyle = sh; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+      g.restore(); label('Bennu', 455, 430, 'a rubble pile');
+    }
   }
 }
 function flash(){ const f = document.getElementById('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
@@ -1451,12 +1954,13 @@ function setStorySolar(on){
   world.visible = !on; solar.visible = on;
   document.getElementById('tags').style.display = on ? 'block' : 'none';
   sceneEl.object3D.fog.density = on ? 0 : .004;
+  lightsFor();
 }
 
 /* ================= chapter picker ================= */
 const TOTAL_CHAPTERS = 37;
-const UPCOMING = {3: 'Is Mars Safe from Asteroids?'};
-let ready = false;
+const UPCOMING = {4: 'What Did Mars Gift Abe & Moon?'};
+let ready = false, THREE_READY = false;
 function chapterGrid(el){
   el.innerHTML = '';
   for (let n = 1; n <= TOTAL_CHAPTERS; n++){
@@ -1476,7 +1980,7 @@ function chapterGrid(el){
 function openChapters(){ chapterGrid(document.getElementById('chapGrid')); document.getElementById('endCard').classList.remove('on'); document.getElementById('chapCard').classList.add('on'); autoSet(false); }
 function startChapter(n, fromStart){
   document.getElementById('chapCard').classList.remove('on'); document.getElementById('endCard').classList.remove('on');
-  const bootEl = document.getElementById('boot'); if (bootEl) bootEl.remove();
+  const bootEl = document.getElementById('boot'); if (bootEl) bootEl.remove(); document.body.classList.remove('booting');
   startMusic(); started = true;
   buildChapter(n); rebuildSeek();
   let at0 = fromStart ? 0 : parseInt(store.get('beat.' + n) || '0', 10);
@@ -1535,6 +2039,7 @@ let started = false;
 function tick(t, dt){
   dt = Math.min(.05, dt / 1000); t /= 1000;
   tweensTick(dt);
+  stageTick(dt);
   skyTick(dt, t);
   const camPos = camEl.object3D.position;
   clock = t;
@@ -1553,6 +2058,7 @@ function tick(t, dt){
     if (tvGroup.visible) drawTv(t);
     if (props.cup.visible){ const j = characters.jupiter; props.cup.position.copy(j.pos).setY(j.top + .5 + j.inner.position.y + Math.sin(t * 3) * .1); props.cup.rotation.y += dt * 1.2; }
     for (const r of props.rocks) if (r.m.visible){ r.m.rotation.y += dt * .5; r.m.rotation.z += dt * .2; }
+    props.mm.list.forEach((m, i) => { if (!m.visible) return; m.rotation.y += dt * (i ? .4 : .7); if (!props.mm.free && S[idx] && S[idx].loc === 'mars') m.position.copy(mmSpot(i, t)); });
   } else exploreTick(dt, t);
   camTick(dt);
   if (anchor && bub.classList.contains('on')) positionBubble(bub, anchor);
@@ -1565,19 +2071,21 @@ function init(){
   for (const k of Object.keys(SPEC)){ const c = makeChar(k); world.add(c.root); }
   AFRAME.registerComponent('story-tick', {tick: (t, dt) => tick(t, dt)});
   sceneEl.setAttribute('story-tick', '');
-  const lastCh = parseInt(store.get('chapter') || '1', 10);
+  const hashCh = (/chapter-(\d+)/.exec(location.hash) || [])[1];
+  const lastCh = parseInt(hashCh || store.get('chapter') || '1', 10);
   buildChapter(CHAPTERS[lastCh] ? lastCh : 1); rebuildSeek();
   showBeat(0, false);
   const cv = sceneEl.canvas;
   cv.style.touchAction = 'none';
   cv.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
   cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.min(2.4, Math.max(.45, cam.zoom * (1 + Math.sign(e.deltaY) * .08))); }, {passive: false});
-  ready = true;
+  ready = true; THREE_READY = true;
+  if (store.get('grown') === '1') setGrown(true);
   boot.textContent = 'Ready! Pick a chapter to start.';
   chapterGrid(document.getElementById('bootGrid'));
   document.getElementById('bExplore').disabled = false;
-  document.getElementById('bExplore').onclick = () => { startMusic(); document.getElementById('boot').remove(); started = true; setMode('explore'); };
-  const first = document.querySelector('#bootGrid .chap:not(.soon)'); if (first) first.focus();
+  document.getElementById('bExplore').onclick = () => { startMusic(); document.getElementById('boot').remove(); document.body.classList.remove('booting'); started = true; setMode('explore'); };
+  const tiles = [...document.querySelectorAll('#bootGrid .chap')]; const pick = tiles[(CHAPTERS[lastCh] ? lastCh : 1) - 1] || tiles[0]; if (pick){ pick.classList.add('cur'); pick.focus(); }
 }
 { const sk = document.getElementById('seek');
   sk.addEventListener('input', () => { const i = +sk.value; sk.style.setProperty('--p', (i / (S.length - 1) * 100) + '%'); const w = document.querySelector('#where b'); if (w && S[i]) w.textContent = 'Ch. ' + chapter + ' · ' + (S[i].view === 'solar' ? 'The asteroid belt' : LOC[S[i].loc].name); });
@@ -1592,6 +2100,16 @@ document.getElementById('eAgain').onclick = () => startChapter(chapter, true);
 document.getElementById('eNext').onclick = () => { if (CHAPTERS[chapter + 1]) startChapter(chapter + 1, true); };
 document.getElementById('eChapters').onclick = openChapters;
 document.getElementById('tChap').onclick = () => { if (started) openChapters(); };
+const toolsEl = document.getElementById('tools'), menuBtn = document.getElementById('tMenu');
+menuBtn.onclick = e => { e.stopPropagation(); const o = !toolsEl.classList.contains('open'); toolsEl.classList.toggle('open', o); menuBtn.setAttribute('aria-expanded', o); };
+toolsEl.addEventListener('click', () => { toolsEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); });
+document.addEventListener('pointerdown', e => { if (!toolsEl.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)){ toolsEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); } });
+const openAbout = () => { document.getElementById('chapCard').classList.remove('on'); document.getElementById('aboutCard').classList.add('on'); autoSet(false); };
+document.getElementById('tAbout').onclick = openAbout;
+document.getElementById('bAbout').onclick = () => { const bt = document.getElementById('boot'); if (bt) bt.style.display = 'none'; openAbout(); document.getElementById('aboutCard').dataset.fromBoot = '1'; };
+document.getElementById('aboutClose').onclick = () => { const c = document.getElementById('aboutCard'); c.classList.remove('on'); if (c.dataset.fromBoot){ delete c.dataset.fromBoot; const bt = document.getElementById('boot'); if (bt) bt.style.display = ''; } };
+document.getElementById('tGrown').onclick = () => { if (THREE_READY) setGrown(!grown); };
+addEventListener('keydown', e => { if (e.key === 'Escape'){ document.querySelectorAll('.card.on').forEach(c => { if (c.id !== 'endCard') c.classList.remove('on'); }); const bt = document.getElementById('boot'); if (bt && bt.style.display === 'none') bt.style.display = ''; toolsEl.classList.remove('open'); } });
 document.getElementById('chapClose').onclick = () => document.getElementById('chapCard').classList.remove('on');
 const chip = (id, key) => { const b = document.getElementById(id); b.onclick = () => { if (!explore) return; explore[key] = !explore[key]; b.setAttribute('aria-pressed', explore[key]); if (key === 'size'){ explore.focus = null; document.getElementById('fact').classList.remove('on'); exploreView(); } }; };
 chip('xOrbit', 'orbit'); chip('xSize', 'size'); chip('xFast', 'fast');
