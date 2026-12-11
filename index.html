@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Finding Pluto 3D</title>
+<title>Cosmic Abe &amp; Friends</title>
 <meta name="claude:search" content="A 3D animated storybook series where a boy and his cartoon planet friends have adventures across the solar system, built with A-Frame and three.js. Readers pick a chapter, tap Next as the characters walk, spin and talk in speech bubbles, drag the story slider, and tap any character for a space fact. Includes an explore mode with orbiting planets, a moving asteroid belt, fact cards and a size comparison. Like an interactive 3D cartoon or planetarium game for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Comic+Neue:ital,wght@0,700;1,700&display=swap">
 <style>
 /* VOICE: a playful cartoon for 6–9 year olds and their grown-ups
    IDEA: a winding road through space with each planet's house beside it, in the real order from the Sun
@@ -97,9 +97,9 @@ a.ibtn{text-decoration:none;color:inherit}
 </style>
 <header class="top">
   <div class="brand">Cosmic Abe <b>&amp;</b> Friends</div>
-  <button class="toggle" id="tGrown" role="switch" aria-checked="false" title="Grown-up view: switch to real-looking planets">
+  <button class="toggle" id="tGrown" role="switch" aria-checked="false" title="Kids view is on: cartoon planets. Click for the grown-up view.">
     <span class="track" aria-hidden="true"><span class="knob"><svg class="kid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10.5" r=".6"/><circle cx="14.5" cy="10.5" r=".6"/><path d="M9 14.5c1.6 1.6 4.4 1.6 6 0"/></svg><svg class="adult" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-20 12 12)"/></svg></span></span>
-    <span class="tlbl">Grown-up</span>
+    <span class="tlbl">Kids view</span>
   </button>
   <button class="ibtn" id="tMenu" aria-label="Menu" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav class="tools" id="tools" aria-label="Page tools">
@@ -114,7 +114,9 @@ a.ibtn{text-decoration:none;color:inherit}
 </header>
 
 <style>
-#cap{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:15;max-width:min(92vw,640px);background:#fffdf4;color:#1c1840;border:3px solid #41719c;border-radius:16px;padding:8px 18px;font:700 clamp(16px,2.2vw,21px)/1.3 "Comic Neue","Comic Sans MS",Fredoka,sans-serif;text-align:center;box-shadow:0 6px 20px #0007;opacity:0;transition:opacity .3s;pointer-events:none}
+#cap{position:fixed;top:64px;left:50%;transform:translateX(-50%) rotate(-.6deg);z-index:15;max-width:min(92vw,640px);background:#ffe94d;color:#141414;border:3px solid #141414;border-radius:2px;padding:9px 18px 10px;font:italic 700 clamp(15px,2vw,20px)/1.25 "Comic Neue","Comic Sans MS",Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.3px;text-align:center;box-shadow:5px 5px 0 #000a;opacity:0;transition:opacity .3s;pointer-events:none}
+#cap b{color:#8a1c1c;margin-right:2px}
+.a-enter-vr,.a-enter-ar,.a-enter-vr-button,.a-enter-ar-button,.a-orientation-modal{display:none!important}
 #cap.on{opacity:1}
 .bub{position:fixed;left:0;top:0;z-index:16;max-width:min(78vw,380px);background:#fff;color:#111;border:3px solid #41719c;border-radius:26px;padding:10px 18px 12px;font:700 clamp(17px,2.3vw,23px)/1.28 "Comic Neue","Comic Sans MS",Fredoka,sans-serif;box-shadow:0 8px 24px #0006;pointer-events:none;opacity:0;transform:scale(.6);transform-origin:var(--tx,50%) 100%;transition:opacity .18s,transform .25s cubic-bezier(.3,1.6,.5,1)}
 .bub.on{opacity:1;transform:scale(1)}
@@ -261,7 +263,7 @@ a.ibtn{text-decoration:none;color:inherit}
 </div>
 <aside id="fact" aria-live="polite"></aside>
 
-<a-scene id="scene" embedded style="position:fixed;inset:0;width:100%;height:100%" renderer="antialias: true; colorManagement: true; maxCanvasWidth: 2200; maxCanvasHeight: 2200" vr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false" background="color: #070b24">
+<a-scene id="scene" embedded style="position:fixed;inset:0;width:100%;height:100%" renderer="antialias: true; colorManagement: true; maxCanvasWidth: 2200; maxCanvasHeight: 2200" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false" background="color: #070b24">
   <a-entity id="cam" camera="fov: 50; near: 0.1; far: 3000; active: true" position="44 4 14"></a-entity>
 </a-scene>
 
@@ -422,7 +424,7 @@ function limbs(S, root, r, legLen){
   }
   return {legs, arms};
 }
-let headTex = null;
+let headTex = null, headBackTex = null;
 function makeBoy(root){
   const sk = mat('#a7694a'), jeans = mat('#3f5f93'), navy = mat('#2a3550'), shoe = mat('#1b1b1f'), sole = basic('#f2f2f2');
   const jersey = canvasTex(256, 128, (g, W, H) => {
@@ -452,9 +454,13 @@ function makeBoy(root){
   }
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(.065, .075, .08, 10), sk); neck.position.y = 1.42; root.add(neck);
   const head = new THREE.Group(); head.position.y = 1.71; root.add(head);
-  const hm = new THREE.MeshBasicMaterial({map: headTex, transparent: true, alphaTest: .25, side: THREE.DoubleSide});
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(.52, .64), hm); plane.position.z = .16; plane.renderOrder = 2; head.add(plane);
-  const gl = glasses(.32); gl.position.set(-.034, -.016, .19); gl.visible = false; head.add(gl);
+  const hm = new THREE.MeshBasicMaterial({map: headTex, transparent: true, alphaTest: .25, side: THREE.FrontSide});
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(.52, .64), hm); plane.position.z = .075; plane.renderOrder = 2; head.add(plane);
+  // the back of Abe's head, for when he walks away from the camera
+  const bm = new THREE.MeshBasicMaterial({map: headBackTex || headTex, transparent: true, alphaTest: .25, side: THREE.FrontSide});
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(.52, .64), bm); back.position.z = -.075; back.rotation.y = Math.PI; back.renderOrder = 2; head.add(back);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), mat('#2a1d22', {roughness: .9})); core.scale.set(.18, .22, .065); core.position.y = .05; head.add(core);
+  const gl = glasses(.32); gl.position.set(-.034, -.016, .105); gl.visible = false; head.add(gl);
   return {legs, arms, head, glasses: gl, top: 2.1};
 }
 const characters = {};
@@ -623,7 +629,8 @@ function setGrown(on){
     if (!c.real) continue;
     c.real.visible = on; c.inner.visible = !on;
   }
-  const t = document.getElementById('tGrown'); t.setAttribute('aria-checked', on); t.title = on ? 'Grown-up view is on: real-looking planets' : 'Grown-up view: switch to real-looking planets';
+  const t = document.getElementById('tGrown'); t.setAttribute('aria-checked', on); t.title = on ? 'Grown-up view is on: real-looking planets. Click for the kids view.' : 'Kids view is on: cartoon planets. Click for the grown-up view.';
+  t.querySelector('.tlbl').textContent = on ? 'Grown-up view' : 'Kids view'; t.setAttribute('aria-label', on ? 'Grown-up view on' : 'Kids view on');
   document.body.classList.toggle('grown', on);
   store.set('grown', on ? '1' : '0');
   lightsFor();
@@ -633,6 +640,7 @@ function lightsFor(){
   if (!LIGHTS.hemi) return;
   // A-Frame adds its own soft default lights; dim them in the asteroid scenes so dark asteroids really look dark
   document.querySelectorAll('[data-aframe-default-light]').forEach(el => el.object3D.traverse(o => { if (o.isLight){ if (o.userData.i0 == null) o.userData.i0 = o.intensity; o.intensity = o.userData.i0 * (stage.view ? .15 : 1); } }));
+  if (window.GAME && GAME.on) return;
   if (stage.view){ LIGHTS.hemi.intensity = .12; LIGHTS.dir.intensity = 0; LIGHTS.sun.intensity = 0; return; }
   const space = mode === 'explore' || storySolar;
   const real = grown && space;
@@ -1415,7 +1423,7 @@ function say(b){
   if (!b.who || b.view){
     // in the big views (solar system, asteroid lab, Bennu) the speaker is off screen, so their words go in the caption
     cap.textContent = '';
-    if (b.who){ const w = document.createElement('b'); w.textContent = SPEC[b.who].name + ': '; w.style.color = speakerColor(b.who); cap.appendChild(w); }
+    if (b.who){ const w = document.createElement('b'); w.textContent = SPEC[b.who].name + ': '; cap.appendChild(w); }
     cap.appendChild(document.createTextNode(b.text)); cap.classList.add('on'); anchor = null; bub.classList.remove('on'); speakText(b.text); return; }
   const c = characters[b.who];
   bub.innerHTML = '<span class="who"></span><div class="t"></div>';
@@ -2015,11 +2023,13 @@ function hitTest(x, y){
   return hits.length ? hits[0].object.userData.char : null;
 }
 function onDown(e){
+  if (window.GAME && GAME.on) return;
   ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (ptrs.size === 1) drag = {x: e.clientX, y: e.clientY, moved: 0};
   if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
 }
 function onMove(e){
+  if (window.GAME && GAME.on) return;
   if (!ptrs.has(e.pointerId)) return;
   const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
@@ -2029,6 +2039,7 @@ function onMove(e){
   if (drag.moved > 6){ cam.yaw -= dx * .006; cam.pitch = Math.max(-.9, Math.min(.8, cam.pitch + dy * .004)); }
 }
 function onUp(e){
+  if (window.GAME && GAME.on) return;
   ptrs.delete(e.pointerId);
   if (drag && drag.moved <= 6 && ptrs.size === 0){ const k = hitTest(e.clientX, e.clientY); if (k) poke(k); }
   if (ptrs.size === 0) drag = null;
@@ -2041,6 +2052,7 @@ function tick(t, dt){
   tweensTick(dt);
   stageTick(dt);
   skyTick(dt, t);
+  if (window.GAME && GAME.on){ GAME.tick(dt, t); return; }
   const camPos = camEl.object3D.position;
   clock = t;
   if (scopeMode) drawScope(t);
@@ -2067,6 +2079,7 @@ function tick(t, dt){
 
 function init(){
   headTex = new THREE.TextureLoader().load('abe-head.png'); headTex.colorSpace = THREE.SRGBColorSpace;
+  headBackTex = new THREE.TextureLoader().load('abe-head-back.png'); headBackTex.colorSpace = THREE.SRGBColorSpace;
   buildWorld(sceneEl.object3D);
   for (const k of Object.keys(SPEC)){ const c = makeChar(k); world.add(c.root); }
   AFRAME.registerComponent('story-tick', {tick: (t, dt) => tick(t, dt)});
@@ -2118,15 +2131,22 @@ tm.onclick = () => { music.on = !music.on; tm.setAttribute('aria-pressed', music
 document.getElementById('tAuto').onclick = () => { autoSet(!autoOn); if (autoOn && mode === 'story') autoTimer = setTimeout(next, 900); };
 document.getElementById('tFull').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch(e){} };
 addEventListener('keydown', e => {
-  if (!started) return;
+  if (!started || (window.GAME && GAME.on)) return;
   if (['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); next(); }
   else if (['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); back(); }
 });
-addEventListener('resize', () => { if (mode === 'story' && S[idx]) frame(S[idx], layout(S[idx]), S[idx].who); });
+addEventListener('resize', () => { if (window.GAME && GAME.on) return; if (mode === 'story' && S[idx]) frame(S[idx], layout(S[idx]), S[idx].who); });
+window.CA = {
+  THREE, sceneEl, camEl, RM, store, mat, basic, canvasTex, glowTex, rng, ease, lerp, tween, makeChar, charTick, characters, SPEC, LIGHTS, world, music,
+  startMusic, setMode, setScope, setStorySolar, setStage, lightsFor, openChapters, autoSet,
+  get ready(){ return ready; }, get started(){ return started; }, set started(v){ started = v; }, get mode(){ return mode; },
+  restoreStory(){ world.visible = true; lightsFor(); if (S[idx]) showBeat(idx, false); }
+};
 const go = () => { const f = document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve(); f.then(init); };
 if (sceneEl.hasLoaded) go(); else sceneEl.addEventListener('loaded', go);
 }
 }
 </script>
+<script src="game/game.js"></script>
 </body>
 </html>

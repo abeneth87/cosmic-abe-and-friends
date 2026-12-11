@@ -6,7 +6,7 @@
 <title>Cosmic Abe &amp; Friends</title>
 <meta name="claude:search" content="An interactive picture-book comic where a boy and his cartoon planet friends travel across the solar system to find Pluto. Readers tap through each page as characters appear and speech bubbles pop in, with an optional read-aloud voice. Includes a bonus section of planet fact cards. Like a click-through storybook or motion comic for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Comic+Neue:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Comic+Neue:ital,wght@0,400;0,700;1,700&display=swap">
 <style>
 /* VOICE: playful, warm, for 6–9 year olds reading with a grown-up
    IDEA: a picture book you page through on a night sky, like the deck it came from
@@ -94,6 +94,8 @@ button{font:inherit;color:inherit}
 .tx p{margin:0;white-space:pre-wrap}
 .bubble .in,.caption .in{pointer-events:auto;cursor:pointer}
 .text .tx{overflow:visible;text-shadow:.15cqw .15cqw .25cqw #0008}
+.caption .tx{font-family:"Comic Neue","Comic Sans MS",sans-serif;font-style:italic;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.caption .tx,.caption .tx *{color:#141414!important;text-shadow:none!important}
 </style>
 <main class="wrap">
   <div class="stage" id="stage" role="region" aria-label="Comic page. Tap the right side to go on, the left side to go back." tabindex="0">
@@ -256,8 +258,8 @@ function overlay(o){
     inn.innerHTML = `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="${bubblePath(o.adj)}" fill="${fill}" stroke="${line}"/></svg>`;
     inn.style.transformOrigin = `${50 + o.adj[0]/1000}% ${50 + o.adj[1]/1000}%`;
   } else if (o.type === 'caption'){
-    const rx = Math.min(o.w, o.h * 0.5625) / 6;
-    Object.assign(inn.style, {background:fill, border: line === 'none' ? '0' : `.12cqw solid ${line}`, borderRadius: rx + 'cqw', boxShadow:'0 .3cqw .8cqw #0004'});
+    // the series' caption style: a yellow box with a black inked border, lettered in capitals
+    Object.assign(inn.style, {background:'#ffe94d', border:'.22cqw solid #141414', borderRadius:'.15cqw', boxShadow:'.45cqw .45cqw 0 #000a'});
   }
   const tx = textBox(o); inn.appendChild(tx);
   d._tx = tx; d._o = o;
