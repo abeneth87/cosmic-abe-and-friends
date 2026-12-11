@@ -44,6 +44,7 @@ body.gaming #gHud{display:block}
 #gHud .count{position:absolute;top:62px;right:max(2vw,12px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #gHud .count span{background:#0b0e14cc;border:2px solid #ffffff22;border-radius:999px;padding:5px 12px;font:600 14px/1.1 Fredoka,sans-serif}
 #gHud .count b{color:#7df9ff}
+#gHud .count i{font-style:normal}
 #gHud .hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b0e14d9;border:2px solid #2bf5a0;border-radius:999px;padding:8px 16px;font:600 15px/1.2 Fredoka,sans-serif;opacity:0;transition:opacity .25s;white-space:nowrap}
 #gHud .hint.on{opacity:1}
 #gTouch{position:fixed;inset:auto 0 0 0;height:46vh;z-index:19;display:none;touch-action:none}
@@ -106,14 +107,32 @@ body.gaming #gFull{display:inline-flex}
 #gSkip{position:fixed;right:max(2vw,12px);bottom:calc(20px + env(safe-area-inset-bottom));z-index:22;display:none}
 body.cine #gSkip{display:inline-flex}
 body.cine #gTouch,body.cine #gHud .hint{display:none!important}
-@media (max-width:700px){#gHud .orbs,#gHud .count{top:auto;bottom:calc(46vh + 6px)}#gHud .orb{width:34px;height:34px}#gHud .count span{font-size:12px;padding:4px 9px}body:not(.touch) #gHud .orbs,body:not(.touch) #gHud .count{bottom:70px}}
+#gHud .count .s{display:none}
+#gDrop{position:fixed;top:58px;right:10px;z-index:23;display:none;flex-direction:column;gap:6px;background:#0b0e14f2;border:2px solid #2bf5a066;border-radius:16px;padding:8px}
+#gDrop.on{display:flex}
+#gDrop button{height:42px;justify-content:flex-start}
+@media (max-width:760px),(max-height:500px){
+  #gHud .orbs{top:56px;left:8px;gap:4px}
+  #gHud .orb{width:28px;height:28px}#gHud .orb i{width:15px;height:15px}
+  #gHud .count{top:56px;right:8px;flex-direction:row;gap:4px}
+  #gHud .count span{font-size:12px;padding:3px 8px;border-width:1px}
+  #gHud .count .l{display:none}#gHud .count .s{display:inline}
+  body.gaming #gSnd,body.gaming #gFull{display:none}
+  body.gaming #gHome .lbl{display:none}
+  body.gaming #cap{top:92px;max-width:94vw;font-size:14px;padding:6px 12px}
+  .gbtn{width:64px;height:64px;font-size:13px}#gPow{width:54px;height:54px;right:calc(max(4vw,18px) + 76px)}#gRun{width:50px;height:50px;bottom:calc(104px + env(safe-area-inset-bottom))}
+  #gStick{width:112px;height:112px}#gStick i{width:48px;height:48px;margin:-24px}
+  #gTouch{height:40vh}
+  body.touch .gcard.panel{padding-bottom:calc(40vh + 4px)}
+}
+@media (max-height:500px){#gTouch{height:60vh}body.touch .gcard.panel{padding-bottom:8px;place-items:start center;padding-top:86px}.gcard.panel .box{max-height:52vh}}
 #bootGame .lgrid{max-width:820px;margin:0 auto}
 `;
 document.head.appendChild(css);
 
 const hud = document.createElement('div'); hud.id = 'gHud';
 hud.innerHTML = `<div class="orbs" aria-label="Companions"></div>
-<div class="count"><span>Stardust <b id="gDust">0</b></span><span>Comet shard <b id="gShard">0/1</b></span><span>Spacecraft relic <b id="gRelic">0/1</b></span></div>
+<div class="count"><span title="Stardust"><i class="l">Stardust </i><i class="s">✦ </i><b id="gDust">0</b></span><span title="Comet shard"><i class="l">Comet shard </i><i class="s">◆ </i><b id="gShard">0/1</b></span><span title="Spacecraft relic"><i class="l">Spacecraft relic </i><i class="s">🛰 </i><b id="gRelic">0/1</b></span></div>
 <div class="hint" id="gHint" role="status"></div>`;
 document.body.appendChild(hud);
 const touch = document.createElement('div'); touch.id = 'gTouch';
@@ -531,7 +550,15 @@ function counts(){
   document.getElementById('gRelic').textContent = (ui.relic ? 1 : 0) + '/' + def.relics;
 }
 function hint(text){ if (ui.hint === text) return; ui.hint = text; const h = document.getElementById('gHint'); h.textContent = text; h.classList.toggle('on', !!text); }
-function say(lines){ ui.sayQ.push(...lines); if (ui.sayT <= 0) nextLine(); }
+const CHUNK_T = 2.4;   // seconds each caption piece stays up
+function chunks(line){
+  const [who, text] = line, w = text.split(/\s+/).filter(Boolean);
+  if (w.length <= 6) return [[who, text]];
+  const n = Math.ceil(w.length / 6), size = Math.ceil(w.length / n), out = [];
+  for (let i = 0; i < n; i++){ const part = w.slice(i * size, (i + 1) * size).join(' ').replace(/[.…]+$/, i < n - 1 ? '' : '$&'); out.push([who, (i ? '…' : '') + part + (i < n - 1 ? '…' : '')]); }
+  return out;
+}
+function say(lines){ for (const l of lines) ui.sayQ.push(...chunks(l)); if (ui.sayT <= 0) nextLine(); }
 function nextLine(){
   const cap = document.getElementById('cap');
   const ln = ui.sayQ.shift();
@@ -539,7 +566,7 @@ function nextLine(){
   const [who, text] = ln; cap.textContent = '';
   if (who){ const b = document.createElement('b'); b.textContent = (L.speak[who] || who) + ': '; if (who === 'rogue') b.style.color = '#5a1d06'; cap.appendChild(b); }
   cap.appendChild(document.createTextNode(text)); cap.classList.add('on');
-  ui.sayT = ui.fast ? 1.5 + text.length * .028 : 2.2 + text.length * .045;
+  ui.sayT = CHUNK_T + Math.max(0, text.split(' ').length - 4) * .2;
 }
 
 /* ---------------- input ---------------- */
@@ -978,15 +1005,15 @@ G.tick = (dt, t) => {
     // a drone-like camera: glide from shot to shot, each shot holding its own line of dialogue
     const c = G.cine, val = (v, game) => v === 'game' ? game.clone() : typeof v === 'function' ? v() : V3(...v);
     if (!G.paused) c.t += dt;
-    if (c.i < 0 || c.t >= c.def.shots[c.i].dur){
-      if (c.i >= 0) c.t -= c.def.shots[c.i].dur;
+    if (c.i < 0 || c.t >= c.dur){
+      if (c.i >= 0) c.t -= c.dur;
       c.from = c.i < 0 ? {pos: CA.camEl.object3D.position.clone(), tgt: (G.lastTgt || tgt).clone()} : {pos: c.lastPos.clone(), tgt: c.lastTgt.clone()};
       c.i++;
       if (c.i >= c.def.shots.length){ endCine(); }
-      else { const sh = c.def.shots[c.i]; ui.sayQ.length = 0; ui.sayQ.push(sh.line); ui.sayT = 0; nextLine(); ui.sayT = sh.dur + 1; if (sh.line[0] === 'pluto' && L.pluto) L.pluto.talk = sh.dur * .6; }
+      else { const sh = c.def.shots[c.i], parts = chunks(sh.line); c.dur = Math.max(sh.dur, parts.length * (CHUNK_T + .4) + .3); ui.sayQ.length = 0; ui.sayT = 0; say([sh.line]); if (sh.line[0] === 'pluto' && L.pluto) L.pluto.talk = c.dur * .6; }
     }
     if (G.cine){
-      const sh = c.def.shots[c.i], k = Math.min(1, c.t / Math.min(sh.dur, 2.2)), e = k * k * (3 - 2 * k);   // move during the first part of the shot, then hold
+      const sh = c.def.shots[c.i], k = Math.min(1, c.t / Math.min(c.dur, 2.2)), e = k * k * (3 - 2 * k);   // move during the first part of the shot, then hold
       c.lastPos = c.from.pos.clone().lerp(val(sh.pos, eye), e); c.lastTgt = c.from.tgt.clone().lerp(val(sh.tgt, tgt), e);
       ce = c.lastPos; ct = c.lastTgt;
       if (sh.pos === 'game') G.eye = ce.clone();
@@ -1018,7 +1045,16 @@ function levelGrid(el){
   }
 }
 function openMap(){ closeCards(); levelGrid(document.getElementById('gLevels')); mapCard.classList.add('on'); if (G.on) G.paused = true; }
-homeBtn.onclick = () => openMap();
+// on small screens the Menu button opens a short list (sound, full screen, level map); on big screens it opens the level map
+const drop = document.createElement('div'); drop.id = 'gDrop'; drop.setAttribute('role', 'menu');
+drop.innerHTML = '<button class="ibtn" id="gdSnd" role="menuitem">♪ <span>Sound</span></button><button class="ibtn" id="gdFull" role="menuitem">⛶ <span>Full screen</span></button><button class="ibtn" id="gdMap" role="menuitem">☰ <span>Level map and pause</span></button>';
+document.body.appendChild(drop);
+const small = () => matchMedia('(max-width:760px),(max-height:500px)').matches;
+homeBtn.onclick = e => { e.stopPropagation(); if (small()){ document.getElementById('gdSnd').lastChild.textContent = CA.music.on ? 'Sound: on' : 'Sound: off'; drop.classList.toggle('on'); } else openMap(); };
+document.getElementById('gdSnd').onclick = () => { sndBtn.click(); document.getElementById('gdSnd').lastChild.textContent = CA.music.on ? 'Sound: on' : 'Sound: off'; };
+document.getElementById('gdFull').onclick = () => { drop.classList.remove('on'); fullBtn.click(); };
+document.getElementById('gdMap').onclick = () => { drop.classList.remove('on'); openMap(); };
+addEventListener('pointerdown', e => { if (drop.classList.contains('on') && !drop.contains(e.target) && e.target !== homeBtn && !homeBtn.contains(e.target)) drop.classList.remove('on'); });
 document.getElementById('gMapClose').onclick = () => { mapCard.classList.remove('on'); if (G.on) G.paused = false; else if (!CA.started){ /* still on the start screen */ } };
 document.getElementById('gToStory').onclick = () => {
   // go back to a freshly loaded start screen, so every story button and the right chapter are set up properly
