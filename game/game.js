@@ -100,6 +100,25 @@ body.touch .gcard.panel{padding-bottom:calc(46vh + 8px)}
 .peek .it b{display:block;color:#eaf6ff;font-size:14px}
 .peek .it.got{border-color:#2bf5a0}
 .peek.next .it{opacity:.92}
+.gchar .box{width:min(1040px,100%)}
+.gchar .cwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.gchar .view{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1c2746,#070910 75%);border:2px solid #ffffff1a;touch-action:none;cursor:grab}
+.gchar .view:active{cursor:grabbing}
+.gchar .view canvas{display:block;width:100%;aspect-ratio:1/1}
+.gchar .view .hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:600 12px Fredoka,sans-serif;color:#9fb3c8;pointer-events:none}
+.gchar .role{display:inline-block;font:700 12px/1 Fredoka,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:#7df9ff22;color:#7df9ff;margin-bottom:6px}
+.gchar .role.villain{background:#ff6b8122;color:#ff9fb0}
+.gchar h3{margin:0 0 4px;font:700 clamp(22px,3vw,30px)/1.1 Fredoka,sans-serif;color:#fff}
+.gchar ul{margin:6px 0 10px;padding-left:1.1em;color:#d6e2ee;font:500 15px/1.4 Fredoka,sans-serif}
+.gchar .pw{font:600 14px Fredoka,sans-serif;color:#ffd166;margin:4px 0 8px}
+.gchar .list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.gchar .list button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;border:2px solid #ffffff26;font:600 14px Fredoka,sans-serif;color:#d6e2ee;background:#121826}
+.gchar .list button.on{border-color:#7df9ff;color:#7df9ff}
+.gchar .list button.villain.on{border-color:#ff6b81;color:#ff9fb0}
+.gchar .list button:focus-visible{outline:3px solid #ffd166}
+@media (max-width:720px){.gchar .cwrap{grid-template-columns:1fr}}
+.peek .it[data-char]{cursor:pointer}.peek .it[data-char]:hover{border-color:#7df9ff}
+.peek .it.hero{border-color:#7df9ff55}.peek .it.villain{border-color:#ff6b8155}.peek .it.villain b{color:#ffb0bd}.peek .it.tease{border-style:dashed;border-color:#ff6b8166}.peek .it.tease b{color:#ff9fb0}
 #gSnd{position:fixed;top:10px;right:calc(max(2vw,10px) + 104px);z-index:21;display:none}
 body.gaming #gSnd{display:inline-flex}
 #gFull{position:fixed;top:10px;right:calc(max(2vw,10px) + 210px);z-index:21;display:none}
@@ -154,12 +173,14 @@ const skipBtn = document.createElement('button'); skipBtn.className = 'gb'; skip
 function card(id, html){ const c = document.createElement('div'); c.className = 'gcard'; c.id = id; c.setAttribute('role', 'dialog'); c.innerHTML = '<div class="box">' + html + '</div>'; document.body.appendChild(c); return c; }
 function panel(c){ c.classList.add('panel'); c.removeAttribute('aria-modal'); return c; }
 const mapCard = card('gMap', `<h2>Abe: <b>Prince of Cosmos</b></h2><p>A Rogue Planet has trapped Pluto in a Dark Energy tether. Run, jump and team up with your friends to set the worlds free. Each level rescues a new friend with a new power.</p><div class="lgrid" id="gLevels"></div>
-<div class="grow"><button class="gb alt" id="gToStory">Back to the story</button><button class="gb alt" id="gHelp">How to play</button><button class="gb alt" id="gMapClose">Close</button></div>`);
+<div class="grow"><button class="gb alt" id="gToStory">Back to the story</button><button class="gb alt" id="gSupport">Support Abe</button><button class="gb alt" id="gHelp">How to play</button><button class="gb alt" id="gMapClose">Close</button></div><p style="margin:12px 0 0;font-size:12px;color:#8193a8">© 2026 Abe · All rights reserved · <a href="LICENSE.txt" target="_blank" rel="noopener" style="color:#9fb3c8">Licence</a></p>`);
+const charCard = card('gChar', `<h2>Characters</h2><div class="cwrap"><div class="view" id="gCharView"><canvas id="gCharCv" width="640" height="640" aria-label="3D model: drag to turn it, scroll or pinch to zoom"></canvas><div class="hint">Drag to turn · scroll or pinch to zoom</div></div><div><span class="role" id="gCharRole"></span><h3 id="gCharName"></h3><p id="gCharBio"></p><div class="pw" id="gCharPow"></div><ul id="gCharFacts"></ul><div class="grow" id="gCharBtns"></div></div></div><div class="list" id="gCharList" role="tablist" aria-label="Characters"></div><div class="grow"><button class="gb" id="gCharClose">Back to the game</button></div>`);
+charCard.classList.add('gchar');
 const helpCard = card('gHelpCard', `<h2>How to play</h2><p><b>Move:</b> W A S D or the arrow keys (on a phone, the stick on the left).<br><b>Run:</b> hold Shift (or the Run button).<br><b>Jump:</b> Space. Press it again in the air and Moon gives you a <b>Lunar Double-Jump</b>.<br><b>Power and use:</b> E (or the Power button) when a glowing sign shows up.<br><b>Bent Strip:</b> run off a platform onto a curvy glowing strip and keep running to the end. Jump to leap off.<br><b>Look around:</b> drag the screen.<br><br>Falling is never game over: Moon's <b>Gravity Catch</b> brings you back.</p><div class="grow"><button class="gb" id="gHelpOk">Got it</button></div>`);
 const codexCard = card('gCodex', `<div class="codex"><canvas id="gCodexCv" width="300" height="300" aria-label="Pluto and Charon going round each other"></canvas><div><h2 id="gCodexT">Pluto is free!</h2><p id="gCodexP"></p><div class="hot" id="gHot"></div><div class="grow"><button class="gb" id="gCodexOk">Keep going (E)</button></div></div></div>`);
 const doneCard = card('gDone', `<h2 id="gDoneT">Level complete!</h2><p id="gDoneP"></p><div class="grow"><button class="gb" id="gDonePeek">Peek at treasures and what's next</button><button class="gb" id="gDoneNext" style="display:none">Next level</button><button class="gb alt" id="gDoneMap">Level map</button><button class="gb alt" id="gDoneAgain">Play again</button></div>`);
-const peekCard = card('gPeek', `<h2 id="gPeekT">Treasures</h2><p id="gPeekP"></p><div class="peek" id="gPeekNow"></div><h2 style="font-size:24px;margin-top:18px">Coming next</h2><p>Silhouettes of the friends and spacecraft waiting in the next levels.</p><div class="peek next" id="gPeekNext"></div><div class="grow"><button class="gb" id="gPeekBack">Back</button></div>`);
-const postCard = card('gPost', `<h2 id="gPostT"></h2><p id="gPostP"></p><div class="grow"><button class="gb" id="gPostOk">Nice! (E)</button></div>`);
+const peekCard = card('gPeek', `<h2 id="gPeekT">Treasures</h2><p id="gPeekP"></p><div class="peek" id="gPeekNow"></div><h2 style="font-size:24px;margin-top:18px">Characters</h2><p>The heroes, the friends you rescued, and the Rogues you have met. Someone new is watching from the dark…</p><div class="peek cast" id="gPeekCast"></div><h2 style="font-size:24px;margin-top:18px">Coming next</h2><p>Silhouettes of the friends and spacecraft waiting in the next levels.</p><div class="peek next" id="gPeekNext"></div><div class="grow"><button class="gb" id="gPeekBack">Back</button></div>`);
+const postCard = card('gPost', `<h2 id="gPostT"></h2><p id="gPostP"></p><div class="grow"><button class="gb" id="gPostOk">Nice! (E)</button><button class="gb alt" id="gPost3d">See it in 3D</button></div>`);
 panel(codexCard); panel(postCard);
 const pauseCard = card('gPause', `<h2>Paused</h2><p>Take a breather. Your friend can wait a minute.</p><div class="grow"><button class="gb" id="gResume">Keep playing</button><button class="gb alt" id="gRestart">Restart level</button><button class="gb alt" id="gQuit">Level map</button></div>`);
 
@@ -328,15 +349,20 @@ function buildKuiper(){
   const riftM = new THREE.Mesh(new THREE.CircleGeometry(160, 48), new THREE.MeshBasicMaterial({map: rift, transparent: true, depthWrite: false}));
   riftM.rotation.x = -Math.PI / 2; riftM.position.set(0, -14, -48); g.add(riftM); L.rift = riftM;
   // far rocks and icy bits of the Kuiper Belt
+  // they circle the belt's centre very slowly, each on its own gently breathing (spiralling) orbit
   const R = CA.rng(7), N = 420;
   const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({color: '#9aa7b8', flatShading: true, roughness: .8}), N);
-  const o = new THREE.Object3D(), cc = new THREE.Color();
+  rocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rocks.frustumCulled = false;
+  const cc = new THREE.Color(), belt = rockArrays(N, R), ka = [], kd = [], kph = [], kw = [], ky = [], kyp = [];
   for (let i = 0; i < N; i++){
-    const a = R() * Math.PI * 2, d = 45 + R() * 90, y = (R() - .5) * 60;
-    o.position.set(Math.cos(a) * d, y, -48 + Math.sin(a) * d); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.setScalar(.3 + Math.pow(R(), 3) * 4); o.updateMatrix();
-    rocks.setMatrixAt(i, o.matrix); rocks.setColorAt(i, cc.set(R() < .5 ? '#cfe3f0' : '#8a8f99'));
+    ka.push(R() * Math.PI * 2); kd.push(60 + R() * 80); kph.push(R() * 6.3); kw.push((.004 + R() * .007) * (i % 3 ? 1 : -1));
+    ky.push((R() - .5) * 60); kyp.push(R() * 6.3); belt.s.push(.3 + Math.pow(R(), 3) * 4);
+    rocks.setColorAt(i, cc.set(R() < .5 ? '#cfe3f0' : '#8a8f99'));
   }
-  g.add(rocks); L.rocks = rocks;
+  const homeOf = (i, t, out) => { const d = kd[i] * (1 + .04 * Math.sin(t * .04 + kph[i])), a = ka[i] + t * kw[i]; return out.set(Math.cos(a) * d, ky[i] + Math.sin(t * .15 + kyp[i]) * .9, -48 + Math.sin(a) * d); };
+  belt.tick = rockField(rocks, belt, homeOf); belt.tick(0, 0);
+  g.add(rocks); L.rocks = rocks; L.belt = belt;
+  L.spin = [[riftM, 'z', .006]];
 
   // ---- platforms: [x, topY, z, r, kind]
   const PL = (x, y, z, r, kind = 'rock', seed = 1) => {
@@ -484,6 +510,55 @@ function buildKuiper(){
 }
 const BROWN = {name: 'Rogue Sub-Brown Dwarf', skin: ['#3a2414', '#6b4224', 'rgba(%r,%g,35,.35)', 120, 70], crack: '#ff7a2a', emissive: '#ff8a3a', rim: '#a0521f', spike: '#2a170c', spikeE: '#3a1606', tip: '#ff7a2a', rock: '#3a2a1e', rockE: '#2a1206', fire: ['#8a4a1e', '#ff7a2a', '#ffb36b'], label: '#ffb07a', eye: '#ffd23a'};
 const ICY = {name: 'Rogue Ice-Planetoid', skin: ['#1d3a52', '#4f86a8', 'rgba(%r,%g,240,.3)', 150, 210], crack: '#9ff3ff', emissive: '#7fe8ff', rim: '#5fd0ff', spike: '#cfefff', spikeE: '#2a6a8a', tip: '#ffffff', rock: '#a8cde0', rockE: '#123a50', fire: ['#bfe6ff', '#7fe0ff', '#ffffff'], label: '#9fe8ff', eye: '#ff3b5c', frost: true};
+/* ---- every level's background rocks drift: a shared rule for the whole game ----
+   Each rock follows its own slow "home" path (an orbit, a spiral, a lazy wander) given by homeOf(i, t, out),
+   tumbles gently, and softly nudges any rock it touches. belt holds per-rock arrays: s (size), off, vel, rot, spin.
+   Returns tick(dt, t), which the game calls every frame (also during scenes) for L.belt. */
+function rockField(rocks, belt, homeOf){
+  const N = belt.s.length;
+  const P0 = [], cell = 10, grid = new Map();
+  for (let i = 0; i < N; i++) P0.push(V3());
+  return (dt, t) => {
+    dt = Math.min(dt, .05);
+    for (let i = 0; i < N; i++){
+      // drift home under a soft spring, with a little damping so bumps settle down
+      const off = belt.off[i], v = belt.vel[i];
+      v.addScaledVector(off, -.25 * dt).multiplyScalar(1 - .35 * dt);
+      off.addScaledVector(v, dt);
+      homeOf(i, t, P0[i]).add(off);
+    }
+    // gentle bumps: rocks that overlap ease apart and pick up a bit of spin
+    grid.clear();
+    for (let i = 0; i < N; i++){ const p = P0[i], k = ((Math.floor(p.x / cell) + 64) * 128 + Math.floor(p.y / cell) + 64) * 128 + Math.floor(p.z / cell) + 64; let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(i); }
+    const dd = V3();
+    for (let i = 0; i < N; i++){
+      const p = P0[i], cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell);
+      for (let ax = -1; ax <= 1; ax++) for (let ay = -1; ay <= 1; ay++) for (let az = -1; az <= 1; az++){
+        const c = grid.get(((cx + ax + 64) * 128 + cy + ay + 64) * 128 + cz + az + 64); if (!c) continue;
+        for (const j of c){
+          if (j <= i) continue;
+          dd.subVectors(P0[j], p); const dist = dd.length(), min = (belt.s[i] + belt.s[j]) * .9;
+          if (dist >= min || dist < 1e-4) continue;
+          dd.multiplyScalar(1 / dist); const push = Math.min(.6, (min - dist)) * 1.6 * dt, mi = belt.s[j] / (belt.s[i] + belt.s[j]), mj = 1 - mi;
+          belt.vel[i].addScaledVector(dd, -push * mi); belt.vel[j].addScaledVector(dd, push * mj);
+          belt.spin[i].x += (Math.random() - .5) * .05 * mi; belt.spin[j].z += (Math.random() - .5) * .05 * mj;
+        }
+      }
+    }
+    for (let i = 0; i < N; i++){
+      const sp = belt.spin[i], r = belt.rot[i]; sp.multiplyScalar(1 - .05 * dt);
+      r.x += sp.x * dt; r.y += sp.y * dt; r.z += sp.z * dt;
+      belt.o.position.copy(P0[i]); belt.o.rotation.copy(r); belt.o.scale.setScalar(belt.s[i]); belt.o.updateMatrix();
+      rocks.setMatrixAt(i, belt.o.matrix);
+    }
+    rocks.instanceMatrix.needsUpdate = true;
+  };
+}
+function rockArrays(N, R){
+  const b = {s: [], off: [], vel: [], rot: [], spin: [], o: new THREE.Object3D()};
+  for (let i = 0; i < N; i++){ b.off.push(V3()); b.vel.push(V3()); b.rot.push(new THREE.Euler(R() * 6, R() * 6, R() * 6)); b.spin.push(V3((R() - .5) * .3, (R() - .5) * .3, (R() - .5) * .3)); }
+  return b;
+}
 /* ---------------- level 2: The Brine Crag (Ceres) ---------------- */
 function buildBrine(){
   const L = {solids: [], movers: [], dust: [], zones: [], anchors: [], swings: [], secrets: [], walls: [], vents: [], startPos: V3(0, 0, 1.5), deathY: -8};
@@ -523,46 +598,11 @@ function buildBrine(){
     const d = belt.d[i] * (1 + .12 * Math.sin(t * .05 + belt.dPh[i])), a = belt.a[i] + t * belt.w[i] * belt.side[i];
     return out.set(belt.side[i] * 92 + Math.cos(a) * d, belt.y[i] + Math.sin(t * .2 + belt.yPh[i]) * .8, -60 + Math.sin(a) * d * 2);
   };
-  const P0 = [], cell = 10, grid = new Map();
-  for (let i = 0; i < N; i++) P0.push(V3());
-  belt.tick = (dt, t) => {
-    dt = Math.min(dt, .05);
-    for (let i = 0; i < N; i++){
-      // drift home under a soft spring, with a little damping so bumps settle down
-      const off = belt.off[i], v = belt.vel[i];
-      v.addScaledVector(off, -.25 * dt).multiplyScalar(1 - .35 * dt);
-      off.addScaledVector(v, dt);
-      homeOf(i, t, P0[i]).add(off);
-    }
-    // gentle bumps: rocks that overlap ease apart and pick up a bit of spin
-    grid.clear();
-    for (let i = 0; i < N; i++){ const p = P0[i], k = ((Math.floor(p.x / cell) + 64) * 128 + Math.floor(p.y / cell) + 64) * 128 + Math.floor(p.z / cell) + 64; let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(i); }
-    const dd = V3();
-    for (let i = 0; i < N; i++){
-      const p = P0[i], cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell);
-      for (let ax = -1; ax <= 1; ax++) for (let ay = -1; ay <= 1; ay++) for (let az = -1; az <= 1; az++){
-        const c = grid.get(((cx + ax + 64) * 128 + cy + ay + 64) * 128 + cz + az + 64); if (!c) continue;
-        for (const j of c){
-          if (j <= i) continue;
-          dd.subVectors(P0[j], p); const dist = dd.length(), min = (belt.s[i] + belt.s[j]) * .9;
-          if (dist >= min || dist < 1e-4) continue;
-          dd.multiplyScalar(1 / dist); const push = Math.min(.6, (min - dist)) * 1.6 * dt, mi = belt.s[j] / (belt.s[i] + belt.s[j]), mj = 1 - mi;
-          belt.vel[i].addScaledVector(dd, -push * mi); belt.vel[j].addScaledVector(dd, push * mj);
-          belt.spin[i].x += (Math.random() - .5) * .05 * mi; belt.spin[j].z += (Math.random() - .5) * .05 * mj;
-        }
-      }
-    }
-    for (let i = 0; i < N; i++){
-      const sp = belt.spin[i], r = belt.rot[i]; sp.multiplyScalar(1 - .05 * dt);
-      r.x += sp.x * dt; r.y += sp.y * dt; r.z += sp.z * dt;
-      belt.o.position.copy(P0[i]); belt.o.rotation.copy(r); belt.o.scale.setScalar(belt.s[i]); belt.o.updateMatrix();
-      rocks.setMatrixAt(i, belt.o.matrix);
-    }
-    rocks.instanceMatrix.needsUpdate = true;
-  };
+  belt.tick = rockField(rocks, belt, homeOf);
   belt.tick(0, 0);
   rocks.frustumCulled = false;
   g.add(rocks); L.belt = belt;
+  L.spin = [[riftM, 'z', .006], [jup, 'y', .02], [mars, 'y', .03]];
 
   const PL = (x, y, z, r, kind = 'salt', seed = 1) => { const m = platformMesh(r, kind, seed + Math.round(x * 7 + z * 3)); m.position.set(x, y, z); g.add(m); const s = {type: 'cyl', x, y, z, r, mesh: m}; L.solids.push(s); return s; };
   const crumble = s => { s.crumble = {state: 'ok', t: 0}; s.noSafe = true; return s; };
@@ -728,7 +768,7 @@ function buildBrine(){
   L.camOrbit = () => { const dx = P.pos.x - C.x, dz = P.pos.z - C.z; if (P.pos.z > -97.8 || P.pos.y < 6.9 || P.pos.y > 24 || Math.hypot(dx, dz) > 9.5) return null; const a = Math.atan2(dz, dx) - .5; return Math.atan2(Math.cos(a), Math.sin(a)); };
 
   L.ventLook = () => { const on = hasPower('geyser'); for (const v of L.vents){ v.column.visible = v.lab.visible = v.baseRing.visible = on; v.cap.material.color.set(on ? '#bff6ff' : '#3a6f8c'); v.lip.material.color.set(on ? '#7df9ff' : '#5d7f93'); if (on){ v.column.material.opacity = .55 + .25 * Math.sin(G.t * 4); v.column.rotation.y += .02; v.baseRing.material.opacity = .45 + .35 * Math.sin(G.t * 5); } } };
-  L.anim = dt => { L.ventLook(); L.belt.tick(dt, G.t); L.ice.rotation.y += dt * .2; for (const v of L.valves) if (!v.done) v.gl.material.opacity = .6 + Math.sin(G.t * 5) * .3; };
+  L.anim = dt => { L.ventLook(); L.ice.rotation.y += dt * .2; for (const v of L.valves) if (!v.done) v.gl.material.opacity = .6 + Math.sin(G.t * 5) * .3; };
   L.interact = () => {
     if (ui.freed) return null;
     for (const v of L.valves){
@@ -859,7 +899,7 @@ function rogueWarden(look = BROWN){
   const hot = particles(g, 50, {color: look.fire[1], life: 1.1, size: .9, grow: true, alpha: .9, add: true, spawn: sp => fromSurface(sp, 1.6)});
   const embers = particles(g, 40, {color: look.fire[2], life: 2.4, size: .22, alpha: 1, add: true, spawn: sp => fromSurface(sp, 3.2)});
   g.userData.fx = dt => { flames.update(dt); hot.update(dt); embers.update(dt); };
-  const lab = labelSprite(look.name, look.label); lab.position.y = R + 3.2; lab.scale.multiplyScalar(1.7); g.add(lab);
+  // (no name label: the Rogues are introduced in the "Treasures and what's next" screen instead)
   return g;
 }
 function newHorizons(){
@@ -883,6 +923,7 @@ const hasPower = k => ({slingshot: 'pluto', geyser: 'ceres'})[k] ? hasPal(({slin
 const P = {pos: V3(), vel: V3(), grounded: null, coyote: 0, air: 0, dj: true, face: 0, lastSafe: V3(), lastSafeS: null, catchT: 0, swing: null, knock: 0, wall: null, wallCool: 0};
 const ui = {dust: 0, shard: false, relic: false, freed: false, sayQ: [], sayT: 0, hint: ''};
 function startLevel(n){
+  if (CA.abeClose) CA.abeClose();
   const def = LEVELS[n - 1]; if (!def || !def.build) return;
   if (!CA.ready) return;
   closeCards();
@@ -916,6 +957,7 @@ function startLevel(n){
   else startCine();
 }
 function exitGame(){
+  if (CA.abeClose) CA.abeClose();
   G.on = false; closeCards(); gameMusic(false); document.body.classList.remove('cine'); G.cine = null;
   if (G.group && G.group.parent) G.group.parent.remove(G.group);
   G.group = null; L = null;
@@ -926,7 +968,7 @@ function exitGame(){
   CA.restoreStory();
   if (CA.music.on) CA.startMusic();
 }
-function closeCards(){ for (const c of [mapCard, helpCard, codexCard, doneCard, postCard, pauseCard, peekCard]) c.classList.remove('on'); stopPeek(); }
+function closeCards(){ for (const c of [mapCard, helpCard, codexCard, doneCard, postCard, pauseCard, peekCard, charCard]) c.classList.remove('on'); stopPeek(); stopChar(); }
 function orbs(){
   const el = hud.querySelector('.orbs'); el.innerHTML = '';
   const add = (name, color) => { const d = document.createElement('div'); d.className = 'orb' + (name ? '' : ' empty'); d.title = name || 'Empty slot'; d.innerHTML = name ? `<i style="background:${color}"></i>` : '+'; el.appendChild(d); };
@@ -980,14 +1022,33 @@ const cv = () => CA.sceneEl.canvas;
 addEventListener('pointerdown', e => {
   if (!G.on || G.paused || e.target !== cv()) return;
   if (e.pointerType === 'touch') document.body.classList.add('touch');
-  camDrag = {id: e.pointerId, x: e.clientX, y: e.clientY};
+  camDrag = {id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now()};
 });
+// a quick tap (not a camera drag) on Abe opens his menu: outfit switch, dance / random animation
+function tapAbe(d, e){
+  if (!d || Math.hypot(e.clientX - d.x0, e.clientY - d.y0) >= 10 || performance.now() - d.t0 >= 450 || G.cine) return;
+  if (abe && CA.abeAt && CA.abeAt(abe, e.clientX, e.clientY)){ CA.abeOpen(abe); return; }
+  // other characters: Moon, friends flying with Abe, the captured friend, the Rogue -> the character screen
+  const cam = CA.camEl.getObject3D('camera'); if (!cam) return;
+  const cands = [['moon', moon && moon.root, 1]];
+  for (const p of pals) cands.push([p.key, p.c.root, 1.2]);
+  if (L.captive) cands.push([L.n === 2 ? 'ceres' : 'pluto', L.captive.root, 2]);
+  if (L.warden && L.warden.visible) cands.push([L.n === 2 ? 'icy' : 'brown', L.warden, 4.5]);
+  let best = null, bd = 1e9; const v = V3();
+  for (const [k, o, r] of cands){
+    if (!o || !CHARS[k] || !charUnlocked(k)) continue;
+    o.getWorldPosition(v); const dist = v.distanceTo(cam.getWorldPosition(V3())); v.project(cam); if (v.z > 1) continue;
+    const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight, rad = Math.max(30, r / dist * innerHeight * 1.2);
+    const dd = Math.hypot(sx - e.clientX, sy - e.clientY); if (dd < rad && dd < bd){ bd = dd; best = k; }
+  }
+  if (best) openCharacter(best);
+}
 addEventListener('pointermove', e => {
   if (!camDrag || camDrag.id !== e.pointerId) return;
   camS.yaw -= (e.clientX - camDrag.x) * .006; camS.pitch = Math.max(-.15, Math.min(1.1, camS.pitch + (e.clientY - camDrag.y) * .004));
   camDrag.x = e.clientX; camDrag.y = e.clientY; camS.lastDrag = G.t;
 });
-addEventListener('pointerup', e => { if (camDrag && camDrag.id === e.pointerId) camDrag = null; });
+addEventListener('pointerup', e => { if (camDrag && camDrag.id === e.pointerId){ tapAbe(camDrag, e); camDrag = null; } });
 addEventListener('pointercancel', () => { camDrag = null; });
 // touch stick and buttons
 {
@@ -1002,7 +1063,7 @@ addEventListener('pointercancel', () => { camDrag = null; });
   document.getElementById('gPow').addEventListener('pointerdown', e => { e.preventDefault(); const open = [postCard, codexCard].find(c => c.classList.contains('on')); if (open){ open.querySelector('.gb').click(); return; } wantPow = true; });
   const rb = document.getElementById('gRun'); rb.addEventListener('click', () => { runToggle = !runToggle; rb.setAttribute('aria-pressed', runToggle); });
   // dragging on the open part of the touch area turns the camera
-  touch.addEventListener('pointerdown', e => { if (e.target !== touch) return; camDrag = {id: e.pointerId, x: e.clientX, y: e.clientY}; });
+  touch.addEventListener('pointerdown', e => { if (e.target !== touch) return; camDrag = {id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now()}; });
 }
 addEventListener('touchstart', () => document.body.classList.add('touch'), {once: true, passive: true});
 
@@ -1372,6 +1433,7 @@ function burst(pos, color){
 function freeFriend(){
   // generic part of a rescue: the level breaks its own cage first (L.onFree)
   if (ui.freed) return; ui.freed = true; sfx('free');
+  if (abe) abe.cheer = 2.4;   // Abe cheers (rigged model)
   if (L.onFree) L.onFree();
   startCine(L.freeCine);
   ui.codexAt = G.t + 1;
@@ -1487,8 +1549,141 @@ function friendModel(f){
   return g;
 }
 function silhouette(obj){ obj.traverse(o => { if (o.isMesh){ o.material = new THREE.MeshBasicMaterial({color: '#05070c', side: THREE.DoubleSide}); } if (o.isSprite) o.visible = false; }); return obj; }
+// who's who, for the Characters section of "Treasures and what's next"
+const CAST = {
+  Pluto: 'A dwarf planet far out in the Kuiper Belt, with a heart-shaped glacier and its big moon Charon.',
+  Ceres: 'The biggest thing in the asteroid belt, with salty water hiding deep under its crust.',
+};
+const VILLAINS = {
+  1: {look: BROWN, about: 'A failed star wandering in the dark. It tied Pluto up with Dark Energy tethers.', hint: 'Something dark and burning hides beyond Neptune…'},
+  2: {look: ICY, about: 'A frozen wanderer that trapped Ceres in ice and throws icy shards.', hint: 'Something very cold is drifting through the asteroid belt…'},
+  3: {hint: 'Something heavy and magnetic is pulling metal rocks together…'},
+  4: {hint: 'A shadow is creeping through the red dust near Mars…'},
+  5: {hint: 'Deep under the ice, something is freezing a hidden ocean…'},
+  6: {hint: 'A giant even bigger than Jupiter is stirring up storms…'},
+  7: {hint: 'A thick orange haze is rolling in…'},
+  8: {hint: 'Someone is cracking the most beautiful rings in the solar system…'},
+  9: {hint: 'A world that rolls on its side is wobbling strangely…'},
+  10: {hint: 'The fastest winds in the solar system are howling…'},
+  11: {hint: 'Two shapes guard the way to the centre of the galaxy…'},
+  12: {hint: 'The ones who sent all the Rogues are finally watching…'},
+};
+/* ---------------- character screen: a 3D model you can turn and zoom, with who they are ---------------- */
+const CHARS = {
+  abe: {name: 'Abe', role: 'Hero', bio: 'The Prince of Cosmos. A curious kid explorer who loves baseball, space and his friends, and never gives up.',
+    facts: ['Wears his baseball jersey, or a spacesuit with a glass bowl helmet (tap him in the game to switch).', 'Runs, jumps, rides Bent Strips and swings on slingshots.', 'With Moon, he is on a mission to free the worlds the Rogue Planets have captured.']},
+  moon: {name: 'Moon', role: "Abe's best friend", bio: 'Always at Abe’s side. Moon lights the way and catches him with a gravity hug whenever he falls.',
+    facts: ['Gives Abe his double jump.', 'Real fact: our Moon is about 3,475 km wide, about a quarter of Earth.', 'Real fact: the Moon always shows the same face to Earth.']},
+  pluto: {name: 'Pluto', role: 'Friend · Level 1', lv: 1, bio: CAST.Pluto, power: 'Barycenter Slingshot',
+    facts: ['Pluto is a dwarf planet about 2,377 km wide.', 'Its heart-shaped glacier is called Tombaugh Regio.', 'Pluto and its moon Charon swing around a point in space between them, called the barycenter.']},
+  ceres: {name: 'Ceres', role: 'Friend · Level 2', lv: 2, bio: CAST.Ceres, power: 'Cryo-Geyser Launch',
+    facts: ['Ceres is about 940 km wide, the only dwarf planet between Mars and Jupiter.', 'Its bright spots in Occator crater are salt.', 'Ahuna Mons is a mountain made by an ice volcano.']},
+  brown: {name: 'Rogue Sub-Brown Dwarf', role: 'Villain · Level 1', lv: 1, villain: true, look: () => BROWN, bio: VILLAINS[1].about,
+    facts: ['Real fact: a brown dwarf is a "failed star", too small to shine like the Sun.', 'Real fact: rogue planets drift through space without a star of their own.', 'It works for the Rogue Council… but who are they?']},
+  icy: {name: 'Rogue Ice-Planetoid', role: 'Villain · Level 2', lv: 2, villain: true, look: () => ICY, bio: VILLAINS[2].about,
+    facts: ['It wanted Ceres’ warm, salty water all for itself.', 'Real fact: telescopes have found planets floating alone in space, far from any star.', 'Melted by brine valves. Brr!']},
+};
+// spacecraft relics, viewable once found
+Object.assign(CHARS, {
+  nh: {name: 'New Horizons', role: 'Spacecraft · Level 1', lv: 1, craft: 'nh', bio: 'The NASA spacecraft that gave us our first close-up look at Pluto and its moon Charon.',
+    facts: ['Launched in January 2006 and flew past Pluto on July 14, 2015.', 'About the size of a grand piano, it travelled for more than nine years to reach Pluto.', 'In 2019 it flew past Arrokoth, the farthest object ever explored up close.']},
+  dawn: {name: 'Dawn', role: 'Spacecraft · Level 2', lv: 2, craft: 'wings', bio: 'The NASA spacecraft that explored the two biggest worlds in the asteroid belt.',
+    facts: ['The first spacecraft to orbit two different worlds: Vesta (2011–2012) and Ceres (2015–2018).', 'Its ion engines pushed very gently with a glowing blue beam of xenon, for years at a time.', 'Its mission ended in 2018, and it is still circling Ceres today.']},
+});
+const CRAFT_KEY = {1: 'nh', 2: 'dawn'};
+const CHAR_ORDER = ['abe', 'moon', 'pluto', 'ceres', 'brown', 'icy', 'nh', 'dawn'];
+function charUnlocked(k){
+  const d = CHARS[k]; if (!d.lv) return true;
+  const sv = save.get(d.lv), here = L && L.n === d.lv;
+  if (d.craft) return !!(sv.relic || (here && ui.relic));
+  return d.villain ? (sv.done || here || (L && L.n > d.lv)) : (sv.done || (here && ui.freed));
+}
+let charR = null, charRaf = 0, charView = null;
+const charCache = {};
+function charModel(k){ return charCache[k] || (charCache[k] = makeCharModel(k)); }
+function makeCharModel(k){
+  const d = CHARS[k];
+  if (d.craft){ const sc = spacecraftModel(d.craft); return {obj: sc, tick: () => {}}; }
+  if (d.look){ const w = rogueWarden(d.look()); return {obj: w, tick: dt => { w.userData.ring.rotation.y += dt * .35; w.userData.fx(dt); }}; }
+  const c = gameChar(k); if (c.shadow) c.shadow.visible = false;
+  if (k === 'pluto' || k === 'ceres') c.root.scale.setScalar(2.4); else if (k === 'moon') c.root.scale.setScalar(1.6);
+  let t = 0; return {obj: c.root, c, tick: dt => { t += dt; CA.charTick(c, t, dt); }};
+}
+function openCharacter(k){
+  if (!CHARS[k] || !charUnlocked(k)) k = 'abe';
+  if (!charCard.classList.contains('on')){ const back = [mapCard, peekCard, doneCard].find(c => c.classList.contains('on')); charCard.dataset.back = back ? back.id : ''; }
+  for (const c of [mapCard, helpCard, codexCard, doneCard, postCard, pauseCard, peekCard]) c.classList.remove('on');
+  stopPeek(); charCard.classList.add('on'); G.paused = true; sfx('open');
+  if (!charR){ try { charR = new THREE.WebGLRenderer({canvas: document.getElementById('gCharCv'), antialias: true, alpha: true}); charR.setPixelRatio(Math.min(2, devicePixelRatio || 1)); charR.outputColorSpace = THREE.SRGBColorSpace; } catch (e){ charR = null; } }
+  showCharacter(k);
+}
+function showCharacter(k){
+  const d = CHARS[k];
+  document.getElementById('gCharName').textContent = d.name;
+  const role = document.getElementById('gCharRole'); role.textContent = d.role; role.classList.toggle('villain', !!d.villain);
+  charCard.querySelector('h2').textContent = d.craft ? 'Spacecraft' : 'Characters';
+  document.getElementById('gCharBio').textContent = d.bio;
+  document.getElementById('gCharPow').textContent = d.power ? 'Power: ' + d.power : '';
+  document.getElementById('gCharFacts').innerHTML = ''; for (const f of d.facts){ const li = document.createElement('li'); li.textContent = f; document.getElementById('gCharFacts').appendChild(li); }
+  const btns = document.getElementById('gCharBtns'); btns.innerHTML = '';
+  // the list of everyone met so far
+  const list = document.getElementById('gCharList'); list.innerHTML = '';
+  for (const key of CHAR_ORDER){ if (!charUnlocked(key)) continue; const b = document.createElement('button'); b.textContent = CHARS[key].name; b.setAttribute('role', 'tab'); b.className = (key === k ? 'on' : '') + (CHARS[key].villain ? ' villain' : ''); b.setAttribute('aria-selected', key === k); b.onclick = () => showCharacter(key); list.appendChild(b); }
+  // the 3D view
+  stopChar();
+  const m = charModel(k), sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight('#dfe9ff', '#2a2040', 1.5)); const kl = new THREE.DirectionalLight('#fff3e0', 2); kl.position.set(3, 5, 6); sc.add(kl); const rl = new THREE.DirectionalLight('#7df9ff', .7); rl.position.set(-4, 2, -5); sc.add(rl);
+  m.obj.position.set(0, 0, 0); m.obj.rotation.set(0, 0, 0); if (m.obj.parent) m.obj.parent.remove(m.obj);
+  const piv = new THREE.Group(); piv.add(m.obj); sc.add(piv);
+  m.obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(m.obj), cen = box.getCenter(V3()), size = box.getSize(V3()), R = Math.max(size.x, size.y, size.z) || 2;
+  m.obj.position.sub(cen);
+  // a glowing floor disc under the model
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(R * .6, 48), new THREE.MeshBasicMaterial({color: d.villain ? '#ff6b81' : '#7df9ff', transparent: true, opacity: .16})); disc.rotation.x = -Math.PI / 2; disc.position.y = -size.y / 2 - .01; sc.add(disc);
+  const cam = new THREE.PerspectiveCamera(32, 1, .05, 200);
+  charView = {k, sc, cam, m, piv, R, yaw: .5, pitch: .18, dist: R * 2.1, minD: R * .9, maxD: R * 4, idle: 0, last: performance.now()};
+  // Abe's extras: switch outfit, play his moves
+  if (k === 'abe' && m.c && m.c.rig){
+    const anims = ['dance', 'wave', 'cheer', 'jacks', 'pitch', 'swing', 'bow', 'clap']; let ai = 0;
+    const ob = document.createElement('button'); ob.className = 'gb alt'; const lab = () => ob.textContent = m.c.rig.outfit === 'space' ? 'Switch to Casual' : 'Switch to Spacesuit'; lab();
+    ob.onclick = () => { const o = m.c.rig.outfit === 'space' ? 'regular' : 'space'; if (CA.setAbeOutfit) CA.setAbeOutfit(o); else m.c.rig.setOutfit(o); lab(); sfx('open'); };
+    const pb = document.createElement('button'); pb.className = 'gb alt'; pb.textContent = 'Play a move';
+    pb.onclick = () => { const id = anims[ai++ % anims.length]; m.c.play(id, AbeCharacter.getAnimation(id).loop ? 3.5 : AbeCharacter.getAnimation(id).dur + .2); pb.textContent = 'Next move'; };
+    btns.append(ob, pb);
+  }
+  const loop = now => {
+    if (!charCard.classList.contains('on') || !charView || charView.k !== k) return;
+    const v = charView, dt = Math.min(.05, (now - v.last) / 1000); v.last = now;
+    v.m.tick(dt); v.idle += dt; if (v.idle > 2.5 && !charDrag) v.yaw += dt * .25;
+    const cv = charR && charR.domElement, w = cv ? cv.clientWidth : 0;
+    if (charR && w){ if (cv.width !== Math.round(w * charR.getPixelRatio())) charR.setSize(w, w, false);
+      v.cam.position.set(Math.sin(v.yaw) * Math.cos(v.pitch) * v.dist, Math.sin(v.pitch) * v.dist, Math.cos(v.yaw) * Math.cos(v.pitch) * v.dist); v.cam.lookAt(0, 0, 0);
+      try { charR.render(v.sc, v.cam); } catch (e){} }
+    charRaf = requestAnimationFrame(loop);
+  };
+  charRaf = requestAnimationFrame(loop);
+}
+function stopChar(){ cancelAnimationFrame(charRaf); charRaf = 0; }
+// orbit: drag to turn, wheel or pinch to zoom
+let charDrag = null; const charPtrs = new Map();
+{
+  const view = document.getElementById('gCharView');
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); charPtrs.set(e.pointerId, {x: e.clientX, y: e.clientY}); charDrag = {x: e.clientX, y: e.clientY}; if (charView) charView.idle = 0; });
+  view.addEventListener('pointermove', e => {
+    if (!charPtrs.has(e.pointerId) || !charView) return;
+    const p = charPtrs.get(e.pointerId), v = charView;
+    if (charPtrs.size === 2){ const [a, b] = [...charPtrs.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const [c, d] = [...charPtrs.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y); if (d0 > 0) v.dist = Math.max(v.minD, Math.min(v.maxD, v.dist * d0 / d1)); return; }
+    v.yaw -= (e.clientX - p.x) * .01; v.pitch = Math.max(-.5, Math.min(1.2, v.pitch + (e.clientY - p.y) * .008)); p.x = e.clientX; p.y = e.clientY; v.idle = 0;
+  });
+  const up = e => { charPtrs.delete(e.pointerId); if (!charPtrs.size) charDrag = null; };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('wheel', e => { if (!charView) return; e.preventDefault(); charView.dist = Math.max(charView.minD, Math.min(charView.maxD, charView.dist * Math.exp(e.deltaY * .0012))); charView.idle = 0; }, {passive: false});
+}
+G.openCharacter = k => openCharacter(k);
+document.getElementById('gCharClose').onclick = () => { const back = charCard.dataset.back; closeCards(); if (back === 'gPeek') openPeek(undefined, peekCard.dataset.from); else if (back){ document.getElementById(back).classList.add('on'); } else G.paused = false; };
 function peekItem(holder, obj, title, sub, opts = {}){
-  const it = document.createElement('div'); it.className = 'it' + (opts.got ? ' got' : '');
+  const it = document.createElement('div'); it.className = 'it' + (opts.got ? ' got' : '') + (opts.cls ? ' ' + opts.cls : '');
+  if (opts.char){ it.dataset.char = opts.char; it.tabIndex = 0; it.title = 'Open ' + title + ' in the character screen'; it.onclick = () => openCharacter(opts.char); it.onkeydown = e => { if (e.key === 'Enter') openCharacter(opts.char); }; }
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; it.appendChild(cv);
   const b = document.createElement('b'); b.textContent = title; it.appendChild(b); it.appendChild(document.createTextNode(sub)); holder.appendChild(it);
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#dfe9ff', '#2a2040', 1.4)); const kl = new THREE.DirectionalLight('#fff3e0', 1.8); kl.position.set(3, 4, 5); sc.add(kl);
@@ -1496,7 +1691,7 @@ function peekItem(holder, obj, title, sub, opts = {}){
   const box = new THREE.Box3().setFromObject(obj), sz = box.getSize(V3()), size = Math.hypot(sz.x, sz.y, sz.z) || 1, c = box.getCenter(V3()); obj.position.sub(c);
   const piv = new THREE.Group(); piv.add(obj); sc.add(piv);
   const cam = new THREE.PerspectiveCamera(35, 1, .1, 100); cam.position.set(0, size * .35, size * 1.5); cam.lookAt(0, 0, 0);
-  peekItems.push({cv, sc, cam, piv, q: !!opts.sil, spin: opts.spin || .6});
+  peekItems.push({cv, sc, cam, piv, q: !!opts.sil, spin: opts.spin == null ? .6 : opts.spin, tick: opts.tick});
 }
 function stopPeek(){ cancelAnimationFrame(peekRaf); peekRaf = 0; }
 function openPeek(lv, from){
@@ -1512,7 +1707,21 @@ function openPeek(lv, from){
   peekItem(now, fr.root, def.rescue, 'Rescued! Power: ' + def.power, {got: true, spin: .4});
   const shard = new THREE.Mesh(new THREE.OctahedronGeometry(.5, 0), new THREE.MeshStandardMaterial({color: '#bff7ff', emissive: '#58e6ff', emissiveIntensity: .7, flatShading: true})); shard.scale.set(.7, 1.5, .7);
   peekItem(now, shard, sv.shard ? 'Comet shard' : '???', sv.shard ? 'Found! A piece left over from the birth of the solar system.' : 'Still hidden in this level.', {got: sv.shard, sil: !sv.shard, spin: 1.2});
-  peekItem(now, spacecraftModel(def.craftKind), sv.relic ? def.craft : '???', sv.relic ? 'Spacecraft relic found!' : 'A spacecraft is still hidden here.', {got: sv.relic, sil: !sv.relic});
+  peekItem(now, spacecraftModel(def.craftKind), sv.relic ? def.craft : '???', sv.relic ? 'Spacecraft relic found! Tap to see it in 3D.' : 'A spacecraft is still hidden here.', {got: sv.relic, sil: !sv.relic, char: sv.relic && CRAFT_KEY[n] ? CRAFT_KEY[n] : null});
+  // the cast: heroes, rescued friends, the Rogues met so far, and a silhouette of the next Rogue
+  const cast = document.getElementById('gPeekCast'); cast.innerHTML = '';
+  const hero = gameChar('abe'); if (hero.shadow) hero.shadow.visible = false;
+  if (hero.rig){ hero.rig.play('happy'); hero.rig.update(.01); }
+  peekItem(cast, hero.root, 'Abe', 'The Prince of Cosmos. A curious kid explorer who never gives up.', {cls: 'hero', spin: .35, char: 'abe', tick: dt => hero.rig && hero.rig.update(dt)});
+  const moon = gameChar('moon'); moon.root.scale.setScalar(1.6); if (moon.shadow) moon.shadow.visible = false;
+  peekItem(cast, moon.root, 'Moon', "Abe's best friend. Lights the way and catches him when he falls.", {cls: 'hero', spin: .4, char: 'moon'});
+  for (const l of LEVELS.slice(0, n)){
+    const info = CAST[l.rescue], done = save.get(l.n).done;
+    if (info && done){ const f = gameChar(l.rescue.toLowerCase()); f.root.scale.setScalar(2.4); if (f.shadow) f.shadow.visible = false; peekItem(cast, f.root, l.rescue, info + ' Power: ' + l.power + '.', {cls: 'hero', got: true, spin: .4, char: l.rescue.toLowerCase()}); }
+  }
+  for (const l of LEVELS.slice(0, n)){ const v = VILLAINS[l.n]; if (!v || !v.look) continue; const w = rogueWarden(v.look); peekItem(cast, w, l.warden, v.about, {cls: 'villain', spin: .25, char: l.n === 1 ? 'brown' : 'icy'}); }
+  const nv = LEVELS[n], tease = nv && VILLAINS[nv.n];
+  if (tease){ const w = rogueWarden(tease.look || BROWN); if (!tease.look) w.scale.set(1.1, .95, 1.1); peekItem(cast, w, '???', tease.hint, {cls: 'tease', sil: true, rim: 'rgba(255,90,120,.55)', spin: .15}); }
   for (const l of LEVELS.slice(n)){
     peekItem(next, friendModel(l.friend), 'Level ' + l.n + ': ' + l.sector, 'A friend to rescue', {sil: true, rim: 'rgba(255,190,110,.5)', spin: .3});
     peekItem(next, spacecraftModel(l.craftKind), 'Level ' + l.n + ' spacecraft', 'Who could it be?', {sil: true, spin: .5});
@@ -1522,7 +1731,7 @@ function openPeek(lv, from){
     if (!peekCard.classList.contains('on')) return;
     const dt = Math.min(.05, (now2 - last) / 1000); last = now2;
     for (const p of peekItems){
-      p.piv.rotation.y += dt * p.spin;
+      p.piv.rotation.y += dt * p.spin; if (p.tick) p.tick(dt);
       const r = p.cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
       const g = p.cv.getContext('2d'); g.clearRect(0, 0, 256, 256);
       if (peekR){ try { peekR.render(p.sc, p.cam); g.drawImage(peekR.domElement, 0, 0, 256, 256); } catch(e){} }
@@ -1587,6 +1796,9 @@ function gameTick(dt, t){
   if (!G.paused){
     G.t += dt;
     if (!G.cine){ step(dt); levelTick(dt); } else { cineAnim(dt); }
+    // background life: drifting rocks and slowly turning far things, in every level
+    if (L.belt && L.belt.tick) L.belt.tick(dt, G.t);
+    for (const [m, ax, w] of (L.spin || [])) m.rotation[ax] += w * dt;
     wantPow = false;
     if (ui.sayT > 0){ ui.sayT -= dt; if (ui.sayT <= 0) nextLine(); }
   }
@@ -1595,6 +1807,8 @@ function gameTick(dt, t){
   let dy = P.face - abe.root.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); abe.root.rotation.y += dy * (1 - Math.exp(-dt * 14));
   const sp = Math.hypot(P.vel.x, P.vel.z);
   abe.walk = P.grounded ? Math.min(1.3, sp / WALK) : .25;
+  // the rigged Abe picks his own animation from these: speed (idle / walk / run) and whether he is in the air
+  abe.speed = P.grounded ? sp : 0; abe.air = !P.grounded && !P.wall && !P.catchT;
   abe.shadow.visible = !!P.grounded;
   CA.charTick(abe, G.t, G.paused ? 0 : dt);
   if (!P.grounded && abe.arms){ abe.arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * (.6 + (P.swing ? 1.6 : 0)); }); }
@@ -1696,6 +1910,7 @@ document.getElementById('gdFull').onclick = () => { drop.classList.remove('on');
 document.getElementById('gdMap').onclick = () => { drop.classList.remove('on'); openMap(); };
 addEventListener('pointerdown', e => { if (drop.classList.contains('on') && !drop.contains(e.target) && e.target !== homeBtn && !homeBtn.contains(e.target)) drop.classList.remove('on'); });
 document.getElementById('gMapClose').onclick = () => { mapCard.classList.remove('on'); if (G.on) G.paused = false; else if (!CA.started){ /* still on the start screen */ } };
+document.getElementById('gSupport').onclick = () => { if (CA.openSupport) CA.openSupport(); };
 document.getElementById('gToStory').onclick = () => {
   // go back to a freshly loaded start screen, so every story button and the right chapter are set up properly
   if (!G.on && !CA.started){ closeCards(); document.getElementById('bmStory') && document.getElementById('bmStory').click(); return; }
@@ -1705,6 +1920,7 @@ document.getElementById('gToStory').onclick = () => {
 document.getElementById('gHelp').onclick = () => { mapCard.classList.remove('on'); helpCard.classList.add('on'); };
 document.getElementById('gHelpOk').onclick = () => { helpCard.classList.remove('on'); if (G.on){ G.paused = false; if (G.cineWait){ G.cineWait = false; startCine(); } } else openMap(); };
 document.getElementById('gCodexOk').onclick = () => { codexCard.classList.remove('on'); };
+document.getElementById('gPost3d').onclick = () => { postCard.classList.remove('on'); if (L && CRAFT_KEY[L.n]) openCharacter(CRAFT_KEY[L.n]); };
 document.getElementById('gPostOk').onclick = () => { postCard.classList.remove('on'); say([['moon', 'Wow. Real people built that and sent it all the way out here!']]); };
 document.getElementById('gDoneMap').onclick = () => openMap();
 document.getElementById('gDoneNext').onclick = () => startLevel(L ? L.n + 1 : 2);

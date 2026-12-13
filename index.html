@@ -53,6 +53,7 @@ button{font:inherit;color:inherit}
     <div class="chgrid" id="bootGrid"></div>
     <div class="row"><button class="big alt" id="bExplore" disabled>Explore the solar system</button></div>
     <button class="linkbtn" id="bAbout">About this story and credits</button>
+    <p class="copyline">© 2026 Abe · All rights reserved · <a href="LICENSE.txt" target="_blank" rel="noopener">Licence</a></p>
     <p id="bootmsg" style="margin-top:14px">Loading the solar system…</p>
   </div>
 </div>
@@ -107,8 +108,9 @@ a.ibtn{text-decoration:none;color:inherit}
     <button class="ibtn" id="tMode" aria-label="Explore the solar system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/></svg><span class="lbl">Explore</span></button>
     <button class="ibtn" id="tMusic" aria-pressed="true" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="lbl">Music</span></button>
     <button class="ibtn" id="tAuto" aria-pressed="false" aria-label="Play by itself"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span class="lbl">Auto play</span></button>
-    <a class="ibtn" id="tComic" href="comic/" aria-label="Open this chapter as a comic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 4-3 5 4"/></svg><span class="lbl">Comic</span></a>
+    <a class="ibtn" id="tComic" href="https://claude.ai/artifact/QgFQnWfhWKnBqAAWLigagV" target="_blank" rel="noopener" aria-label="Open this chapter as a comic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 4-3 5 4"/></svg><span class="lbl">Comic</span></a>
     <button class="ibtn" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Full screen</span></button>
+  <button class="ibtn" id="tSupport" aria-label="Support Abe"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="lbl">Support Abe</span></button>
   <button class="ibtn" id="tAbout" aria-label="About and credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="lbl">About</span></button>
   </nav>
 </header>
@@ -125,6 +127,16 @@ a.ibtn{text-decoration:none;color:inherit}
 .bub.notail::after{display:none}
 .bub.poke{border-color:var(--sun);background:#fffbe8}
 .bub.poke::after{background:#fffbe8}
+/* Abe's tap menu and his little speech floats (story and game) */
+#abeMenu{position:fixed;left:0;top:0;z-index:62;display:flex;flex-direction:column;gap:8px;opacity:0;transform:scale(.85);transform-origin:0 50%;transition:opacity .18s,transform .18s;pointer-events:none}
+#abeMenu.on{opacity:1;transform:scale(1);pointer-events:auto}
+#abeMenu button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;color:#141414;border:3px solid #141414;border-radius:999px;padding:8px 16px 8px 10px;font:700 clamp(14px,1.8vw,17px)/1 "Comic Neue","Comic Sans MS",Fredoka,sans-serif;box-shadow:4px 4px 0 #141414}
+#abeMenu button:hover,#abeMenu button:focus-visible{background:#ffe94d}
+#abeMenu button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
+#abeMenu button i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffe94d;border:2px solid #141414;font-size:14px}
+#abeSay{position:fixed;left:0;top:0;z-index:61;background:#fff;color:#141414;border:3px solid #141414;border-radius:18px;padding:6px 14px 8px;font:700 clamp(15px,2vw,19px)/1.2 "Comic Neue","Comic Sans MS",Fredoka,sans-serif;box-shadow:3px 3px 0 #141414;pointer-events:none;opacity:0;transform:translate(-50%,-100%) scale(.8);transition:opacity .15s,transform .15s;white-space:nowrap}
+#abeSay.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+#abeSay::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-9px;width:18px;height:13px;background:#fff;clip-path:polygon(0 0,100% 0,25% 100%);border-left:3px solid #141414}
 </style>
 <style>
 #flash{position:fixed;inset:-60vmax;z-index:14;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,#111 0 9deg,#f4f4f4 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 62%);mask:radial-gradient(circle,#000 22%,transparent 62%)}
@@ -186,8 +198,11 @@ a.ibtn{text-decoration:none;color:inherit}
 .card .support{color:#fff;font-weight:600}
 .card .credits{font-size:15px}
 .card .small{font-size:13px;color:var(--muted)}
+#supportCard{z-index:70;text-align:center}#supportCard .kindle{display:inline-flex;align-items:center;gap:10px;background:var(--sun);color:#141414;border-color:var(--sun)}#supportCard .note{font-size:14px;color:var(--muted)}
+#tSupport{border-color:var(--sun);color:var(--sun)}#tSupport:hover{background:var(--sun);color:#141414}
+.copyline{margin:10px 0 0;font:500 12px Fredoka,sans-serif;color:#8f9bc4;text-align:center}.copyline a{color:#b9c6ef}
 #aboutCard{text-align:left}#aboutCard h2,#aboutCard .row{justify-content:center;text-align:center}
-#endCard .eyes{display:inline-block;margin-top:14px;color:var(--sun)}
+#endCard .eyes{display:block;margin-top:12px;color:var(--sun)}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:10px;max-height:min(52dvh,430px);overflow:auto;padding:4px;margin:0 auto 16px;max-width:860px;text-align:left}
 .chap{display:grid;align-content:start;gap:3px;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid #2f3f95;background:#141d52;cursor:pointer;min-height:92px}
 .chap .num{font:700 13px Fredoka,sans-serif;color:var(--sun)}
@@ -206,12 +221,21 @@ a.ibtn{text-decoration:none;color:inherit}
   <div class="row"><button class="big" id="eNext">Next chapter</button><button class="big alt" id="eExplore">Explore the solar system</button></div>
   <div class="row" style="margin-top:12px"><button class="big alt" id="eAgain">Watch again</button><button class="big alt" id="eChapters">All chapters</button></div>
   <a class="eyes" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Explore the real solar system in NASA's Eyes ›</a>
+  <a class="eyes" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Support Abe: get the Kindle edition ›</a>
+</div>
+<div class="card" id="supportCard" role="dialog" aria-labelledby="supH">
+  <h2 id="supH">Support Abe</h2>
+  <p>Enjoying the adventures? You can support Abe by buying the Kindle edition of <b>Cosmic Abe &amp; Friends</b>.</p>
+  <div class="row"><a class="big kindle" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Get the Kindle edition on Amazon</a></div>
+  <p class="note">Kids: please ask a grown-up before buying anything.</p>
+  <div class="row"><button class="big alt" id="supClose">Close</button></div>
 </div>
 <div class="card wide" id="aboutCard" role="dialog" aria-labelledby="aboutH">
   <h2 id="aboutH">About Cosmic Abe &amp; Friends</h2>
   <p>Stories, characters and artwork by <b>Abe</b>. Abe and his planet friends go on adventures across the solar system, and every chapter explores a new idea about space.</p>
-  <div class="row"><a class="big" href="https://www.linkedin.com/in/abeneth/" target="_blank" rel="noopener">Abe on LinkedIn</a></div>
-  <p class="support">Would you like to support this story? Reach out to Abe on LinkedIn.</p>
+  <h3>Support Abe</h3>
+  <p class="support">Would you like to support this story? Get the Kindle edition of Cosmic Abe &amp; Friends.</p>
+  <div class="row"><a class="big" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Get the Kindle edition on Amazon</a><a class="big alt" href="https://www.linkedin.com/in/abeneth/" target="_blank" rel="noopener">Abe on LinkedIn</a></div>
   <h3>Explore the real solar system</h3>
   <p>For real-time 3D views of every planet, moon and spacecraft, visit NASA's Eyes on the Solar System.</p>
   <div class="row"><a class="big alt" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Open NASA's Eyes on the Solar System</a></div>
@@ -221,11 +245,13 @@ a.ibtn{text-decoration:none;color:inherit}
     <li>Space facts: checked against NASA Science (science.nasa.gov)</li>
     <li>Further exploring: NASA's Eyes on the Solar System, NASA/JPL-Caltech</li>
     <li>3D engine: A-Frame and three.js (MIT licence)</li>
+    <li>Mars 2020 Perseverance rover 3D model: NASA/JPL-Caltech (science.nasa.gov 3D resources)</li>
     <li>Fonts: Fredoka and Comic Neue from Google Fonts (SIL Open Font Licence)</li>
     <li>Music: an original ambient piece, played live in your browser</li>
     <li>Grown-up view: planet surfaces generated by computer to look like the real worlds; they are not photographs</li>
   </ul>
   <p class="small">A fan-made learning project, not affiliated with or endorsed by NASA.</p>
+  <p class="small">© 2026 Abe. All rights reserved. The stories, characters, artwork and code may not be copied or reused without permission. <a href="LICENSE.txt" target="_blank" rel="noopener">Read the licence</a>.</p>
   <div class="row"><button class="big alt" id="aboutClose">Close</button></div>
 </div>
 <div class="card wide" id="chapCard" role="dialog" aria-labelledby="chapH">
@@ -269,11 +295,15 @@ a.ibtn{text-decoration:none;color:inherit}
 
 <script>window.CHAPTERS = {}; window.defineChapter = (n, data) => { window.CHAPTERS[n] = data; };
 // where each chapter's comic lives
-window.COMIC_LINKS = {1: 'comic/', 2: 'comic/', 3: 'comic/'};</script>
+window.COMIC_LINKS = {1: 'comic/', 2: 'comic/', 3: 'comic/', 4: 'comic/'};</script>
 <script src="chapters/ch01.js"></script>
 <script src="chapters/ch02.js"></script>
 <script src="chapters/ch03.js"></script>
+<script src="chapters/ch04.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
+<script src="abe/abe-character.js"></script>
+<div id="abeMenu" role="menu" aria-label="Abe"><button id="abeOutfitBtn" role="menuitem"><i>🚀</i><span></span></button><button id="abeMoveBtn" role="menuitem"><i>🎵</i><span></span></button><button id="abeInfoBtn" role="menuitem"><i>ℹ️</i><span>About Abe</span></button></div>
+<div id="abeSay" aria-live="polite"></div>
 <script>
 {
 const boot = document.getElementById('bootmsg');
@@ -464,6 +494,151 @@ function makeBoy(root){
   return {legs, arms, head, glasses: gl, top: 2.1};
 }
 const characters = {};
+
+/* ---------- Abe: the playable character ----------
+   abe/abe-character.js is Abe's own character package (from his character studio): a 27-bone Mixamo-style
+   skeleton (Hips, Spine, Spine1, Neck, Head, arms, forearms, hands, all ten fingers' first joints, legs, feet),
+   his cardboard photo head, two outfits (baseball jersey, or spacesuit with a glass bowl helmet), a bat and
+   a ball, and 16 animations that run in code. Following its manual: Abe's wrapper object goes where the old
+   body went, abe.play(id) is called when his state changes, and abe.update(dt) once a frame. Nothing else
+   writes to his bones. If the package is missing, the simple Abe drawn here is used instead. */
+const ABE_HEAD_HEIGHT = -.032;   // the studio's "Head height": head moved down 3.2 cm against the collar
+const ABE_HEIGHT = 1.55, ABE_K = 2.05 / ABE_HEIGHT;      // the package Abe is 1.55 m; ours stands about 2.05 m
+const ABE_MPS = {walk: .77 * ABE_K, run: 2.28 * ABE_K};  // ground speed each loop is authored for, at our size
+/* ---------- tapping Abe: a two-button menu beside him, and speech floats over his head ----------
+   Works the same in the story and in the game. Button 1 switches his outfit (casual jersey <-> spacesuit),
+   button 2 is "Perform Dance" one time and "Random Animation" the next. Whatever he does, he says something. */
+const ABE_LINES = {
+  hello: ['Hey, I am Abe!', 'Hey, there!', "What's happening today?", 'Hi! Want to see something cool?', 'Hello, space friend!'],
+  space: ['Suited up for space!', 'Helmet on. Ready!', 'Space Abe, reporting!', 'Houston, I look great!'],
+  casual: ['Back to my jersey!', 'Comfy again!', 'Casual Abe is back!', 'Ahh, much better!'],
+  dance: ["Let's dance!", 'Check my moves!', 'Groovy!', 'Dance party in space!'],
+  move: ['Watch this!', 'Ta-da!', 'Awesome!', 'Cool!', 'So cool!', 'Woo-hoo!', 'Did you see that?', 'Easy peasy!'],
+};
+const ABE_RANDOM = ['dance', 'jacks', 'cheer', 'clap', 'wave', 'happy', 'look', 'bow', 'pitch', 'swing'];
+const ABE_MOVE_SAY = {jacks: 'One, two! One, two!', cheer: 'Hooray!', clap: 'Yay!', wave: 'Hi there!', bow: 'Thank you, thank you!', pitch: 'Strike!', swing: 'Home run!', look: 'Hmm, what was that?', happy: 'I feel great!'};
+let abeUI = {outfit: 'regular', all: [], c: null, closeT: 0, sayC: null, sayT: 0, alt: 0, last: '', recent: []};
+try { if (localStorage.getItem('abe3d.outfit') === 'space') abeUI.outfit = 'space'; } catch (e){}
+const abeMenuEl = document.getElementById('abeMenu'), abeSayEl = document.getElementById('abeSay');
+function pickLine(list){ const ok = list.filter(l => !abeUI.recent.includes(l)); const l = (ok.length ? ok : list)[Math.floor(Math.random() * (ok.length ? ok : list).length)]; abeUI.recent = [l, ...abeUI.recent].slice(0, 4); return l; }
+function abeSay(c, text){ abeSayEl.textContent = text; abeUI.sayC = c; abeUI.sayT = 2.8; abeSayEl.classList.add('on'); }
+function abeScreen(c, up){
+  const cam = camEl.getObject3D('camera'); if (!cam) return null;
+  const v = new THREE.Vector3(); c.root.getWorldPosition(v); v.y += (up != null ? up : 2.3) * c.root.scale.y;
+  v.project(cam); if (v.z > 1) return null;
+  return {x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight};
+}
+function abeLabels(){
+  abeMenuEl.querySelector('#abeOutfitBtn span').textContent = abeUI.outfit === 'space' ? 'Switch to Casual' : 'Switch to Spacesuit';
+  abeMenuEl.querySelector('#abeOutfitBtn i').textContent = abeUI.outfit === 'space' ? '👕' : '🚀';
+  abeMenuEl.querySelector('#abeMoveBtn span').textContent = abeUI.alt ? 'Random Animation' : 'Perform Dance';
+  abeMenuEl.querySelector('#abeMoveBtn i').textContent = abeUI.alt ? '🎲' : '🎵';
+  abeMenuEl.querySelector('#abeInfoBtn').style.display = window.GAME && GAME.on && GAME.openCharacter ? '' : 'none';
+}
+function abeOpen(c){
+  if (!c || !c.rig) return false;
+  abeUI.c = c; abeUI.closeT = 7; abeLabels(); abeMenuEl.classList.add('on');
+  c.wave = 1.2; abeSay(c, pickLine(ABE_LINES.hello));
+  return true;
+}
+function abeClose(){ abeMenuEl.classList.remove('on'); abeUI.c = null; }
+function setAbeOutfit(o){
+  abeUI.outfit = o; try { localStorage.setItem('abe3d.outfit', o); } catch (e){}
+  for (const c of abeUI.all) if (c.rig){ try { c.rig.setOutfit(o); } catch (e){} }
+}
+function abeOutfitToggle(){
+  const c = abeUI.c; if (!c) return;
+  const o = abeUI.outfit === 'space' ? 'regular' : 'space';
+  // a quick squash-and-pop while the clothes change
+  c.squash = true;
+  tween(.32, e => { const k = 1 - Math.sin(e * Math.PI) * .25; c.inner.scale.set(1 + (1 - k) * .6, k, 1 + (1 - k) * .6); }, () => { c.inner.scale.set(1, 1, 1); c.squash = false; });
+  setAbeOutfit(o); c.play && c.play('happy', 1.4);
+  abeSay(c, pickLine(o === 'space' ? ABE_LINES.space : ABE_LINES.casual)); abeClose();
+}
+function abeMove(){
+  const c = abeUI.c; if (!c || !c.play) return;
+  let id;
+  if (!abeUI.alt) id = 'dance';
+  else { const opts = ABE_RANDOM.filter(k => k !== abeUI.last && k !== 'dance'); id = opts[Math.floor(Math.random() * opts.length)]; }
+  const a = AbeCharacter.getAnimation(id), secs = a.loop ? Math.max(3.2, a.dur * Math.ceil(3.2 / a.dur)) : a.dur + .2;
+  c.play(id, secs); abeUI.last = id; abeUI.alt ^= 1;
+  abeSay(c, id === 'dance' ? pickLine(ABE_LINES.dance) : (Math.random() < .5 && ABE_MOVE_SAY[id]) || pickLine(ABE_LINES.move));
+  abeClose();
+}
+abeMenuEl.querySelector('#abeOutfitBtn').addEventListener('click', e => { e.stopPropagation(); abeOutfitToggle(); });
+abeMenuEl.querySelector('#abeMoveBtn').addEventListener('click', e => { e.stopPropagation(); abeMove(); });
+abeMenuEl.querySelector('#abeInfoBtn').addEventListener('click', e => { e.stopPropagation(); abeClose(); if (window.GAME && GAME.openCharacter) GAME.openCharacter('abe'); });
+for (const ev of ['pointerdown', 'pointerup']) abeMenuEl.addEventListener(ev, e => e.stopPropagation());
+addEventListener('pointerdown', e => { if (abeUI.c && !abeMenuEl.contains(e.target)) abeUI.closeT = Math.min(abeUI.closeT, .05); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && abeUI.c) abeClose(); }, true);
+// is the screen point (x, y) on this Abe? (a simple test against his body, which works for any of his poses)
+function abeAt(c, x, y){
+  const cam = camEl.getObject3D('camera'); if (!cam || !c || !c.root.visible) return false;
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
+  const k = c.root.scale.y, p = new THREE.Vector3(); c.root.getWorldPosition(p);
+  const a = p.clone().add(new THREE.Vector3(0, .3 * k, 0)), b = p.clone().add(new THREE.Vector3(0, 2.1 * k, 0));
+  // closest distance between the tap ray and Abe's body line
+  const u = ray.ray.direction, v = b.clone().sub(a), w0 = ray.ray.origin.clone().sub(a);
+  const A = u.dot(u), B = u.dot(v), C = v.dot(v), D = u.dot(w0), E = v.dot(w0), den = A * C - B * B;
+  let sc = den > 1e-6 ? (B * E - C * D) / den : 0, tc = den > 1e-6 ? (A * E - B * D) / den : 0; tc = Math.max(0, Math.min(1, tc)); if (sc < 0) return false;
+  const d = ray.ray.origin.clone().addScaledVector(u, sc).sub(a.clone().addScaledVector(v, tc)).length();
+  return d < .55 * k;
+}
+function abeTick(dt){
+  if (abeUI.c){
+    abeUI.closeT -= dt;
+    const c = abeUI.c, sp = abeScreen(c, 1.3);
+    if (!sp || abeUI.closeT <= 0 || !c.root.visible || !c.root.parent) abeClose();
+    else { const w = abeMenuEl.offsetWidth, right = sp.x + 70 + w < innerWidth - 8; abeMenuEl.style.left = (right ? sp.x + 70 : sp.x - 70 - w) + 'px'; abeMenuEl.style.top = (sp.y - abeMenuEl.offsetHeight / 2) + 'px'; abeMenuEl.style.transformOrigin = right ? '0 50%' : '100% 50%'; }
+  }
+  if (abeUI.sayC){
+    abeUI.sayT -= dt;
+    const sp = abeScreen(abeUI.sayC);
+    if (!sp || abeUI.sayT <= 0 || !abeUI.sayC.root.parent){ abeSayEl.classList.remove('on'); if (abeUI.sayT <= -.3) abeUI.sayC = null; }
+    else { abeSayEl.style.left = Math.max(80, Math.min(innerWidth - 80, sp.x)) + 'px'; abeSayEl.style.top = Math.max(60, sp.y - 6) + 'px'; }
+  }
+}
+function dropRig(c){ if (c.rig){ c.rig.object.parent && c.rig.object.parent.remove(c.rig.object); c.rig = null; } if (c.proc) c.proc.visible = true; }
+function rigAbe(c){
+  if (!window.AbeCharacter) return;
+  try {
+    const abe = AbeCharacter.createAbe({outfit: abeUI.outfit, shadows: false, animation: 'idle', headHeight: ABE_HEAD_HEIGHT});
+    abeUI.all.push(c);
+    abe.object.scale.setScalar(ABE_K);
+    c.inner.add(abe.object); if (c.proc) c.proc.visible = false;
+    c.rig = abe; c.rigState = {cur: 'idle', idleT: 7 + Math.random() * 6, extra: null};
+    // his story glasses go on the cardboard head (head frame: y 0 = neck cut, 1 = top of the hair)
+    // Measured on the head photo: eyes at 52% of its height, 0.226 apart, centred slightly to his right.
+    // The photo sits in the head's inner group (lowered so the neck hides in the collar), so the glasses go there too.
+    if (c.glasses){ const ph = abe.head.children[0] || abe.head; ph.add(c.glasses); c.glasses.userData.s = .435 / .32; c.glasses.scale.setScalar(c.glasses.userData.s); c.glasses.position.set(-.036, .524, .03); }
+    // play a named animation once (or for a set time), then go back to normal: c.play('cheer', 3)
+    c.play = (id, secs) => { c.forced = {id, t: secs != null ? secs : (AbeCharacter.getAnimation(id) || {dur: 2}).dur}; };
+  } catch (e){ console.warn('Abe character failed, using the simple Abe', e); dropRig(c); }
+}
+function rigTick(c, t, dt){
+  const abe = c.rig, st = c.rigState;
+  const speed = c.speed != null ? c.speed : c.walk * 2.2;          // metres per second on the ground
+  let id, opt = {};
+  if (c.forced && (c.air || (c.speed != null && c.speed > .8))) c.forced = null;   // moving or jumping ends a performance
+  if (c.forced && c.forced.t > 0){ c.forced.t -= dt; id = c.forced.id; }
+  else if (c.air || c.jump > 0){ id = 'jump'; opt = {loop: false}; }
+  else if (c.cheer > 0){ c.cheer -= dt; id = 'cheer'; }
+  else if (c.wave > 0) id = 'wave';
+  else if (speed > 2.6){ id = 'run'; opt = {speed: Math.max(.7, Math.min(3, speed / ABE_MPS.run))}; }
+  else if (speed > .15){ id = 'walk'; opt = {speed: Math.max(.6, Math.min(3, speed / ABE_MPS.walk))}; }
+  else {
+    // standing still: breathe, and now and then look around or do a happy bounce
+    st.idleT -= dt;
+    if (st.idleT < 0 && !st.extra){ const e = Math.random() < .5 ? 'look' : 'happy'; st.extra = {id: e, t: AbeCharacter.getAnimation(e).dur}; }
+    if (st.extra){ st.extra.t -= dt; id = st.extra.id; if (st.extra.t <= 0){ st.extra = null; st.idleT = 8 + Math.random() * 8; } }
+    else id = c.talk > 0 ? 'happy' : 'idle';
+  }
+  if (id !== st.cur){ abe.play(id, Object.assign({fade: id === 'jump' ? .12 : .25, restart: true}, opt)); if (id === 'jump' && c.air) abe.seek(.5); st.cur = id; }
+  else if (opt.speed) abe.set({speed: opt.speed});
+  // in the game the jump's height comes from the physics: show the launch, then hold the tucked pose until he lands
+  if (id === 'jump' && c.air && abe._s && abe._s.t > 1) abe.seek(1 - dt);
+  abe.update(dt);
+}
 function makeChar(key){
   const S = SPEC[key];
   const root = new THREE.Group(); root.name = key;
@@ -472,7 +647,9 @@ function makeChar(key){
   const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({map: SHADOW, transparent: true, depthWrite: false}));
   sh.rotation.x = -Math.PI / 2; sh.position.y = .03; root.add(sh); c.shadow = sh;
   if (S.boy){
-    Object.assign(c, makeBoy(inner)); sh.scale.setScalar(.45); c.size = .5; c.top = 2.15;
+    const proc = new THREE.Group(); inner.add(proc); c.proc = proc;
+    Object.assign(c, makeBoy(proc)); sh.scale.setScalar(.45); c.size = .5; c.top = 2.15;
+    rigAbe(c);
   } else {
     const r = S.r;
     const legLen = S.sun ? 0 : .32 + r * .16;
@@ -555,9 +732,9 @@ function charTick(c, t, dt){
   if (c.talk > 0) c.talk -= dt;
   if (c.jump > 0){ c.jump -= dt * 1.6; }
   const jy = c.jump > 0 ? Math.sin(Math.max(0, c.jump) * Math.PI) * (.6 + c.size * .4) : 0;
-  c.inner.position.y = bob + jy;
+  c.inner.position.y = c.rig ? jy : bob + jy;
   const sq = 1 + talk * .035;
-  c.inner.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+  if (c.rig){ if (!c.squash) c.inner.scale.set(1, 1, 1); } else c.inner.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
   if (c.mouth){ const o = c.talk > 0 ? .6 + Math.abs(talk) * 1.2 : 1; c.mouth.scale.set(1, S.grump ? (c.talk > 0 ? 1 + Math.abs(talk) * 3 : 1) : o, 1); }
   if (c.head && S.boy){ c.head.rotation.z = talk * .05; }
   // planet spin: the body turns, the face stays put
@@ -575,6 +752,7 @@ function charTick(c, t, dt){
   if (c.blinkT < 0) c.blinkT = 2 + Math.random() * 3.5;
   if (c.eyes) c.eyes.forEach(e => e.scale.y = bl);
   realTick(c, dt);
+  if (c.rig){ try { rigTick(c, t, dt); } catch (e){ console.warn('Abe rig error, using the simple Abe', e); dropRig(c); } }
 }
 
 /* ================= grown-up view: real-looking planets ================= */
@@ -1105,7 +1283,7 @@ function buildWorld(scene){
   sign(LOC.earth.x - 3.5, 2.4, ['1 AU', '← to Sun Castle']);
   for (const k of ['sun','mercury','venus','mars','jupiter','saturn','uranus','neptune','pluto']) sign(LOC[k].x - 5.4, -2.3, [LOC[k].name.replace('Near ', ''), LOC[k].au.replace(' from the Sun', '')], true);
   tv();
-  raceTrack(); gym(); telescope(); hoverRocks(); marsMoons(); giftBox();
+  raceTrack(); gym(); telescope(); hoverRocks(); marsMoons(); giftBox(); reflectorScope(); guideBoard(); roverHolder();
   // smoky stretch between Mars and Neptune
   const n = 260, p = new Float32Array(n * 3), R = rng(9);
   for (let i = 0; i < n; i++){ const x = 90 + R() * 105; p.set([x, .6 + R() * 5, roadZ(x) - 9 + R() * 16], i * 3); }
@@ -1114,6 +1292,158 @@ function buildWorld(scene){
   world.add(smoke);
   scene.fog = new THREE.FogExp2('#0b1030', .004);
 }
+/* ================= Chapter 4: Mars's gift telescope, the telescope guide board, and Perseverance ================= */
+// the gift: a Newtonian reflector, fat and short, open at the top end, with the eyepiece on its side,
+// on an equatorial mount with a counterweight (Mars's own telescope is a long, thin refractor on a plain tripod)
+function reflectorScope(){
+  const g = new THREE.Group(); g.position.copy(at(LOC.mars.x + 6.6, -1.4)); g.rotation.y = -.75; g.scale.setScalar(.85);
+  const black = mat('#2a2e37', {metalness: .4, roughness: .45}), blue = mat('#1f56b8', {metalness: .35, roughness: .3}), white = mat('#f2f4f8', {metalness: .2, roughness: .35}), silver = mat('#c9ced8', {metalness: .8, roughness: .25});
+  const top = 1.25, foot = .6;
+  for (let i = 0; i < 3; i++){
+    const a = i / 3 * Math.PI * 2, from = new THREE.Vector3(Math.cos(a) * .1, top, Math.sin(a) * .1), to = new THREE.Vector3(Math.cos(a) * foot, 0, Math.sin(a) * foot), len = from.distanceTo(to);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, len, 8), silver); leg.position.copy(from).add(to).multiplyScalar(.5); leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), from.clone().sub(to).normalize()); g.add(leg);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), black); tip.position.copy(to); g.add(tip);
+  }
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .03, 6), silver); tray.position.y = .5; g.add(tray);
+  // equatorial head, tilted, with a counterweight bar
+  const eq = new THREE.Group(); eq.position.y = top + .08; eq.rotation.z = .45; g.add(eq);
+  eq.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.1, .12, .26, 14), white), {}));
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .7, 8), silver); bar.rotation.z = Math.PI / 2; bar.position.set(.32, .05, 0); eq.add(bar);
+  const wt = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .12, 16), black); wt.rotation.z = Math.PI / 2; wt.position.set(.6, .05, 0); eq.add(wt);
+  // the tube: wide and short, tipped up at the sky; the open end shows the dark inside and the little flat mirror
+  const tube = new THREE.Group(); tube.position.set(-.18, .22, 0); tube.rotation.set(-.85, 0, -.45); eq.add(tube);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, 1.15, 28, 1, true), blue); tube.add(body);
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(.235, .235, 1.12, 28, 1, true), new THREE.MeshBasicMaterial({color: '#05060a', side: THREE.BackSide})); tube.add(inner);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .08, 28), white); base.position.y = -.58; tube.add(base);
+  const mirror = new THREE.Mesh(new THREE.CircleGeometry(.2, 28), new THREE.MeshStandardMaterial({color: '#cfe3ff', metalness: 1, roughness: .05})); mirror.rotation.x = -Math.PI / 2; mirror.position.y = -.52; tube.add(mirror);
+  for (const y of [.57, -.2, .2]){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.245, .03, 8, 28), y > .5 ? white : black); ring.rotation.x = Math.PI / 2; ring.position.y = y; tube.add(ring); }
+  const spider = new THREE.Mesh(new THREE.BoxGeometry(.46, .01, .01), black); spider.position.y = .45; tube.add(spider);
+  const spider2 = spider.clone(); spider2.rotation.y = Math.PI / 2; tube.add(spider2);
+  const sec = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .02, 12), silver); sec.position.y = .45; sec.rotation.x = .78; tube.add(sec);
+  const foc = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .16, 12), black); foc.rotation.z = Math.PI / 2; foc.position.set(.3, .42, 0); tube.add(foc);
+  const eye = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .12, 12), silver); eye.rotation.z = Math.PI / 2; eye.position.set(.42, .42, 0); tube.add(eye);
+  const finder = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .34, 10), white); finder.position.set(-.2, .2, .2); tube.add(finder);
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(.12, .035, 8, 16), mat('#ffd23f', {emissive: '#6a4a00', emissiveIntensity: .3})); bow.position.set(0, -.1, .25); bow.rotation.y = Math.PI / 2; tube.add(bow); g.userData.bow = bow;
+  g.visible = false; world.add(g); props.reflector = g; g.userData.home = g.position.clone(); g.userData.homeRot = g.rotation.y;
+}
+// a floating board, like Galaxy News, where Mars shows pictures of each kind of telescope
+let guideGroup, guideCtx, guideTex, guideKey = null;
+const guideImgs = {};
+function guideBoard(){
+  guideGroup = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(7.4, 4.6, .6), mat('#3a2026', {roughness: .4})); guideGroup.add(body);
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 600; guideCtx = c.getContext('2d');
+  guideTex = new THREE.CanvasTexture(c); guideTex.colorSpace = THREE.SRGBColorSpace;
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4), new THREE.MeshBasicMaterial({map: guideTex})); scr.position.z = .31; guideGroup.add(scr);
+  for (const sx of [-1, 1]){ const a = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2.4, 6), mat('#9aa0b5')); a.position.set(sx * .8, 3.2, 0); a.rotation.z = -sx * .5; guideGroup.add(a); const tip = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), mat('#e8483a', {emissive: '#e8483a', emissiveIntensity: .6})); tip.position.set(sx * 1.4, 4.3, 0); guideGroup.add(tip); }
+  guideGroup.position.copy(at(LOC.mars.x - 6.5, -5)).setY(5.4); guideGroup.rotation.y = .3; guideGroup.scale.setScalar(.9);
+  guideGroup.visible = false; world.add(guideGroup);
+}
+function guideImg(name){
+  if (!name) return null;
+  if (!guideImgs[name]){ const im = new Image(); im.onload = () => { if (guideGroup.visible) drawGuide(clock, true); }; im.src = 'chapters/ch04/' + name + '.webp'; guideImgs[name] = im; }
+  return guideImgs[name];
+}
+function wrapText(g, text, x, y, w, lh){ const words = text.split(' '); let line = ''; for (const wd of words){ const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w && line){ g.fillText(line, x, y); y += lh; line = wd; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; }
+function drawGuide(t, force){
+  const page = (CHAPTERS[chapter] && CHAPTERS[chapter].guide || {})[guideKey]; if (!page) return;
+  const g = guideCtx, W = 1024, H = 600;
+  const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#2a1016'); grd.addColorStop(1, '#120a1e'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#d8452f'; g.fillRect(0, 30, W, 80); g.fillStyle = '#fff'; g.font = '700 46px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText("MARS'S TELESCOPE GUIDE", 34, 70);
+  g.font = '700 26px Fredoka, sans-serif'; g.textAlign = 'right'; g.fillStyle = '#ffd23f'; g.fillText(page.tag || '', W - 30, 70);
+  // the picture on the left, the words on the right
+  const im = guideImg(page.img), bx = 30, by = 135, bw = page.img ? 560 : 0, bh = 400;
+  if (page.img){
+    g.fillStyle = '#0b0710'; g.fillRect(bx, by, bw, bh);
+    if (im && im.complete && im.naturalWidth){ const k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); }
+    else { g.fillStyle = '#6d5a7a'; g.font = '600 28px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('Loading picture…', bx + bw / 2, by + bh / 2); }
+  }
+  const tx = page.img ? bx + bw + 28 : 60, tw = W - tx - 34;
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#ffd23f'; g.font = '700 44px Fredoka, sans-serif';
+  let y = wrapText(g, page.title, tx, 140, tw, 50) + 8;
+  g.fillStyle = '#fff'; g.font = '600 28px Fredoka, sans-serif';
+  for (const pt of page.points || []){ g.fillStyle = '#ffd23f'; g.fillText('•', tx, y); g.fillStyle = '#fff'; y = wrapText(g, pt, tx + 24, y, tw - 24, 34) + 10; }
+  g.fillStyle = '#ffd23f'; g.fillRect(0, H - 50, W, 50); g.fillStyle = '#2a1016'; g.font = '700 26px Fredoka, sans-serif'; g.textBaseline = 'middle'; g.textAlign = DIAG ? 'left' : 'center'; g.fillText((page.foot || 'Telescopes help us see far, far away') + (DIAG ? ' [rover ' + rover.state + ' ' + String(rover.err || '').slice(0, 70) + ']' : ''), DIAG ? 8 : W / 2, H - 25);
+  guideTex.needsUpdate = true;
+}
+function setGuide(k){ if (guideKey !== k){ guideKey = k; drawGuide(clock, true); } }
+// Perseverance: NASA's 3D model (Mars 2020 rover), loaded only when Chapter 4 needs it
+const DIAG = false;   // true shows the rover loading state on the guide board footer
+const rover = {g: null, model: null, state: 'none', wheels: []};
+function roverHolder(){ rover.g = new THREE.Group(); rover.g.visible = false; world.add(rover.g); }
+// Draco-compressed parts are decoded right here on the page with the plain-JavaScript Draco decoder
+// (no web worker, no WebAssembly), so the rover also loads where workers or wasm are not allowed.
+const DRACO_JS = 'https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/libs/draco/draco_decoder.js';
+let dracoReady = null;
+function dracoModule(){
+  if (!dracoReady) dracoReady = new Promise((res, rej) => {
+    const go = () => { try { const cfg = {onModuleLoaded: d => res(d)}; DracoDecoderModule(cfg); } catch (e){ rej(e); } };
+    if (window.DracoDecoderModule) return go();
+    const sc = document.createElement('script'); sc.src = DRACO_JS; sc.onload = go; sc.onerror = () => rej(new Error('draco script blocked')); document.head.appendChild(sc);
+  });
+  return dracoReady;
+}
+const DRACO_T = {Float32Array: 'DT_FLOAT32', Int8Array: 'DT_INT8', Int16Array: 'DT_INT16', Int32Array: 'DT_INT32', Uint8Array: 'DT_UINT8', Uint16Array: 'DT_UINT16', Uint32Array: 'DT_UINT32'};
+const mainThreadDraco = {
+  preload(){ return this; }, dispose(){},
+  decodeDracoFile(buf, done, ids, types, cs, fail){
+    dracoModule().then(draco => {
+      const dec = new draco.Decoder(), db = new draco.DecoderBuffer(); db.Init(new Int8Array(buf), buf.byteLength);
+      const mesh = new draco.Mesh(), st = dec.DecodeBufferToMesh(db, mesh); draco.destroy(db);
+      if (!st.ok() || mesh.ptr === 0) throw new Error('draco decode failed');
+      const g = new THREE.BufferGeometry(), np = mesh.num_points();
+      for (const name in ids){
+        const T = window[types[name]], att = dec.GetAttributeByUniqueId(mesh, ids[name]), nc = att.num_components(), nv = np * nc, bl = nv * T.BYTES_PER_ELEMENT;
+        const ptr = draco._malloc(bl); dec.GetAttributeDataArrayForAllPoints(mesh, att, draco[DRACO_T[types[name]]], bl, ptr);
+        const arr = new T(draco.HEAPF32.buffer, ptr, nv).slice(); draco._free(ptr);
+        g.setAttribute(name, new THREE.BufferAttribute(arr, nc));
+      }
+      const ni = mesh.num_faces() * 3, ptr = draco._malloc(ni * 4); dec.GetTrianglesUInt32Array(mesh, ni * 4, ptr);
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(draco.HEAPF32.buffer, ptr, ni).slice(), 1)); draco._free(ptr);
+      draco.destroy(mesh); draco.destroy(dec);
+      done(g);
+    }).catch(e => { rover.err = String(e && e.message || e); fail ? fail(e) : console.warn(e); });
+  }
+};
+function loadRover(){
+  if (rover.state !== 'none') return; rover.state = 'loading';
+  const fail = e => { rover.state = 'failed'; rover.err = rover.err || String(e && e.message || e); console.warn('Perseverance did not load:', rover.err); stubRover(); };
+  try {
+    // The artifact host does not let the page fetch data: URLs, so the model's base64 buffer is unpacked here
+    // and handed to the loader as an in-memory .glb (JSON chunk + binary chunk).
+    const base = 'chapters/ch04/perseverance/';
+    fetch(base + 'perseverance.gltf.json').then(r => { if (!r.ok) throw new Error('model file ' + r.status); return r.json(); }).then(j => {
+      const uri = j.buffers[0].uri, raw = atob(uri.slice(uri.indexOf(',') + 1)), bin = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+      delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
+      let js = new TextEncoder().encode(JSON.stringify(j)); const jl = Math.ceil(js.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4;
+      const glb = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(glb.buffer);
+      dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+      dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); glb.fill(32, 20, 20 + jl); glb.set(js, 20);
+      dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); glb.set(bin, 28 + jl);
+      const L = new THREE.GLTFLoader(); L.setDRACOLoader(mainThreadDraco);
+      L.parse(glb.buffer, base, gl => {
+        const m = gl.scene; m.scale.setScalar(1.35); m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+        if (rover.model) rover.g.remove(rover.model);   // swap out the stand-in if it was showing
+        rover.g.add(m); rover.model = m; rover.state = 'ready';
+      }, fail);
+    }).catch(fail);
+  } catch (e){ fail(e); }
+  setTimeout(() => { if (rover.state === 'loading'){ rover.err = 'timeout'; stubRover(); } }, 30000);
+}
+// if the NASA model cannot load (no network, very old browser), a simple stand-in keeps the story working
+function stubRover(){
+  if (rover.model) return;
+  console.warn('Perseverance model not ready; showing a simple stand-in');
+  const s = new THREE.Group(), w = mat('#e9e4d8'), d = mat('#3a3a3a');
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, .55, 2.4), w); body.position.y = 1.1; s.add(body);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 8), w); mast.position.set(.5, 1.9, .8); s.add(mast);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(.5, .25, .25), w); head.position.set(.5, 2.55, .85); s.add(head);
+  for (const x of [-1, 1]) for (const z of [-.9, 0, .9]){ const wh = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .3, 16), d); wh.rotation.z = Math.PI / 2; wh.position.set(x * 1.05, .32, z); s.add(wh); }
+  rover.g.add(s); rover.model = s;
+}
+// the rover's park spot (next to the gift telescope) and its way in and out
+function roverSpot(){ return at(LOC.mars.x + 9.2, -4.2); }
 let tvScreen, tvGroup, tvCtx, tvTex;
 function tv(){
   tvGroup = new THREE.Group(); tvGroup.position.copy(at(LOC.news.x + 1, 30)).setY(5); tvGroup.position.x += 10;
@@ -1168,7 +1498,7 @@ function buildChapter(n){
   const scene = (loc, party, lines, o = {}) => lines.forEach((l, i) => S.push(Object.assign({loc, party, who: l[0], text: l[1]}, i === 0 ? o : (o.keep || {}))));
   ch.build(scene, PARTY, k => SPEC[k].name);
   // flags carry forward so any beat can be shown directly (Back, slider)
-  const f = Object.assign({moonOut: false, glasses: false, mercuryDown: false, plutoOut: false, friends: false, jupiterAt: null, earthAway: false, telescope: false, cup: false, magnet: false, rocksNear: false, mmAt: null, gift: false}, ch.start || {});
+  const f = Object.assign({moonOut: false, glasses: false, mercuryDown: false, plutoOut: false, friends: false, jupiterAt: null, earthAway: false, telescope: false, cup: false, magnet: false, rocksNear: false, mmAt: null, gift: false, reflector: false, rover: false}, ch.start || {});
   for (const b of S){
     if (b.set) Object.assign(f, b.set);
     if (b.act === 'moonJump') f.moonOut = true;
@@ -1182,10 +1512,14 @@ function buildChapter(n){
     if (b.act === 'moonsShow' || b.act === 'catch') f.mmAt = 'orbit';
     if (b.act === 'toss2') f.mmAt = null;
     if (b.act === 'gift') f.gift = true;
+    if (b.act === 'unbox'){ f.gift = false; f.reflector = true; }
+    if (b.act === 'roverIn') f.rover = true;
+    if (b.act === 'roverGrab'){ f.rover = false; f.reflector = false; }
     if (b.loc !== 'sun') f.glasses = false;   // the cooling glasses come off after the castle
     b.f = Object.assign({}, f);
   }
   chapter = n;
+  if (n === 4) loadRover();
   const cl = document.getElementById('tComic'); if (cl) cl.href = (COMIC_LINKS[n] || COMIC_LINKS[1]) + '#chapter-' + n;
 }
 
@@ -1250,6 +1584,12 @@ function frame(b, lay, speaker){
     const dir = new THREE.Vector3(Math.sin(tvGroup.rotation.y), 0, Math.cos(tvGroup.rotation.y));
     cam.gTgt.copy(t).add(new THREE.Vector3(0, .35 * sc, 0)); cam.gPos.copy(cam.gTgt).addScaledVector(dir, dist); return;
   }
+  if (b.cam === 'guide'){
+    const t = guideGroup.position.clone(), sc = guideGroup.scale.x, asp = innerWidth / innerHeight, vf = 50 * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
+    const w = 7.4 * sc * 1.12, h = 7.4 * sc * 1.25, dist = Math.max((w / 2) / Math.tan(hf / 2), (h / 2) / Math.tan(vf / 2));
+    const dir = new THREE.Vector3(Math.sin(guideGroup.rotation.y), 0, Math.cos(guideGroup.rotation.y));
+    cam.gTgt.copy(t).add(new THREE.Vector3(0, .35 * sc, 0)); cam.gPos.copy(cam.gTgt).addScaledVector(dir, dist); return;
+  }
   if (b.cam === 'sign'){ const p = at(LOC.earth.x - 3.5, 2.4); cam.gTgt.set(p.x - 1, 1.6, p.z); cam.gPos.set(p.x + 1.5, 2.6, p.z + 6.5); return; }
   const keys = [...b.party]; const host = HOST[b.loc]; if (host && lay[host] && lay[host].v) keys.push(host);
   if (b.loc === 'pluto' && b.f.friends) keys.push('eris','haumea');
@@ -1261,6 +1601,8 @@ function frame(b, lay, speaker){
   if (b.loc === 'jupiter' && b.f.rocksNear) props.rocks.forEach(r => box.expandByPoint(r.home));
   if (b.loc === 'jupiter' && (b.f.mmAt === 'jupiter' || b.act === 'toss2')){ const jp = lay.jupiter.p; box.expandByPoint(jp.clone().add(new THREE.Vector3(7.5, 3.8, 0))); box.expandByPoint(jp.clone().add(new THREE.Vector3(-6, 3, 0))); }
   if (b.loc === 'mars' && b.f.telescope) box.expandByPoint(props.telescope.position.clone().setY(2));
+  if (b.loc === 'mars' && (b.f.reflector || b.act === 'unbox' || b.act === 'roverGrab')) box.expandByPoint(props.reflector.userData.home.clone().setY(2));
+  if (b.loc === 'mars' && (b.f.rover || b.act === 'roverGrab')) { box.expandByPoint(roverSpot().setY(2.4)); }
   if (b.loc === 'mars' && (b.f.mmAt === 'orbit' || b.act === 'catch')) box.expandByPoint(lay.mars.p.clone().setY(characters.mars.top + .5));
   const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   const aspect = innerWidth / innerHeight, narrow = aspect < .9;
@@ -1322,7 +1664,7 @@ function act(b){
     dropTweens('moon'); m.pos.copy(from); setVisible(m, true);
     tween(1.3, e => { m.pos.lerpVectors(from, to, e); m.pos.y = from.y * (1 - e) + Math.sin(e * Math.PI) * 1.6; m.inner.rotation.x = -e * Math.PI * 2; }, () => { m.inner.rotation.x = 0; m.pos.y = 0; });
   }
-  if (b.act === 'glasses'){ for (const k of ['abe','moon']){ const g = c[k].glasses; g.visible = true; g.scale.setScalar(.01); tween(.5, e => g.scale.setScalar(.01 + ease(e) * .99)); c[k].jump = 1; } }
+  if (b.act === 'glasses'){ for (const k of ['abe','moon']){ const g = c[k].glasses; g.visible = true; const g0 = g.userData.s || 1; g.scale.setScalar(.01); tween(.5, e => g.scale.setScalar(.01 + ease(e) * (g0 - .01))); c[k].jump = 1; } }
   if (b.act === 'mercuryZip'){
     dropTweens('mercury'); const m = c.mercury, from = windows.mercuryRoof.clone(), to = layout(b).mercury.p.clone();
     tween(.35, e => { m.pos.lerpVectors(from, to, e); m.pos.y = from.y * (1 - e); m.inner.scale.set(1 + (1 - Math.abs(e - .5) * 2) * .9, 1, 1); }, () => { m.inner.scale.set(1, 1, 1); m.jump = .6; });
@@ -1362,6 +1704,39 @@ function act(b){
       }, () => { m.visible = false; tr.visible = false; m.scale.setScalar(1); }), RM ? 0 : 400 + i * 250);
     });
   }
+  if (b.act === 'scopesLook'){ c.mars.wave = 2; for (const g of [props.telescope, props.reflector]){ const s0 = g.scale.x; tween(.9, e => g.scale.setScalar(s0 * (1 + Math.sin(e * Math.PI) * .12)), () => g.scale.setScalar(s0), 'scope4'); } }
+  if (b.act === 'unbox'){
+    // the box shrinks away with a sparkle, and the gift telescope grows up out of it
+    const gb = props.gift, from = gb.position.clone(), r = props.reflector;
+    gb.visible = true; tween(.7, e => { gb.scale.setScalar(.75 * (1 - ease(e))); gb.rotation.y = .3 + e * 4; }, () => { gb.visible = false; gb.scale.setScalar(.75); }, 'scope4');
+    r.visible = true; r.position.copy(from); r.scale.setScalar(.01);
+    tween(1.4, e => { const k = ease(e); r.position.lerpVectors(from, r.userData.home, k); r.position.y = Math.sin(e * Math.PI) * 1.4; r.scale.setScalar(.01 + .84 * k); r.rotation.y = r.userData.homeRot + (1 - k) * 6.3; }, () => { c.abe.jump = 1; c.moon.jump = 1; c.moon.wave = 1.6; }, 'scope4');
+  }
+  if (b.act === 'roverIn'){
+    // Vroom! The rover zooms in from the right, does a happy loop, and parks by the gift telescope
+    const p0 = at(LOC.mars.x + 30, -9), park = roverSpot(), loop = at(LOC.mars.x + 12, -1.5);
+    rover.g.visible = true;
+    tween(5.5, e => {
+      let p, a;
+      if (e < .45){ const k = ease(e / .45); p = p0.clone().lerp(loop, k); }
+      else if (e < .8){ const k = (e - .45) / .35, ang = k * Math.PI * 2; p = loop.clone().add(new THREE.Vector3(Math.sin(ang) * 2.4, 0, (Math.cos(ang) - 1) * 1.6)); }
+      else { const k = ease((e - .8) / .2); p = loop.clone().lerp(park, k); }
+      const prev = rover.g.position.clone(); rover.g.position.copy(p); p.y = 0;
+      const d = rover.g.position.clone().sub(prev); if (d.lengthSq() > 1e-6){ a = Math.atan2(d.x, d.z); let dd = a - rover.g.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); rover.g.rotation.y += dd * .35; }
+      rover.g.position.y = Math.abs(Math.sin(e * 60)) * .04;
+    }, () => { c.mars.jump = 1; }, 'rover');
+  }
+  if (b.act === 'roverGrab'){
+    // the rover drives up to the gift telescope, scoops it onto its deck, and races away with it
+    const r = props.reflector, park = roverSpot(), grab = r.userData.home.clone().add(new THREE.Vector3(1.6, 0, -1.2)), away = at(LOC.mars.x + 34, -12);
+    rover.g.visible = true; r.visible = true; rover.g.position.copy(park);
+    tween(1.6, e => { rover.g.position.lerpVectors(park, grab, ease(e)); const d = grab.clone().sub(park); rover.g.rotation.y = Math.atan2(d.x, d.z); }, () => {
+      rover.g.attach(r);
+      tween(.6, e => { r.position.lerp(new THREE.Vector3(0, 1.55, -.2), e); r.scale.setScalar(.85 * (1 - e * .25)); });
+      c.abe.jump = 1; c.moon.jump = 1;
+      tween(3.2, e => { const k = e * e; rover.g.position.lerpVectors(grab, away, k); const d = away.clone().sub(grab); rover.g.rotation.y = Math.atan2(d.x, d.z); rover.g.position.y = Math.abs(Math.sin(e * 50)) * .05; }, () => { rover.g.visible = false; world.attach(r); r.visible = false; }, 'rover');
+    }, 'rover');
+  }
   if (b.act === 'catch'){
     const ms = c.mars; M.free = true; ms.jump = 1; ms.wave = 2;
     M.list.forEach((m, i) => { const to = mmSpot(i, clock + 1.6), from = to.clone().add(new THREE.Vector3(16 + i * 4, 12 + i * 3, -10)); m.visible = true; m.scale.setScalar(1); m.position.copy(from);
@@ -1393,9 +1768,13 @@ function showBeat(i, animate){
     if (animate && (b.act === 'toss2' || b.act === 'catch')) M.free = true; }
   { const g = props.gift; g.visible = b.loc === 'mars' && b.f.gift; g.userData.chute.visible = false; g.rotation.set(0, .3, 0);
     if (lay.moon && lay.mars) g.position.copy(lay.moon.p).lerp(lay.mars.p, .5).add(new THREE.Vector3(0, 0, .4)); }
+  guideGroup.visible = !!b.guide && b.loc === 'mars'; if (b.guide) setGuide(b.guide);
+  { const r = props.reflector; dropTweens('scope4'); r.visible = b.loc === 'mars' && b.f.reflector; r.position.copy(r.userData.home); r.rotation.set(0, r.userData.homeRot, 0); r.scale.setScalar(.85); r.userData.bow.visible = b.f.reflector && !b.f.bowOff;
+    if (r.parent !== world){ world.add(r); }
+    dropTweens('rover'); rover.g.visible = b.loc === 'mars' && b.f.rover; if ((rover.g.visible || b.act === 'roverIn' || b.act === 'roverGrab') && !rover.model) stubRover(); rover.g.position.copy(roverSpot()); rover.g.rotation.set(0, -2.2, 0); }
   if (animate && b.act) act(b);
   if (!animate) characters.jupiter.spinBoost = 1;
-  for (const k of ['abe','moon']){ const g = characters[k].glasses; if (!b.f.glasses && g.visible){ if (animate){ tween(.4, e => g.scale.setScalar(Math.max(.01, 1 - ease(e))), () => { g.visible = false; g.scale.setScalar(1); }); } else g.visible = false; } }
+  for (const k of ['abe','moon']){ const g = characters[k].glasses; if (!b.f.glasses && g.visible){ if (animate){ tween(.4, e => g.scale.setScalar(Math.max(.01, (g.userData.s || 1) * (1 - ease(e)))), () => { g.visible = false; g.scale.setScalar(g.userData.s || 1); }); } else g.visible = false; } }
   if (b.wave && animate) characters[b.wave].wave = 1.6;
   tvGroup.visible = !!b.tv; if (b.tv) placeTv(b.tv);
   props.telescope.visible = b.f.telescope;
@@ -1414,13 +1793,13 @@ function showBeat(i, animate){
   bub.classList.remove('on'); cap.classList.remove('on');
   const myIdx = i;
   setTimeout(() => { if (idx !== myIdx) return; say(b); }, RM ? 0 : delay);
-  document.getElementById('where').innerHTML = '<b></b>'; document.querySelector('#where b').textContent = 'Ch. ' + chapter + ' · ' + ({solar: 'The asteroid belt', lab: 'Asteroid lab', bennu: 'Asteroid Bennu'}[b.view] || LOC[b.loc].name);
+  document.getElementById('where').innerHTML = '<b></b>'; document.querySelector('#where b').textContent = 'Ch. ' + chapter + ' · ' + ({solar: 'The asteroid belt', lab: 'Asteroid lab', bennu: 'Asteroid Bennu'}[b.view] || (b.cam === 'guide' ? 'Telescope guide' : LOC[b.loc].name));
   const sk = document.getElementById('seek'); sk.value = i; sk.style.setProperty('--p', (i / (S.length - 1) * 100) + '%');
   document.getElementById('prev').disabled = i === 0;
   store.set('beat.' + chapter, i); store.set('chapter', chapter);
 }
 function say(b){
-  if (!b.who || b.view){
+  if (!b.who || b.view || b.cam === 'guide'){
     // in the big views (solar system, asteroid lab, Bennu) the speaker is off screen, so their words go in the caption
     cap.textContent = '';
     if (b.who){ const w = document.createElement('b'); w.textContent = SPEC[b.who].name + ': '; cap.appendChild(w); }
@@ -1520,6 +1899,7 @@ const pokeCount = {};
 function poke(k){
   const c = mode === 'explore' ? solarChars[k] : characters[k]; if (!c || !c.root.visible) return;
   c.jump = 1; c.wave = 1.2; c.talk = 2.5;
+  if (k === 'abe' && mode !== 'explore' && abeOpen(c)) return;   // Abe has his own tap menu
   const list = FUN[k] || []; if (!list.length) return;
   const n = pokeCount[k] = ((pokeCount[k] || 0) + 1) % list.length;
   pokeEl.innerHTML = '<span class="who"></span><div class="t"></div>';
@@ -1967,7 +2347,7 @@ function setStorySolar(on){
 
 /* ================= chapter picker ================= */
 const TOTAL_CHAPTERS = 37;
-const UPCOMING = {4: 'What Did Mars Gift Abe & Moon?'};
+const UPCOMING = {5: 'Where Did Earth’s Robot Go?'};
 let ready = false, THREE_READY = false;
 function chapterGrid(el){
   el.innerHTML = '';
@@ -2052,6 +2432,7 @@ function tick(t, dt){
   tweensTick(dt);
   stageTick(dt);
   skyTick(dt, t);
+  abeTick(dt);
   if (window.GAME && GAME.on){ GAME.tick(dt, t); return; }
   const camPos = camEl.object3D.position;
   clock = t;
@@ -2068,6 +2449,7 @@ function tick(t, dt){
     }
     if (smoke){ const b = S[idx]; const k = b && b.smoke ? .75 : 0; smoke.material.opacity = lerp(smoke.material.opacity, k, dt * 1.5); smoke.rotation.y = 0; const pa = smoke.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7){ pa.array[i * 3] += Math.sin(t + i) * dt * .3; } pa.needsUpdate = true; }
     if (tvGroup.visible) drawTv(t);
+    if (rover.g.visible && rover.model){ /* idle shimmy so the rover feels alive */ }
     if (props.cup.visible){ const j = characters.jupiter; props.cup.position.copy(j.pos).setY(j.top + .5 + j.inner.position.y + Math.sin(t * 3) * .1); props.cup.rotation.y += dt * 1.2; }
     for (const r of props.rocks) if (r.m.visible){ r.m.rotation.y += dt * .5; r.m.rotation.z += dt * .2; }
     props.mm.list.forEach((m, i) => { if (!m.visible) return; m.rotation.y += dt * (i ? .4 : .7); if (!props.mm.free && S[idx] && S[idx].loc === 'mars') m.position.copy(mmSpot(i, t)); });
@@ -2119,6 +2501,9 @@ toolsEl.addEventListener('click', () => { toolsEl.classList.remove('open'); menu
 document.addEventListener('pointerdown', e => { if (!toolsEl.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)){ toolsEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); } });
 const openAbout = () => { document.getElementById('chapCard').classList.remove('on'); document.getElementById('aboutCard').classList.add('on'); autoSet(false); };
 document.getElementById('tAbout').onclick = openAbout;
+const openSupport = () => { document.getElementById('supportCard').classList.add('on'); autoSet(false); };
+document.getElementById('tSupport').onclick = openSupport;
+document.getElementById('supClose').onclick = () => document.getElementById('supportCard').classList.remove('on');
 document.getElementById('bAbout').onclick = () => { const bt = document.getElementById('boot'); if (bt) bt.style.display = 'none'; openAbout(); document.getElementById('aboutCard').dataset.fromBoot = '1'; };
 document.getElementById('aboutClose').onclick = () => { const c = document.getElementById('aboutCard'); c.classList.remove('on'); if (c.dataset.fromBoot){ delete c.dataset.fromBoot; const bt = document.getElementById('boot'); if (bt) bt.style.display = ''; } };
 document.getElementById('tGrown').onclick = () => { if (THREE_READY) setGrown(!grown); };
@@ -2138,7 +2523,7 @@ addEventListener('keydown', e => {
 addEventListener('resize', () => { if (window.GAME && GAME.on) return; if (mode === 'story' && S[idx]) frame(S[idx], layout(S[idx]), S[idx].who); });
 window.CA = {
   THREE, sceneEl, camEl, RM, store, mat, basic, canvasTex, glowTex, rng, ease, lerp, tween, makeChar, charTick, characters, SPEC, LIGHTS, world, music,
-  startMusic, setMode, setScope, setStorySolar, setStage, lightsFor, openChapters, autoSet,
+  startMusic, setMode, setScope, setStorySolar, setStage, lightsFor, openChapters, autoSet, abeOpen, abeClose, abeAt, abeSay, setAbeOutfit: o => setAbeOutfit(o), openSupport: () => openSupport(),
   get ready(){ return ready; }, get started(){ return started; }, set started(v){ started = v; }, get mode(){ return mode; },
   restoreStory(){ world.visible = true; lightsFor(); if (S[idx]) showBeat(idx, false); }
 };

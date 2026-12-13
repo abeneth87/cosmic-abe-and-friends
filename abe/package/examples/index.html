@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Abe: Prince of Cosmos · character demo</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1a;color:#fff;font:14px system-ui,sans-serif}
+  canvas{display:block;touch-action:none}
+  #hud{position:fixed;left:12px;top:12px;max-width:340px;background:#0009;padding:10px 12px;border-radius:10px;line-height:1.5}
+  #pad{position:fixed;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,56px);gap:6px}
+  #acts{position:fixed;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:300px;justify-content:flex-end}
+  button{background:#1d2140;color:#fff;border:1px solid #3a4180;border-radius:10px;padding:10px 12px;font:600 13px system-ui;cursor:pointer;user-select:none;-webkit-user-select:none}
+  #pad button{height:56px;font-size:18px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "abe-character":"../src/abe-character.js"
+}}
+</script>
+</head>
+<body>
+<div id="hud"><b>Abe demo</b><br>WASD / arrows to move · Shift to run · Space to jump<br>Buttons: gestures and outfit. <span id="state"></span></div>
+<div id="pad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="run">Run</button><button data-k="right">▶</button><span></span><button data-k="down">▼</button><span></span></div>
+<div id="acts"></div>
+<script type="module">
+// Serve the package folder over http (npx serve . / python -m http.server) and open /examples/.
+import * as THREE from 'three';
+import { createAbe } from 'abe-character';
+
+// ---------- scene
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b0d1a'); scene.fog = new THREE.Fog('#0b0d1a', 12, 30);
+scene.add(new THREE.HemisphereLight('#dfe6ff', '#2a2540', 1.3));
+const sun = new THREE.DirectionalLight('#fff2e0', 2.4); sun.position.set(4, 8, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left:-8, right:8, top:8, bottom:-8 }); scene.add(sun, sun.target);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: '#232849' }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+scene.add(new THREE.GridHelper(60, 60, '#3a4180', '#2b3060'));
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+
+// ---------- the character
+const abe = createAbe({ outfit: 'regular' });
+scene.add(abe.object);                     // abe.object is a plain wrapper: move/turn it like any model
+
+// ---------- a tiny player controller (state machine on top of abe.play)
+const WALK = abe.animations.find(a => a.id === 'walk').metersPerSecond;   // authored speeds keep feet from sliding
+const RUN  = abe.animations.find(a => a.id === 'run').metersPerSecond;
+const keys = {}; let busy = false;          // busy = a one-shot (jump, wave…) is playing
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') jump(); });
+addEventListener('keyup',   e => { keys[e.code] = false; });
+for (const b of document.querySelectorAll('#pad button')){
+  const k = b.dataset.k, on = v => e => { e.preventDefault(); keys['pad_' + k] = v; };
+  b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointerleave', on(false));
+}
+function jump(){ if (busy) return; busy = true; abe.play('jump', { next: 'idle' }); }
+abe.on('finished', () => { busy = false; });
+
+const ACTS = [['wave','Wave'],['cheer','Cheer'],['clap','Clap'],['dance','Dance'],['pitch','Pitch'],['swing','Swing'],['bow','Bow'],['sit','Sit']];
+document.getElementById('acts').innerHTML = ACTS.map(([id,l]) => `<button data-a="${id}">${l}</button>`).join('') + '<button id="jumpBtn">Jump</button><button id="outfit">Outfit ⇄</button>';
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+  const loopers = ['wave','cheer','clap','dance','sit'];          // looping gestures: play one cycle, then back to idle
+  busy = true; abe.play(b.dataset.a, loopers.includes(b.dataset.a) ? { loop: false, next: 'idle' } : { next: 'idle' });
+});
+document.getElementById('jumpBtn').onclick = jump;
+document.getElementById('outfit').onclick = () => abe.setOutfit(abe.outfit === 'space' ? 'regular' : 'space');
+
+const heading = new THREE.Vector3(), camOffset = new THREE.Vector3(0, 2.2, -4.2);
+function step(dt){
+  const f = (keys.KeyW || keys.ArrowUp || keys.pad_up ? 1 : 0) - (keys.KeyS || keys.ArrowDown || keys.pad_down ? 1 : 0);
+  const t = (keys.KeyA || keys.ArrowLeft || keys.pad_left ? 1 : 0) - (keys.KeyD || keys.ArrowRight || keys.pad_right ? 1 : 0);
+  const running = keys.ShiftLeft || keys.ShiftRight || keys.pad_run;
+  abe.object.rotation.y += t * 2.4 * dt;                          // turn
+  if (!busy){
+    if (f !== 0){
+      const speed = running ? RUN : WALK;
+      abe.play(running ? 'run' : 'walk', { speed: f > 0 ? 1 : 0.8 });
+      heading.set(0, 0, 1).applyQuaternion(abe.object.quaternion);
+      abe.object.position.addScaledVector(heading, speed * dt * Math.sign(f) * (f < 0 ? 0.8 : 1));
+    } else abe.play('idle');
+  }
+  abe.update(dt);                                                  // ← the only thing the character needs each frame
+  // follow camera
+  const want = abe.object.position.clone().add(camOffset.clone().applyQuaternion(abe.object.quaternion));
+  camera.position.lerp(want, 1 - Math.exp(-dt * 4));
+  camera.lookAt(abe.object.position.x, 1.0, abe.object.position.z);
+  sun.position.set(abe.object.position.x + 4, 8, abe.object.position.z + 5); sun.target.position.copy(abe.object.position);
+  document.getElementById('state').textContent = `· playing: ${abe.current}`;
+}
+
+function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+camera.position.set(0, 2.2, -4.2);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); step(dt); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

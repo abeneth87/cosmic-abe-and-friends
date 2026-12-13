@@ -1,0 +1,35 @@
+Cosmic Abe & Friends
+Copyright (c) 2026 Abe (https://www.linkedin.com/in/abeneth/). All rights reserved.
+
+This website, its game ("Abe: Prince of Cosmos"), its 3D story, its comics and
+everything in them are the creative work of Abe and are protected by copyright.
+That includes the stories, characters (Abe, Moon, the planet friends and the
+Rogue Planets), artwork, comic pages, the cardboard head photos, 3D models,
+animations, level designs, dialogue, music and the source code.
+
+You are welcome to visit the website, read the comics and play the game for
+your own personal, non-commercial enjoyment, and to share links to the website.
+
+Without Abe's written permission you may NOT:
+  - copy, download for redistribution, republish or host this work, or any
+    part of it, anywhere else;
+  - fork, clone or reuse the source code, characters or artwork to make your
+    own version, a similar game or comic, or any other product;
+  - sell it, or use it to promote anything, or use it to train AI models;
+  - remove or change this notice or the copyright notices in the work.
+
+No licence is granted by implication. Viewing the source in a browser or on
+GitHub does not give permission to reuse it.
+
+To ask for permission, or to support the project, contact Abe on LinkedIn:
+https://www.linkedin.com/in/abeneth/
+The Kindle edition of "Cosmic Abe & Friends": https://www.amazon.com/dp/B0HRTMD4Q1
+
+Third-party parts keep their own licences and are not covered by the
+restrictions above:
+  - A-Frame and three.js (3D engine), MIT licence, loaded from a public CDN
+  - Fredoka and Comic Neue fonts from Google Fonts, SIL Open Font Licence
+  - The Mars 2020 Perseverance rover 3D model in chapters/ch04/perseverance, by NASA/JPL-Caltech,
+    from NASA's 3D resources (science.nasa.gov); used under NASA's media guidelines
+Space facts were checked against NASA Science (science.nasa.gov). This is a
+fan-made learning project, not affiliated with or endorsed by NASA.

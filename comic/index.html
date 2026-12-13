@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cosmic Abe &amp; Friends</title>
-<meta name="claude:search" content="An interactive picture-book comic where a boy and his cartoon planet friends travel across the solar system to find Pluto. Readers tap through each page as characters appear and speech bubbles pop in, with an optional read-aloud voice. Includes a bonus section of planet fact cards. Like a click-through storybook or motion comic for kids.">
+<meta name="claude:search" content="An interactive picture-book comic where a boy and his cartoon planet friends travel across the solar system to find Pluto. Readers tap through each page as characters appear and speech bubbles pop in. Includes a bonus section of planet fact cards. Like a click-through storybook or motion comic for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Comic+Neue:ital,wght@0,400;0,700;1,700&display=swap">
 <style>
@@ -47,8 +47,8 @@ button{font:inherit;color:inherit}
   <div class="chwrap"><button class="chap" id="chap" aria-haspopup="true" aria-expanded="false">Chapter 1: Finding Pluto</button><div class="chmenu" id="chmenu" role="menu"></div></div>
   <a class="ibtn" id="to3d" title="Watch this chapter in 3D" aria-label="Watch this chapter in 3D" style="width:auto;padding:0 14px;text-decoration:none;font-weight:600;font-size:15px;color:inherit">3D</a>
   <button class="ibtn" id="home" title="Back to the cover" aria-label="Back to the cover"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
-  <button class="ibtn" id="voice" title="Read to me" aria-label="Read to me" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   <button class="ibtn" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="ibtn" id="support" title="Support Abe" aria-label="Support Abe" style="border-color:var(--sun);color:var(--sun)"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
   <button class="ibtn" id="about" title="About and credits" aria-label="About and credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
 </header>
 <style>
@@ -61,12 +61,29 @@ button{font:inherit;color:inherit}
 #aboutBox ul{margin:0 0 10px;padding-left:1.2em;font-size:15px;color:#e6ecff}
 #aboutBox a.big{display:inline-flex;align-items:center;text-decoration:none;margin:4px 0 8px}
 #aboutBox .small{font-size:13px;color:var(--muted)}
+.plabel .copy{font:500 11px Fredoka,sans-serif;color:#7f8ab8;margin-left:10px;white-space:nowrap}
+@media (max-width:520px){.plabel .copy{display:none}}
+#supBox{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#030619b3;padding:16px}
+#supBox.on{display:grid}
+#supBox .in{width:min(94vw,520px);background:#0d1442;border:2px solid #2f3f95;border-radius:22px;padding:22px 24px;box-shadow:0 20px 60px #000b;text-align:center}
+#supBox h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px);line-height:1.1;color:#fff}
+#supBox p{margin:0 0 12px;color:#d9e2ff}
+#supBox .kindle{display:inline-flex;align-items:center;text-decoration:none;background:var(--sun);color:#141414;border-color:var(--sun);margin:4px 0 10px}
+#supBox .small{font-size:14px;color:var(--muted)}
 </style>
+<div id="supBox" role="dialog" aria-labelledby="supH"><div class="in">
+  <h2 id="supH">Support Abe</h2>
+  <p>Enjoying the adventures? You can support Abe by buying the Kindle edition of <b>Cosmic Abe &amp; Friends</b>.</p>
+  <a class="big kindle" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Get the Kindle edition on Amazon</a>
+  <p class="small">Kids: please ask a grown-up before buying anything.</p>
+  <button class="big alt" id="supClose">Close</button>
+</div></div>
 <div id="aboutBox" role="dialog" aria-labelledby="abH"><div class="in">
   <h2 id="abH">About Cosmic Abe &amp; Friends</h2>
   <p>Stories, characters and artwork by <b>Abe</b>. Abe and his planet friends go on adventures across the solar system, and every chapter explores a new idea about space.</p>
-  <a class="big" href="https://www.linkedin.com/in/abeneth/" target="_blank" rel="noopener">Abe on LinkedIn</a>
-  <p><b>Would you like to support this story? Reach out to Abe on LinkedIn.</b></p>
+  <p><b>Would you like to support this story? Get the Kindle edition of Cosmic Abe &amp; Friends.</b></p>
+  <a class="big" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Get the Kindle edition on Amazon</a>
+  <a class="big alt" href="https://www.linkedin.com/in/abeneth/" target="_blank" rel="noopener">Abe on LinkedIn</a>
   <h3>Explore the real solar system</h3>
   <p>For real-time 3D views of every planet, moon and spacecraft, visit NASA's Eyes on the Solar System.</p>
   <a class="big alt" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Open NASA's Eyes on the Solar System</a>
@@ -78,6 +95,7 @@ button{font:inherit;color:inherit}
     <li>Fonts: Fredoka and Comic Neue from Google Fonts (SIL Open Font Licence)</li>
   </ul>
   <p class="small">A fan-made learning project, not affiliated with or endorsed by NASA.</p>
+  <p class="small">© 2026 Abe. All rights reserved. The stories, characters, artwork and code may not be copied or reused without permission. <a href="LICENSE.txt" target="_blank" rel="noopener" style="color:#b9c6ef">Read the licence</a>.</p>
   <button class="big alt" id="abClose">Close</button>
 </div></div>
 
@@ -141,7 +159,7 @@ button{font:inherit;color:inherit}
   <button class="nav back" id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="prog">
     <input type="range" id="slider" min="1" max="102" value="1" aria-label="Choose a page">
-    <div class="plabel"><span>Page <b id="pnum">1</b> of 102</span><button class="jump" id="facts">Space facts</button></div>
+    <div class="plabel"><span>Page <b id="pnum">1</b><span id="ptot"> of 102</span><span class="copy">© 2026 Abe · All rights reserved</span></span><button class="jump" id="facts">Space facts</button></div>
   </div>
   <button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
@@ -151,7 +169,7 @@ button{font:inherit;color:inherit}
 // a chapter with "url" lives on another page.
 window.COMIC_CFG = window.COMIC_CFG || {
   three: '../',
-  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}}
+  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}}
 };
 </script>
 <script>
@@ -160,9 +178,10 @@ const CFG = window.COMIC_CFG;
 const META = {
   1: {facts: 77, endH: 'The end of Chapter 1!', endP: 'Next time on Galaxy News: is Jupiter really fat? Find out in Chapter 2.'},
   2: {facts: 58, endH: 'The end of Chapter 2!', endP: 'Two asteroids are heading this way! Is Mars safe? Chapter 3 is coming soon.'},
-  3: {facts: 35, endH: 'The end of Chapter 3!', endP: 'Mars sent a gift down by parachute! What is inside? Find out in Chapter 4.'}
+  3: {facts: 35, endH: 'The end of Chapter 3!', endP: 'Mars sent a gift down by parachute! What is inside? Find out in Chapter 4.'},
+  4: {facts: 9, factsEnd: 75, endH: 'The end of Chapter 4!', endP: 'Earth\'s robot rover ran off with the new telescope! Where did it go? Find out in Chapter 5.'}
 };
-let D = [], CH = 1, BASE = '', FACTS = 76, LAST = 0;
+let D = [], CH = 1, BASE = '', FACTS = 76, FACTS_END = 1e9, LAST = 0;
 const DATA = {};
 const stage = document.getElementById('stage');
 const live = document.getElementById('live');
@@ -173,7 +192,7 @@ const store = {
   get(k){ try{ return localStorage.getItem('abe.'+k) }catch(e){ return null } },
   set(k,v){ try{ localStorage.setItem('abe.'+k, v) }catch(e){} }
 };
-speakOn = store.get('voice') === '1';
+speakOn = false;   // no read-aloud voice in the comics
 
 /* ---------- path helpers for motion-path animations ---------- */
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -353,18 +372,9 @@ function play(it, e){
   return el.animate(kf, opt);
 }
 
-/* ---------- read aloud ---------- */
-const synth = window.speechSynthesis;
-function say(text){
-  if (!text) return;
-  live.textContent = text;
-  if (!speakOn || !synth) return;
-  const t = text.replace(/[`’]/g,"'").replace(/\.{2,}|…+/g, ', ').replace(/([!?])\1+/g,'$1').replace(/\bAU\b/g,'A U');
-  const u = new SpeechSynthesisUtterance(t);
-  u.rate = 0.92; u.pitch = 1.08; u.lang = 'en-IN';
-  try { synth.speak(u); } catch(e){}
-}
-function hush(){ try { synth && synth.cancel(); } catch(e){} }
+/* ---------- text for screen readers (no spoken voice) ---------- */
+function say(text){ if (text) live.textContent = text; }
+function hush(){}
 
 /* ---------- navigation ---------- */
 function updateUi(){
@@ -372,7 +382,7 @@ function updateUi(){
   document.getElementById('pnum').textContent = pageNo;
   document.getElementById('slider').value = pageNo;
   document.getElementById('prev').disabled = cur === 0 && step === 0;
-  document.getElementById('chap').textContent = 'Chapter ' + CH + ': ' + (cur >= FACTS ? 'Space facts' : CFG.chapters[CH].title);
+  document.getElementById('chap').textContent = 'Chapter ' + CH + ': ' + (cur >= FACTS && cur < FACTS_END ? 'Space facts' : CFG.chapters[CH].title);
   if (cur > 0) store.set('page.' + CH, cur);
 }
 function show(i, k, animate){
@@ -461,8 +471,6 @@ function endCard(){
 
 /* ---------- input ---------- */
 stage.addEventListener('click', e => {
-  const b = e.target.closest('.bubble .in, .caption .in');
-  if (b && !card){ const tx = b.querySelector('.tx'); if (tx){ hush(); const was = speakOn; speakOn = true; say(tx.dataset.say); speakOn = was; } return; }
   const r = stage.getBoundingClientRect();
   if (e.clientX - r.left < r.width * 0.3) prev(); else next();
 });
@@ -473,10 +481,11 @@ document.getElementById('facts').onclick = () => start(FACTS);
 const slider = document.getElementById('slider');
 slider.addEventListener('input', () => { document.getElementById('pnum').textContent = slider.value; });
 slider.addEventListener('change', () => start(+slider.value));
-const vbtn = document.getElementById('voice');
-vbtn.setAttribute('aria-pressed', speakOn);
-if (!synth) vbtn.hidden = true;
-vbtn.onclick = () => { speakOn = !speakOn; vbtn.setAttribute('aria-pressed', speakOn); store.set('voice', speakOn ? '1' : '0'); if (!speakOn) hush(); else for (const it of els) if (it.el._tx && it.el.style.visibility !== 'hidden') say(it.el._tx.dataset.say); };
+{ const sb = document.getElementById('supBox');
+  document.getElementById('support').onclick = e => { e.stopPropagation(); sb.classList.add('on'); };
+  document.getElementById('supClose').onclick = () => sb.classList.remove('on');
+  sb.addEventListener('click', e => { if (e.target === sb) sb.classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') sb.classList.remove('on'); }, true); }
 { const ab = document.getElementById('aboutBox');
   document.getElementById('about').onclick = e => { e.stopPropagation(); ab.classList.add('on'); };
   document.getElementById('abClose').onclick = () => ab.classList.remove('on');
@@ -489,6 +498,7 @@ document.getElementById('full').onclick = () => {
 };
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  if (document.querySelector('#supBox.on, #aboutBox.on')) return;   // a dialog is open
   if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return; e.preventDefault(); next(); }
   else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prev(); }
   else if (e.key === 'Home') goCover();
@@ -515,8 +525,8 @@ function openChapter(n){
   try { history.replaceState(null, '', '#chapter-' + n); } catch(e){}
   to3d.href = CFG.three + '#chapter-' + n;
   const ready = () => {
-    D = DATA[n]; LAST = D.length - 1; FACTS = ((META[n] || {}).facts || D.length) - 1;
-    slider.max = LAST; document.querySelector('.plabel span').lastChild.textContent = ' of ' + LAST;
+    D = DATA[n]; LAST = D.length - 1; FACTS = ((META[n] || {}).facts || D.length) - 1; FACTS_END = ((META[n] || {}).factsEnd || 1e9) - 1;
+    slider.max = LAST; document.getElementById('ptot').textContent = ' of ' + LAST;
     document.getElementById('facts').hidden = !(META[n] && META[n].facts);
     goCover();
   };

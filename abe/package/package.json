@@ -1,0 +1,24 @@
+{
+  "name": "abe-character",
+  "version": "1.0.0",
+  "description": "Playable three.js character for Abe: Prince of Cosmos \u2014 code-driven skeleton, cardboard photo head, regular and spacesuit outfits, 16 animations.",
+  "type": "module",
+  "main": "src/abe-character.js",
+  "exports": {
+    ".": "./src/abe-character.js",
+    "./animations": "./src/animations.js",
+    "./cardboard-head": "./src/cardboard-head.js",
+    "./assets/*": "./assets/*"
+  },
+  "files": [
+    "src",
+    "assets",
+    "examples",
+    "CLAUDE.md",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "three": ">=0.150.0"
+  },
+  "private": true
+}
