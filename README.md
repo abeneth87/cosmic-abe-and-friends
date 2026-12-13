@@ -23,10 +23,6 @@ To add a chapter:
 - 3D: put `chapters/ch04.js` in the folder and add `<script src="chapters/ch04.js"></script>` next to the other chapter lines near the bottom of `index.html`.
 - Comic: put the new `ch4` folder inside `comic/`, and add `4: {title: '...', base: 'ch4/'}` to the chapter list near the bottom of `comic/index.html`.
 
-## Putting it online with Vercel
-
-This is a plain static site: no build step and no settings. Import the GitHub repository in Vercel, leave "Framework Preset" as "Other", and press Deploy.
-
 ## Credits
 
 - Space facts checked against NASA Science (science.nasa.gov). Explore more in NASA's Eyes on the Solar System: https://eyes.nasa.gov/apps/solar-system/
