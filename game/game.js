@@ -75,6 +75,15 @@ body.touch .gcard.panel{padding-bottom:calc(46vh + 8px)}
 .gcard h2 b{color:#ffd166}
 .gcard p{margin:6px 0 14px;color:#b9c7d8;font:500 16px/1.4 Fredoka,sans-serif}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.lvl.bonus{grid-column:1/-1;border-color:#ffd23f;background:linear-gradient(120deg,#1d2a5a,#121826 70%);min-height:84px}
+.lvl.bonus .k{color:#ffd23f}
+#gLab{display:none;position:absolute;top:104px;left:max(2vw,12px);background:#0b0e14cc;border:2px solid #2bd5ff55;border-radius:14px;padding:8px 12px;font-size:14px;max-width:250px}
+#gLabShot{display:none;position:absolute;right:max(2vw,14px);top:80px;background:#fff;padding:8px 8px 4px;border-radius:6px;transform:rotate(3deg);box-shadow:0 10px 30px #000a;width:min(260px,40vw)}#gLabShot.on{display:block}#gLabShot canvas{width:100%;display:block}#gLabShot b{display:block;color:#0b0e14;text-align:center;font-size:15px;padding:4px 0}
+#gBench{display:none;position:absolute;right:max(2vw,12px);top:104px;max-width:min(300px,46vw);background:#0b0e14e0;border:2px solid #ffd23f88;border-radius:14px;padding:8px 10px;pointer-events:auto}body.labmode #gBench.on{display:block}body.cine #gBench{display:none!important}#gBench b{display:block;color:#ffd23f;font-size:14px;margin-bottom:6px}#gBench .bl{display:flex;flex-wrap:wrap;gap:6px}#gBench button{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid #9fe8ff88;background:#13203a;color:#eaf6ff;font:600 14px/1 Fredoka,sans-serif;cursor:pointer}#gBench button:active{background:#1d3a60}
+@media (max-width:700px),(max-height:520px){#gBench{top:56px;padding:6px 8px}#gBench b{font-size:12px}#gBench button{min-height:34px;font-size:13px;padding:0 10px}}
+body.labmode #gLab{display:block}body.labmode #gHud .count,body.labmode #gHud .orbs{display:none}body.cine #gLab{display:none}
+#gLab b{display:block;color:#ffd23f;font-size:15px}#gLab .cur{display:none}#gLab ol{list-style:none;margin:4px 0 0;padding:0}#gLab li{opacity:.55;line-height:1.5}#gLab li.ok{opacity:.9;color:#2bf5a0}#gLab li.now{opacity:1;color:#fff;font-weight:700}
+@media (max-width:700px),(max-height:520px){#gLab{top:56px;padding:5px 10px;font-size:13px}#gLab b{display:none}#gLab ol{display:none}#gLab .cur{display:block;color:#fff}}
 .lvl{border:2px solid #ffffff1f;border-radius:16px;background:#121826;padding:10px 12px;text-align:left;color:#eaf6ff;cursor:pointer;min-height:96px;display:flex;flex-direction:column;gap:3px;font-family:Fredoka,sans-serif}
 .lvl:hover:not(:disabled){border-color:#2bf5a0}
 .lvl:disabled{opacity:.55;cursor:default}
@@ -153,7 +162,7 @@ document.head.appendChild(css);
 const hud = document.createElement('div'); hud.id = 'gHud';
 hud.innerHTML = `<div class="orbs" aria-label="Companions"></div>
 <div class="count"><span title="Stardust"><i class="l">Stardust </i><i class="s">✦ </i><b id="gDust">0</b></span><span title="Comet shard"><i class="l">Comet shard </i><i class="s">◆ </i><b id="gShard">0/1</b></span><span title="Spacecraft relic"><i class="l">Spacecraft relic </i><i class="s">🛰 </i><b id="gRelic">0/1</b></span></div>
-<div class="hint" id="gHint" role="status"></div>`;
+<div class="hint" id="gHint" role="status"></div><div id="gLab" aria-live="polite"></div><div id="gLabShot"><canvas width="320" height="200"></canvas><b></b></div><div id="gBench"></div>`;
 document.body.appendChild(hud);
 const touch = document.createElement('div'); touch.id = 'gTouch';
 touch.innerHTML = `<div id="gStick" aria-label="Move"><i></i></div><button class="gbtn" id="gJump" aria-label="Jump">Jump</button><button class="gbtn" id="gPow" aria-label="Use power">Power</button><button class="gbtn" id="gRun" aria-pressed="false" aria-label="Run">Run</button>`;
@@ -323,7 +332,8 @@ function gameChar(key){
 }
 function labelSprite(text, color = '#ffd166'){
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g = cv.getContext('2d');
-  g.font = '700 54px Fredoka, sans-serif'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = '#05070c'; g.strokeText(text, 256, 66); g.fillStyle = color; g.fillText(text, 256, 66);
+  let fs = 54; g.font = `700 ${fs}px Fredoka, sans-serif`; while (fs > 20 && g.measureText(text).width > 480){ fs -= 2; g.font = `700 ${fs}px Fredoka, sans-serif`; }   // shrink long labels so they never get clipped
+  g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = '#05070c'; g.strokeText(text, 256, 66); g.fillStyle = color; g.fillText(text, 256, 66);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthWrite: false})); s.scale.set(3.2, .6, 1); return s;
 }
@@ -917,6 +927,639 @@ function newHorizons(){
 }
 
 /* ---------------- level control ---------------- */
+/* ================= Bonus level: the CubeSat Lab =================
+   No timer and nothing to fall off.
+   Guided build (first time): a 1U CubeSat with 4 boards. Moon floats ahead to each part in turn; Abe picks it up
+   (E / Use), carries it to the workbench and fits it. Then it is tested in the vacuum chamber, loaded into the
+   deployer, and a short film shows it popping out into orbit and doing its job.
+   Free build (after the first launch): choose 1U, 2U or 3U and fit any parts you like. Moon only speaks up when a
+   part is already on board, when there is no room, or when something the CubeSat needs is missing.
+   Parts follow NASA Space Place's CubeSat Builder: computer, power (battery + solar panels), communications
+   (radio + antenna), steering (reaction wheels), navigation (star tracker) and payload. */
+const LAB = {n: 0, sector: 'CubeSat Lab', bonus: true, mode: 0};   // mode 0 = guided 1U; 1, 2, 3 = free build of that many units
+const LAB_PARTS = {
+  frame:    {name: 'Frame', fact: ['moon', "The frame is the CubeSat's skeleton. A 1U frame is a cube about 10 centimetres on each side."]},
+  computer: {name: 'Flight computer', board: 1, fact: ['moon', 'The flight computer is the brain. It controls the CubeSat and stores its data.']},
+  battery:  {name: 'Battery', board: 1, fact: ['moon', "The battery stores power, so the CubeSat keeps working in Earth's shadow, where there is no sunlight."]},
+  radio:    {name: 'Radio', board: 1, fact: ['moon', 'The radio lets the CubeSat talk to people on the ground.']},
+  wheels:   {name: 'Reaction wheels', board: 1, big: 1, fact: ['moon', 'Reaction wheels steer the CubeSat. When a wheel spins one way, the CubeSat turns the other way!']},
+  star:     {name: 'Star tracker', board: 1, big: 1, fact: ['moon', 'The star tracker sits on top, on the sunny side. It looks at the stars to work out which way the CubeSat is pointing.']},
+  camera:   {name: 'Camera', payload: 1, fact: ['moon', 'The camera is our payload, the job this CubeSat does. It goes on the bottom, facing Earth, to take pictures.']},
+  sensor:   {name: 'Weather sensor', payload: 1, fact: ['moon', 'The weather sensor is our payload, the job this CubeSat does. It faces Earth to measure rain and clouds.']},
+  sar:      {name: 'Radar (SAR)', lc: 'radar (SAR)', board: 1, big: 1, mission: 1, needU: 2, fact: ['moon', 'SAR means Synthetic Aperture Radar. It sends radio pulses down to Earth and listens for the echoes, so it can see through clouds and even at night!']},
+  labchip:  {name: 'Lab on a Chip', lc: 'Lab on a Chip', board: 1, big: 1, mission: 1, fact: ['moon', 'A Lab on a Chip is a tiny science lab, smaller than your hand. It can study living things, like bacteria, in space.']},
+  solar:    {name: 'Solar panels', fact: ['moon', 'Solar panels on the sides turn sunlight into electricity. A small 1U CubeSat keeps its panels flat on its body.']},
+  wings:    {name: 'Solar wings', big: 1, fact: ['moon', 'Solar wings fold out in space to catch extra sunlight. Bigger CubeSats need more power, so they use these.']},
+  antenna:  {name: 'Antenna', fact: ['moon', 'The antenna sends the radio messages. It springs open in space, like a tape measure!']}
+};
+// how many of one part can go on: extra batteries give more power, two cameras can share the payload board
+const lcn = k => LAB_PARTS[k].lc || LAB_PARTS[k].name.toLowerCase();   // part name inside a sentence
+const andList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+const LAB_MAX = {battery: 3, camera: 2};
+const LAB_JOB = {camera: 'take pictures of Earth', sensor: 'measure rain and clouds', sar: 'map Earth with radar (even through clouds and at night)', labchip: 'run tiny biology experiments'};
+const LAB_GUIDED = ['frame', 'computer', 'battery', 'radio', 'payload', 'solar', 'antenna'];
+const LAB_NEEDS = [['computer', 'a flight computer'], ['battery', 'a battery'], ['radio', 'a radio'], ['antenna', 'an antenna']];
+const LAB_SCALE = {1: 1.15, 2: .85, 3: .68}, LAB_CARRY = {1: .85, 2: .62, 3: .48}, LAB_DEP = .82;
+const labH = U => 1.06 * U;
+
+function labMat(color, o = {}){ return new THREE.MeshStandardMaterial(Object.assign({color, roughness: .6, metalness: .1}, o)); }
+let labTex = null;
+function labTextures(){
+  if (labTex) return labTex;
+  const pcb = (col, seed) => CA.canvasTex(256, 256, (c, W, H) => {
+    c.fillStyle = col; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(255,220,120,.55)'; c.lineWidth = 3;
+    const R = CA.rng(seed);
+    for (let i = 0; i < 22; i++){ let x = R() * W, y = R() * H; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 3; k++){ if (k % 2) y += (R() - .5) * 120; else x += (R() - .5) * 120; c.lineTo(x, y); } c.stroke(); }
+    c.fillStyle = 'rgba(255,215,90,.9)'; for (let i = 0; i < 30; i++){ c.beginPath(); c.arc(R() * W, R() * H, 4, 0, 7); c.fill(); }
+    c.strokeStyle = '#d9b44a'; c.lineWidth = 8; c.strokeRect(4, 4, W - 8, H - 8);
+  });
+  const cells = (rows) => CA.canvasTex(256, 64 * rows + 16, (c, W, H) => {
+    c.fillStyle = '#c9ced8'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < rows; j++){ const x = 10 + i * 120, y = 8 + j * 64; const g = c.createLinearGradient(x, y, x + 116, y + 58); g.addColorStop(0, '#16235e'); g.addColorStop(1, '#2d4cb8'); c.fillStyle = g; c.fillRect(x, y, 116, 58); c.strokeStyle = 'rgba(200,220,255,.35)'; c.lineWidth = 1; for (let k = 1; k < 6; k++){ c.beginPath(); c.moveTo(x + k * 19, y); c.lineTo(x + k * 19, y + 58); c.stroke(); } }
+  });
+  labTex = {
+    green: pcb('#1f7a3a', 3), orange: pcb('#8a5a14', 15), blue: pcb('#1d4f9a', 5), purple: pcb('#5a2f8f', 7), red: pcb('#8f2f2f', 9), teal: pcb('#1d7a7a', 11), dark: pcb('#2a2f3a', 13),
+    solar: [null, cells(4), cells(8), cells(12)],
+    floor: CA.canvasTex(512, 512, (c, W, H) => {
+      c.fillStyle = '#d7dde6'; c.fillRect(0, 0, W, H); c.strokeStyle = '#b6bfcc'; c.lineWidth = 3;
+      for (let i = 0; i <= 8; i++){ c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, H); c.stroke(); c.beginPath(); c.moveTo(0, i * 64); c.lineTo(W, i * 64); c.stroke(); }
+    }),
+    wall: CA.canvasTex(1024, 256, (c, W, H) => {
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#eef3fa'); g.addColorStop(1, '#c4cfdd'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#9fb0c6'; c.lineWidth = 4; for (let i = 0; i < 8; i++) c.strokeRect(i * 128 + 6, 20, 116, 200);
+      c.fillStyle = '#2bd5ff'; c.fillRect(0, 236, W, 8); c.fillStyle = '#ffd23f'; c.fillRect(0, 10, W, 4);
+    })
+  };
+  for (const k of ['floor', 'wall']){ labTex[k].wrapS = labTex[k].wrapT = THREE.RepeatWrapping; }
+  labTex.floor.repeat.set(6, 6); labTex.wall.repeat.set(5, 1);
+  return labTex;
+}
+const LAB_SILVER = () => labMat('#c9ced8', {metalness: .85, roughness: .25});
+// one circuit board (fits inside the 1U frame), with its stacking header along one edge
+function labBoard(tex, extra){
+  const g = new THREE.Group(), T = labTextures(), edge = labMat('#1b5e2e');
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.82, .045, .82), [edge, edge, labMat('#fff', {map: T[tex]}), edge, edge, edge]); g.add(b);
+  const hdr = new THREE.Mesh(new THREE.BoxGeometry(.07, .05, .5), labMat('#15171c')); hdr.position.set(-.34, .047, 0); g.add(hdr);
+  const pins = new THREE.Mesh(new THREE.BoxGeometry(.05, .012, .46), labMat('#d9b44a', {metalness: .8, roughness: .3})); pins.position.set(-.34, .078, 0); g.add(pins);
+  if (extra) extra(g);
+  return g;
+}
+function chip(g, x, z, w, d, h = .05, col = '#15171c'){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), labMat(col, {roughness: .4})); m.position.set(x, .022 + h / 2, z); g.add(m); return m; }
+function labCamera(){ const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(.36, .14, .36), labMat('#e9edf2')); body.position.y = .09; g.add(body); const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .16, 22), labMat('#22252c')); barrel.position.y = .24; g.add(barrel); const glass = new THREE.Mesh(new THREE.CircleGeometry(.11, 22), labMat('#7fd0ff', {metalness: .9, roughness: .05, emissive: '#0e3a5a'})); glass.rotation.x = -Math.PI / 2; glass.position.y = .321; g.add(glass); return g; }
+function labSensor(){ const g = new THREE.Group(); const base = new THREE.Mesh(new THREE.CylinderGeometry(.22, .24, .08, 24), labMat('#e9edf2')); base.position.y = .06; g.add(base); const dome = new THREE.Mesh(new THREE.SphereGeometry(.19, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), labMat('#9fe8ff', {transparent: true, opacity: .55, roughness: .05, metalness: .2})); dome.position.y = .1; g.add(dome); const core = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 8), labMat('#ffd23f', {emissive: '#6a4a00'})); core.position.y = .14; g.add(core); return g; }
+function labFrame(U){
+  const g = new THREE.Group(), s = .5, H = labH(U), silver = LAB_SILVER();
+  for (const [x, z] of [[-s, -s], [s, -s], [-s, s], [s, s]]){ const r = new THREE.Mesh(new THREE.BoxGeometry(.08, H, .08), silver); r.position.set(x, H / 2, z); g.add(r); }
+  for (let u = 0; u <= U; u++){ const y = u === 0 ? .02 : u === U ? H - .02 : u * 1.06; for (const [x, z, w, d] of [[0, -s, 1.08, .06], [0, s, 1.08, .06], [-s, 0, .06, 1.08], [s, 0, .06, 1.08]]){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, .05, d), silver); b.position.set(x, y, z); g.add(b); } }
+  return g;
+}
+// a single part, as it sits on its table or is carried
+function labPart(k){
+  const silver = LAB_SILVER(), gold = labMat('#e0b84a', {metalness: .9, roughness: .25});
+  if (k === 'frame') return labFrame(1);
+  if (k === 'computer') return labBoard('green', g => { chip(g, 0, 0, .26, .26, .05); chip(g, .15, .28, .14, .1); chip(g, .24, -.22, .18, .08); const led = chip(g, .3, .3, .05, .05, .04, '#2bf5a0'); led.material.emissive = new THREE.Color('#2bf5a0'); });
+  if (k === 'battery') return labBoard('blue', g => { for (let i = 0; i < 4; i++){ const c = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .46, 14), labMat(i % 2 ? '#2b7bd8' : '#1f5fae', {roughness: .35})); c.rotation.z = Math.PI / 2; c.position.set(.06, .072, -.27 + i * .18); g.add(c); const cap = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .02, 12), silver); cap.rotation.z = Math.PI / 2; cap.position.set(.3, .072, -.27 + i * .18); g.add(cap); } });
+  if (k === 'radio') return labBoard('purple', g => { const sh = new THREE.Mesh(new THREE.BoxGeometry(.42, .08, .32), silver); sh.position.set(.02, .065, 0); g.add(sh); const cx = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .1, 10), gold); cx.position.set(.3, .07, .25); g.add(cx); chip(g, .25, -.24, .12, .12); });
+  if (k === 'wheels') return labBoard('dark', g => { const w = []; for (const [x, z] of [[-.08, -.2], [.24, -.2], [.08, .2]]){ const d = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .08, 24), gold); d.position.set(x, .07, z); g.add(d); const mark = new THREE.Mesh(new THREE.BoxGeometry(.03, .02, .13), labMat('#c33')); mark.position.set(0, .05, .06); d.add(mark); w.push(d); } g.$wheels = w; });
+  if (k === 'star') return labBoard('red', g => { const body = new THREE.Mesh(new THREE.BoxGeometry(.18, .14, .18), labMat('#1c1e24', {roughness: .4})); body.position.set(.27, .09, .27); g.add(body); const baffle = new THREE.Mesh(new THREE.CylinderGeometry(.085, .07, .1, 18, 1, true), labMat('#0d0f14', {side: THREE.DoubleSide})); baffle.position.set(.27, .21, .27); g.add(baffle); const lens = new THREE.Mesh(new THREE.CircleGeometry(.065, 18), labMat('#5fb3ff', {metalness: .9, roughness: .05, emissive: '#123a6a'})); lens.rotation.x = -Math.PI / 2; lens.position.set(.27, .165, .27); g.add(lens); chip(g, 0, -.2, .2, .16); });
+  if (k === 'sar') return labBoard('dark', g => { const box = new THREE.Mesh(new THREE.BoxGeometry(.4, .1, .3), silver); box.position.set(.05, .072, -.08); g.add(box); for (let i = 0; i < 3; i++) chip(g, -.12 + i * .17, .26, .12, .1, .04, '#3a3f4a'); const cx = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .1, 10), gold); cx.position.set(.3, .07, .3); g.add(cx); });
+  if (k === 'labchip') return labBoard('orange', g => {
+    // a clear chip with coloured channels and little wells of liquid
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(.46, .05, .32), labMat('#dff6ff', {transparent: true, opacity: .45, roughness: .05})); glass.position.set(.04, .05, 0); g.add(glass);
+    [['#ff5b7a', -.08], ['#2bd5ff', 0], ['#2bf56a', .08]].forEach(([c, z]) => { const ch = new THREE.Mesh(new THREE.BoxGeometry(.38, .012, .025), labMat(c, {emissive: c, emissiveIntensity: .35})); ch.position.set(.04, .05, z); g.add(ch); const w = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .03, 12), labMat(c, {emissive: c, emissiveIntensity: .4})); w.position.set(-.2, .07, z); g.add(w); });
+    chip(g, .25, .28, .14, .1);
+  });
+  if (k === 'camera') return labBoard('teal', g => g.add(labCamera()));
+  if (k === 'sensor') return labBoard('teal', g => g.add(labSensor()));
+  if (k === 'solar' || k === 'wings'){
+    const g = new THREE.Group(), face = labMat('#fff', {map: labTextures().solar[k === 'wings' ? 2 : 1], metalness: .3, roughness: .35}), rim = LAB_SILVER(), L2 = k === 'wings' ? 1.7 : .96;
+    for (let i = 0; i < 4; i++){ const p = new THREE.Mesh(new THREE.BoxGeometry(.96, L2, .025), [rim, rim, rim, rim, face, rim]); p.rotation.x = -Math.PI / 2; p.position.set((i - 1.5) * .05, .02 + i * .035, (i - 1.5) * .04); g.add(p); }
+    return g;
+  }
+  if (k === 'antenna'){
+    const g = new THREE.Group(), base = new THREE.Mesh(new THREE.BoxGeometry(.3, .06, .3), labMat('#2a2f3a')); base.position.y = .03; g.add(base);
+    for (let i = 0; i < 4; i++){ const coil = new THREE.Mesh(new THREE.TorusGeometry(.07, .02, 6, 16), silver); coil.position.set(Math.cos(i * Math.PI / 2 + Math.PI / 4) * .2, .08, Math.sin(i * Math.PI / 2 + Math.PI / 4) * .2); coil.rotation.x = Math.PI / 2; g.add(coil); }
+    return g;
+  }
+}
+// where the boards go: the payload board at the very bottom (instruments facing Earth), the star tracker at the very top
+// (on the Sun side, where the solar wings open), everything else stacked in between, 4 boards to each unit
+function labSlots(cfg){
+  const U = cfg.U, n = 4 * U, out = [], others = cfg.boards.filter(k => k !== 'star');
+  let i = cfg.payloads.length ? 1 : 0;
+  if (cfg.payloads.length) out.push(['payload', 0]);
+  for (const k of others) out.push([k, i++]);
+  if (cfg.boards.includes('star')) out.push(['star', n - 1]);
+  return out.map(([k, s]) => [k, s, Math.floor(s / 4) * 1.06 + .2 + (s % 4) * .2]);
+}
+function labBoardCount(cfg){ return cfg.boards.length + (cfg.payloads.length ? 1 : 0); }
+// the whole CubeSat, built fresh from its list of parts; moving bits go in sat.$parts
+function labBuildSat(cfg){
+  const sat = new THREE.Group(), U = cfg.U, H = labH(U), P2 = sat.$parts = {wings: [], antenna: [], wheels: []};
+  sat.$cfg = cfg;
+  if (!cfg.frame) return sat;
+  sat.add(labFrame(U));
+  const slots = labSlots(cfg);
+  for (const [k, s, y] of slots){
+    let m;
+    if (k === 'payload'){
+      m = labBoard('teal', g => {
+        const both = cfg.payloads.length > 1;
+        cfg.payloads.forEach((p, i) => { const ins = p === 'camera' ? labCamera() : labSensor(); if (both){ ins.scale.setScalar(.72); ins.position.x = i ? .2 : -.16; } g.add(ins); });
+      });
+      m.rotation.x = Math.PI;   // upside down: the lens and the sensor dome poke out of the bottom, facing Earth
+    } else m = labPart(k);
+    m.position.y = y; sat.add(m);
+    if (k === 'wheels') P2.wheels.push(...m.$wheels);
+  }
+  // four standoff posts that the boards stack on
+  if (slots.length){
+    const lo = Math.min(...slots.map(s => s[2])), hi = Math.max(...slots.map(s => s[2]));
+    if (hi > lo) for (const [x, z] of [[-.36, -.36], [.36, -.36], [-.36, .36], [.36, .36]]){ const r = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, hi - lo, 6), labMat('#d9b44a', {metalness: .8, roughness: .3})); r.position.set(x, (lo + hi) / 2, z); sat.add(r); }
+  }
+  const rim = LAB_SILVER();
+  if (cfg.solar){
+    // body-mounted panels on the four sides
+    const face = labMat('#fff', {map: labTextures().solar[U], metalness: .3, roughness: .35});
+    for (let i = 0; i < 4; i++){ const a = i * Math.PI / 2, p = new THREE.Mesh(new THREE.BoxGeometry(.98, H - .06, .025), [rim, rim, rim, rim, face, rim]); p.position.set(Math.sin(a) * .53, H / 2, Math.cos(a) * .53); p.rotation.y = a; sat.add(p); }
+  }
+  if (cfg.wings){
+    // deployable wings, hinged at the top edge: in space they swing up and out, cells facing the Sun
+    const face = labMat('#fff', {map: labTextures().solar[U], metalness: .3, roughness: .35}), len = H - .08;
+    for (let i = 0; i < 4; i++){
+      const a = i * Math.PI / 2, hinge = new THREE.Group(); hinge.rotation.order = 'YXZ'; hinge.position.set(Math.sin(a) * .57, H - .02, Math.cos(a) * .57); hinge.rotation.y = a; sat.add(hinge);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(.96, len, .025), [rim, rim, rim, rim, face, rim]); p.position.y = -len / 2; hinge.add(p); P2.wings.push(hinge);
+    }
+  }
+  P2.sar = [];
+  if (cfg.boards.includes('sar')){
+    // the radar's flat antenna, folded against one side; in orbit it swings down to face Earth
+    const len = H * .85, patch = labMat('#fff', {map: labRadarTex(), metalness: .4, roughness: .4}), side = labMat('#5d6878', {metalness: .5});
+    const hinge = new THREE.Group(); hinge.position.set(0, .03, -.63); sat.add(hinge);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(.9, len, .03), [side, side, side, side, side, patch]); p.position.y = len / 2; hinge.add(p); P2.sar.push(hinge);
+  }
+  if (cfg.antenna){
+    // in the middle of the top face
+    const g = new THREE.Group(); g.position.y = H + .03; sat.add(g); const base = new THREE.Mesh(new THREE.BoxGeometry(.28, .05, .28), labMat('#2a2f3a')); g.add(base);
+    for (let i = 0; i < 4; i++){ const h = new THREE.Group(); h.rotation.y = i * Math.PI / 2 + Math.PI / 4; g.add(h); const tape = new THREE.Mesh(new THREE.BoxGeometry(.025, .015, .3), labMat('#e8ecf2', {metalness: .8, roughness: .2})); tape.position.z = .15; h.add(tape); P2.antenna.push(tape); }
+  }
+  return sat;
+}
+const labFull = w => !!w && (w.startsWith('No room') || w.startsWith('The payload board is full'));   // reasons that a swap can fix
+let labRadar = null;
+function labRadarTex(){ return labRadar || (labRadar = CA.canvasTex(128, 256, (c, W, H) => { c.fillStyle = '#4a5160'; c.fillRect(0, 0, W, H); for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++){ c.fillStyle = '#d9b44a'; c.fillRect(8 + i * 30, 8 + j * 30, 22, 22); c.fillStyle = '#8a6d1f'; c.fillRect(15 + i * 30, 15 + j * 30, 8, 8); } })); }
+// the deployer: an open-sided box (rails and rings, so you can see the CubeSat inside), 3 units long, with a spring door
+function labDeployer(parent){
+  const tube = new THREE.Group(); parent.add(tube); const m = labMat('#9aa3b2', {metalness: .7, roughness: .3}), Lz = 3.7, h = .66;
+  for (const [x, y] of [[-h, -h], [h, -h], [-h, h], [h, h]]){ const r = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, Lz), m); r.position.set(x, y, 0); tube.add(r); }
+  for (const z of [-Lz / 2, 0, Lz / 2]) for (const [x, y, w, hh] of [[0, h, 1.42, .08], [0, -h, 1.42, .08], [h, 0, .08, 1.42], [-h, 0, .08, 1.42]]){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, .08), m); b.position.set(x, y, z); tube.add(b); }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, .06), labMat('#5d6878')); back.position.z = Lz / 2 + .02; tube.add(back);
+  // a low-poly coil spring on the back plate, pointing out towards the door (its length is set with scale.z)
+  const coil = [], turns = 6; for (let q = 0; q <= turns * 8; q++){ const a = q / 8 * Math.PI * 2; coil.push(V3(Math.cos(a) * .22, Math.sin(a) * .22, -q / (turns * 8))); }
+  const spring = new THREE.Group(); spring.position.z = Lz / 2 - .01; tube.add(spring);
+  const springM = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil), turns * 8, .03, 5, false), labMat('#c9ced8', {metalness: .8, roughness: .3, flatShading: true})); spring.add(springM);
+  const pusher = new THREE.Mesh(new THREE.BoxGeometry(.6, .6, .04), labMat('#7d8899', {metalness: .6})); tube.add(pusher);
+  const setSpring = len => { spring.scale.z = len; pusher.position.z = Lz / 2 - .01 - len; };
+  setSpring(.08);   // squashed flat behind the CubeSat
+  const door = new THREE.Group(); door.position.set(-h - .04, 0, -Lz / 2 - .05); tube.add(door);
+  const doorP = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, .06), labMat('#ffd23f', {metalness: .3})); doorP.position.x = .7; door.add(doorP);
+  return {tube, door, spring, setSpring, Lz};
+}
+// how a CubeSat lies inside the deployer: its top towards the door, centred in the tube
+function labInDeployer(holder, sat, s){ const H = labH(sat.$cfg.U) * s; holder.add(sat); sat.scale.setScalar(s); sat.rotation.set(-Math.PI / 2, 0, 0); sat.position.set(0, 0, H / 2); }
+
+function buildLab(){
+  const mode = LAB.mode, free = mode > 0, U = free ? mode : 1;
+  const L = {solids: [], movers: [], dust: [], zones: [], anchors: [], swings: [], secrets: [], startPos: V3(0, 0, 5.5), deathY: -20, dustTotal: 0, tips: [], lab: true, free, U};
+  const g = new THREE.Group(); L.group = g; const T = labTextures(), R = 15.5;
+  L.speak = {moon: 'Moon', abe: 'Abe'};
+  g.add(new THREE.HemisphereLight('#ffffff', '#6a7688', .45));
+  const key = new THREE.DirectionalLight('#fff4e0', .8); key.position.set(6, 12, 8); g.add(key);
+  const lamp = new THREE.PointLight('#cfe8ff', 6, 22, 1.6); lamp.position.set(0, 6.5, 0); g.add(lamp);
+  // room: floor, round wall and ceiling (wall and ceiling are drawn from the inside only, so the camera can see past the near wall)
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 64), labMat('#9aa6b8', {map: T.floor, roughness: .85})); floor.rotation.x = -Math.PI / 2; g.add(floor);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 8, 64, 1, true), labMat('#aab6c8', {map: T.wall, side: THREE.BackSide, roughness: .8})); wall.position.y = 4; g.add(wall);
+  const ceil = new THREE.Mesh(new THREE.CircleGeometry(R, 64), labMat('#8a96a8', {side: THREE.BackSide})); ceil.rotation.x = -Math.PI / 2; ceil.position.y = 8; g.add(ceil);
+  for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2, lt = new THREE.Mesh(new THREE.BoxGeometry(2.2, .08, .5), new THREE.MeshBasicMaterial({color: '#ffffff'})); lt.position.set(Math.cos(a) * 8, 7.95, Math.sin(a) * 8); lt.rotation.y = -a; g.add(lt); }
+  // a big window onto space (painted), with Earth's edge below
+  const win = CA.canvasTex(1024, 512, (c, W, H) => {
+    c.fillStyle = '#050816'; c.fillRect(0, 0, W, H); const r = CA.rng(4);
+    for (let i = 0; i < 260; i++){ c.fillStyle = `rgba(255,255,255,${.3 + r() * .7})`; c.fillRect(r() * W, r() * H * .7, r() < .1 ? 3 : 1.6, r() < .1 ? 3 : 1.6); }
+    const e = c.createRadialGradient(W / 2, H * 2.3, H * 1.2, W / 2, H * 2.3, H * 1.95); e.addColorStop(0, '#1d5fbf'); e.addColorStop(.85, '#4aa3ff'); e.addColorStop(.93, '#bfe6ff'); e.addColorStop(1, 'rgba(120,190,255,0)');
+    c.fillStyle = e; c.beginPath(); c.arc(W / 2, H * 2.3, H * 1.95, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 14; i++){ c.beginPath(); c.ellipse(r() * W, H * .78 + r() * H * .2, 40 + r() * 70, 8 + r() * 8, 0, 0, 7); c.fill(); }
+  });
+  const winM = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshBasicMaterial({map: win})); winM.position.set(0, 4.2, -R + .15); g.add(winM);
+  for (const [x, y, w, h] of [[0, 6.5, 9.4, .25], [0, 1.9, 9.4, .25], [-4.6, 4.2, .25, 4.8], [4.6, 4.2, .25, 4.8]]){ const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), labMat('#8a96a8', {metalness: .6})); f.position.set(x, y, -R + .2); g.add(f); }
+  const sign = labelSprite('CUBESAT LAB', '#ffd23f'); sign.position.set(0, free ? 7.45 : 7.25, -R + .6); sign.scale.set(5, .94, 1); g.add(sign);
+  if (free){ const sub = labelSprite(U + 'U FREE BUILD', '#9fe8ff'); sub.position.set(0, 6.92, -R + .6); sub.scale.set(3.4, .64, 1); g.add(sub); }   // second line, smaller
+  L.rift = new THREE.Object3D(); g.add(L.rift);
+  const cyl = (x, z, r, top) => { const s = {type: 'cyl', x, y: top, z, r}; L.solids.push(s); return s; };
+  L.solids.push({type: 'cyl', x: 0, y: 0, z: 0, r: R});   // the floor
+  // the workbench in the middle, with a little stand (the payload pokes out underneath the CubeSat)
+  const bench = new THREE.Group(); g.add(bench);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, .14, 40), labMat('#c9d1dc')); top.position.y = 1.05; bench.add(top);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.35, .6, 1, 20), labMat('#7d8899', {metalness: .5})); stem.position.y = .5; bench.add(stem);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, .02, 40), labMat('#1d6f8a', {emissive: '#0b5a70', emissiveIntensity: .2})); pad.position.y = 1.13; bench.add(pad);
+  const stand = new THREE.Mesh(new THREE.CylinderGeometry(.1, .3, .32, 16), labMat('#7d8899', {metalness: .5})); stand.position.y = 1.28; bench.add(stand);
+  cyl(0, 0, 1.6, 1.12);
+  const BENCH_Y = 1.44, benchLab = labelSprite('Workbench', '#9fe8ff'); benchLab.position.set(0, 3.4 + (U - 1) * .9, 0); benchLab.scale.set(2.6, .5, 1); g.add(benchLab);
+  // the CubeSat: a holder on the bench; the model inside is rebuilt each time a part is fitted
+  const cfg = L.cfg = {U, frame: free, boards: [], payloads: [], solar: false, wings: false, antenna: false};
+  const sat = new THREE.Group(); sat.position.set(0, BENCH_Y, 0); g.add(sat); L.sat = sat;
+  L.rebuild = () => { sat.clear(); const m = labBuildSat(cfg); sat.add(m); sat.$m = m; sat.$cfg = cfg; m.scale.setScalar(LAB_SCALE[U]); };
+  L.rebuild();
+  // the part tables in a ring
+  const order = ['frame', 'computer', 'battery', 'radio', 'wheels', 'star', 'camera', 'sensor', 'sar', 'labchip', 'solar', 'wings', 'antenna'];
+  L.stations = {};
+  order.forEach((k, i) => {
+    const a = (-30 + i * 21) * Math.PI / 180, x = Math.cos(a) * 10, z = Math.sin(a) * 10;
+    const st = new THREE.Group(); st.position.set(x, 0, z); g.add(st);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(.75, .85, 1, 24), labMat('#4e5a70', {metalness: .3})); ped.position.y = .5; st.add(ped);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(.77, .77, .1, 24), labMat('#2bd5ff', {emissive: '#2bd5ff', emissiveIntensity: .25})); band.position.y = .95; st.add(band);
+    const part = labPart(k); part.position.y = 1.02; part.scale.setScalar(k === 'frame' || k === 'solar' ? 1.05 : k === 'wings' ? .8 : 1.3); st.add(part);
+    const lab = labelSprite(LAB_PARTS[k].name, '#ffffff'); lab.position.y = 2.6; lab.scale.set(2, .38, 1); st.add(lab);
+    if (!free && LAB_PARTS[k].big){ lab.material.opacity = .4; }   // not needed for the small 1U build
+    cyl(x, z, .85, 1);
+    L.stations[k] = {k, g: st, part, lab, pos: V3(x, 0, z), taken: false};
+  });
+  // vacuum chamber: a tall glass bell jar that lowers over the CubeSat
+  const vac = new THREE.Group(); vac.position.set(-6.5, 0, -10.5); g.add(vac);
+  const vbase = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 1, 32), labMat('#5d6878', {metalness: .6})); vbase.position.y = .5; vac.add(vbase);
+  const vstand = new THREE.Mesh(new THREE.CylinderGeometry(.1, .3, .3, 16), labMat('#7d8899', {metalness: .5})); vstand.position.y = 1.15; vac.add(vstand);
+  const bell = new THREE.Group(); vac.add(bell);
+  const glassM = labMat('#bfe9ff', {transparent: true, opacity: .26, roughness: .05, metalness: .2, side: THREE.DoubleSide, depthWrite: false});
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 3.2, 32, 1, true), glassM); glass.position.y = 1.6; bell.add(glass);
+  const lid = new THREE.Mesh(new THREE.SphereGeometry(1.05, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), glassM); lid.position.y = 3.2; bell.add(lid);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.14, 12, 8), labMat('#ffd23f')); knob.position.y = 4.3; bell.add(knob);
+  const BELL_UP = 3.4; bell.position.y = BELL_UP;
+  const lights = []; for (let i = 0; i < 5; i++){ const l = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), new THREE.MeshBasicMaterial({color: '#333344'})); const a = -.6 + i * .3; l.position.set(Math.sin(a) * 1.36, .7, Math.cos(a) * 1.36); vac.add(l); lights.push(l); }
+  vac.rotation.y = Math.atan2(-vac.position.x, -vac.position.z);
+  const vlab = labelSprite('Vacuum chamber', '#9fe8ff'); vlab.position.set(-6.5, 6.6, -10.5); vlab.scale.set(3.2, .6, 1); g.add(vlab);
+  cyl(-6.5, -10.5, 1.4, 1);
+  L.vac = {g: vac, bell, lights, pos: V3(-6.5, 0, -10.5), spot: V3(-6.5, 1.36, -10.5)};
+  // the deployer, its open end facing the middle of the room
+  const dep = new THREE.Group(); dep.position.set(6.5, 0, -10.5); g.add(dep);
+  const legs = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1, 1.4), labMat('#5d6878', {metalness: .5})); legs.position.y = .5; dep.add(legs);
+  const dp = labDeployer(dep); dp.tube.position.y = 1.78; dp.door.rotation.y = 1.9;
+  dep.rotation.y = Math.atan2(-dep.position.x, -dep.position.z) + Math.PI;
+  const dlab = labelSprite('Deployer', '#9fe8ff'); dlab.position.set(6.5, 4.3, -10.5); dlab.scale.set(2.4, .45, 1); g.add(dlab);
+  cyl(6.5, -10.5, 1.1, 1);
+  const toMid = V3(-dep.position.x, 0, -dep.position.z).normalize();
+  L.dep = {g: dep, tube: dp.tube, door: dp.door, pos: V3(6.5, 0, -10.5), mouth: V3(6.5, 1.78, -10.5).addScaledVector(toMid, 2.6), dir: toMid};
+  // where to go next (guided build only): a glowing ring on the floor and a bouncing arrow
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.45, 40), new THREE.MeshBasicMaterial({color: '#ffd23f', transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false})); ring.rotation.x = -Math.PI / 2; g.add(ring);
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(.28, .6, 4), new THREE.MeshBasicMaterial({color: '#ffd23f'})); arrow.rotation.x = Math.PI; g.add(arrow);
+  L.marker = {ring, arrow};
+  // the orbit scene for the ending film: far above the room, out of sight until then
+  const space = new THREE.Group(); space.position.set(0, 400, 0); space.visible = false; g.add(space); L.space = space;
+  {
+    const sun = new THREE.DirectionalLight('#fff6e6', 1.5); sun.position.set(40, 30, 30); space.add(sun); space.add(new THREE.HemisphereLight('#bcd4ff', '#0b0e14', .5));
+    const etex = new THREE.TextureLoader().load('tex/earth.webp'); etex.colorSpace = THREE.SRGBColorSpace;
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(60, 64, 48), new THREE.MeshStandardMaterial({map: etex, roughness: .9})); earth.position.set(0, -68, -20); earth.rotation.set(Math.PI / 2 - .35, 0, .3); space.add(earth); L.earth = earth;   // tipped so the camera sees oceans and land, not the polar ice
+    const atm = new THREE.Mesh(new THREE.SphereGeometry(61.5, 64, 48), new THREE.MeshBasicMaterial({color: '#6fb6ff', transparent: true, opacity: .18, side: THREE.BackSide, depthWrite: false})); atm.position.copy(earth.position); space.add(atm);
+    const r = CA.rng(9), sp = new THREE.BufferGeometry(), pts = []; for (let i = 0; i < 900; i++){ const v = V3(r() - .5, r() - .2, r() - .5).normalize().multiplyScalar(180); pts.push(v.x, v.y, v.z); } sp.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    space.add(new THREE.Points(sp, new THREE.PointsMaterial({color: '#ffffff', size: .7, sizeAttenuation: true, fog: false})));
+    const d2 = new THREE.Group(); space.add(d2); L.dep2 = labDeployer(d2);
+    const wave = new THREE.Mesh(new THREE.TorusGeometry(1, .012, 6, 48), new THREE.MeshBasicMaterial({color: '#2bf5a0', transparent: true, opacity: 0})); wave.rotation.x = Math.PI / 2; space.add(wave); L.wave = wave;
+    // what the payloads do: a camera flash and a weather-radar beam down to the clouds
+    const flash = glowSprite('rgba(255,255,255,1)', 2.2); flash.visible = false; space.add(flash); L.flash = flash;
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 8, 32, 1, true), new THREE.MeshBasicMaterial({color: '#7fe8ff', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false})); beam.visible = false; space.add(beam); L.beam = beam;
+  }
+  const pivot = new THREE.Group(); L.space.add(pivot); L.pivot = pivot;
+
+  // ---- the build ----
+  const S = L.state = {i: 0, carry: null, carryM: null, phase: 'build', guide: !free, idle: 0, fly: null, vacT: -1, launchT: -1};
+  const stepKey = () => LAB_GUIDED[S.i];
+  const HOME = V3(0, 0, 0);
+  const count = k => k === 'frame' ? +cfg.frame : LAB_PARTS[k].payload ? cfg.payloads.filter(x => x === k).length : LAB_PARTS[k].board ? cfg.boards.filter(x => x === k).length : +!!cfg[k];
+  const has = k => count(k) > 0;
+  const satH = () => labH(U) * LAB_SCALE[U];
+  L.target = () => {
+    if (free) return null;
+    if (S.phase === 'build'){
+      if (S.carry) return HOME;
+      const k = stepKey(); if (k !== 'payload') return L.stations[k].pos;
+      const a = L.stations.camera.pos, b = L.stations.sensor.pos; return Math.hypot(P.pos.x - a.x, P.pos.z - a.z) <= Math.hypot(P.pos.x - b.x, P.pos.z - b.z) ? a : b;
+    }
+    if (S.phase === 'pickup') return HOME;
+    if (S.phase === 'vacuum' || S.phase === 'retrieve') return L.vac.pos;
+    if (S.phase === 'deploy') return L.dep.pos;
+    return null;
+  };
+  L.moonGuide = () => {
+    const tg = L.target(); if (!tg || G.cine) return null;
+    const d = Math.hypot(P.pos.x - tg.x, P.pos.z - tg.z);
+    if (S.guide && d < 3.4) S.guide = false;
+    return S.guide ? tg.clone().add(V3(0, 3.1 + Math.sin(G.t * 2.2) * .2, 0)) : null;
+  };
+  const nextAsk = () => {
+    if (S.phase === 'build' && !free){ const k = stepKey(); if (k === 'payload') return ['moon', "Now the payload, the CubeSat's job! Pick the camera or the weather sensor."]; return ['moon', 'Next, the ' + lcn(k) + '. Follow me!']; }
+    if (S.phase === 'pickup') return ['moon', 'Our CubeSat is finished! Pick it up from the workbench.'];
+    if (S.phase === 'vacuum') return ['moon', 'Every CubeSat is tested before launch. Take it to the vacuum chamber.'];
+    if (S.phase === 'retrieve') return ['moon', 'It passed! Take the CubeSat out of the chamber.'];
+    if (S.phase === 'deploy') return ['moon', 'Last stop: the deployer. It carries CubeSats into space.'];
+    return null;
+  };
+  const setGuide = () => { S.guide = !free; S.idle = 0; labChecklist(); };
+  const carry = m => { S.carryM = m; if (m.parent !== g) g.attach(m); };
+  const flyTo = (m, to, scaleTo, then) => { S.fly = {m, from: m.position.clone(), to, s0: m.scale.x, s1: scaleTo, t: 0, then}; };
+  const near = (p, r) => Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < r;
+  const moonSays = line => { ui.sayQ.length = 0; ui.sayT = 0; say([['moon', line]]); };
+  const missing = () => { const m = LAB_NEEDS.filter(([k]) => !has(k)).map(n => n[1]); if (!cfg.solar && !cfg.wings) m.push('solar panels'); if (!cfg.payloads.length && !cfg.boards.some(k => LAB_PARTS[k].mission)) m.push('a payload (a camera, weather sensor, radar or Lab on a Chip)'); return m; };
+  // can this part go on? returns a reason if not
+  const why = k => {
+    const max = LAB_MAX[k] || 1, nm = k === 'frame' ? 'frame' : lcn(k);
+    if (count(k) >= max) return max === 1 ? 'We already have ' + (k === 'frame' ? 'a frame' : 'the ' + nm) + '. One is enough!' : 'We already have ' + max + ' ' + (k === 'battery' ? 'batteries' : nm + 's') + '. That is the most that fits!';
+    if (LAB_PARTS[k].needU && U < LAB_PARTS[k].needU) return 'The ' + nm + ' is too big for a 1U. Try it in a 2U or 3U CubeSat.';
+    if (LAB_PARTS[k].payload && cfg.payloads.length >= 2) return 'The payload board is full. It has room for two instruments.';
+    if (k === 'wings' && U < 2) return 'Solar wings are for bigger CubeSats. A small 1U uses the panels on its sides.';
+    if ((LAB_PARTS[k].board || (LAB_PARTS[k].payload && !cfg.payloads.length)) && labBoardCount(cfg) >= 4 * U) return 'No room for another board! A ' + U + 'U CubeSat holds ' + 4 * U + ' boards.';
+    return null;
+  };
+  const fit = k => { if (k === 'frame') cfg.frame = true; else if (LAB_PARTS[k].payload) cfg.payloads.push(k); else if (LAB_PARTS[k].board) cfg.boards.push(k); else cfg[k] = true; L.rebuild(); };
+  const fitCine = (k, after) => ({shots: [{pos: () => V3(2.4, BENCH_Y + satH() * .6 + 1.5, 3.2), tgt: () => V3(0, BENCH_Y + satH() * .45, 0), line: LAB_PARTS[k].fact, dur: 3}], after: after.filter(Boolean)});
+  L.interact = () => {
+    if (S.fly || S.phase === 'testing' || S.phase === 'launch' || S.phase === 'done') return null;
+    if (S.phase === 'build'){
+      if (!S.carry){
+        for (const st of Object.values(L.stations)){
+          if (!near(st.pos, 2.4)) continue;
+          if (!free){
+            if (st.taken) continue;
+            const k = stepKey(), want = LAB_PARTS[st.k].payload ? 'payload' : st.k;
+            if (LAB_PARTS[st.k].big) return {hint: 'We will use the ' + lcn(st.k) + ' in a bigger CubeSat, after this one!', go(){}};
+            if (want !== k) return {hint: 'This is the ' + lcn(st.k) + '. We need the ' + (k === 'payload' ? 'payload (camera or weather sensor)' : lcn(k)) + ' first!', go(){}};
+          }
+          return {hint: 'Press E to pick up the ' + lcn(st.k), go(){
+            if (free){ const w = why(st.k); if (w && w.startsWith('We already')){ moonSays(w); return; } }
+            S.carry = st.k; const m = labPart(st.k); m.scale.setScalar(st.k === 'frame' || st.k === 'solar' ? .9 : st.k === 'wings' ? .6 : 1.15);
+            m.position.copy(st.pos).setY(1.1); carry(m);
+            if (!free){ st.taken = true; st.part.visible = false; st.lab.material.opacity = .35; if (LAB_PARTS[st.k].payload){ const other = L.stations[st.k === 'camera' ? 'sensor' : 'camera']; other.taken = true; other.lab.material.opacity = .35; } }
+            sfx('dust'); setGuide(); if (!free) say([['moon', 'Got it! Now carry it to the workbench.']]);
+          }};
+        }
+        if (free && near(HOME, 3.1)) return {hint: 'Press E to pick up the CubeSat and test it', go(){
+          const m = missing(); if (m.length){ moonSays('Not ready yet! Our CubeSat still needs ' + m.join(', ') + '.'); return; }
+          S.phase = 'vacuum'; carry(L.sat); flyTo(L.sat, L.sat.position.clone(), LAB_CARRY[U] / LAB_SCALE[U], null); S.carryM = L.sat; sfx('dust'); labChecklist(); say([nextAsk()]);
+        }};
+      } else {
+        // carrying a part: put it back on its own table (free build), or fit it at the bench
+        const own = L.stations[S.carry];
+        if (free && near(own.pos, 2.4)) return {hint: 'Press E to put back the ' + lcn(S.carry), go(){ g.remove(S.carryM); S.carryM = null; S.carry = null; sfx('dust'); labChecklist(); }};
+        if (near(HOME, 3.1)) return {hint: 'Press E to fit the ' + lcn(S.carry), go(){
+          const k2 = S.carry; if (free){ const w = why(k2); if (w){ moonSays(w + (labFull(w) ? ' Tap a part in the workbench list to swap it.' : w.startsWith('Solar wings') ? ' You can put it back on its table.' : '')); return; } }
+          const m = S.carryM; S.carryM = null; S.carry = null;
+          flyTo(m, V3(0, BENCH_Y + satH() * .5, 0), .5, () => {
+            g.remove(m); fit(k2); sfx('shard'); burst(V3(0, BENCH_Y + satH() * .6, 0), '#ffd23f');
+            if (!free){ S.i++; if (S.i >= LAB_GUIDED.length) S.phase = 'pickup'; setGuide(); startCine(fitCine(k2, [nextAsk()])); }
+            else { labChecklist(); if (!labTold[k2]){ labTold[k2] = 1; startCine(fitCine(k2, [])); } }
+          });
+        }};
+      }
+      return null;
+    }
+    if (S.phase === 'pickup' && near(HOME, 3.1)) return {hint: 'Press E to pick up the CubeSat', go(){ S.phase = 'vacuum'; carry(L.sat); flyTo(L.sat, L.sat.position.clone(), LAB_CARRY[U] / LAB_SCALE[U], null); S.carryM = L.sat; sfx('dust'); setGuide(); say([nextAsk()]); }};
+    if (S.phase === 'vacuum' && near(L.vac.pos, 3.2)) return {hint: 'Press E to put the CubeSat in the vacuum chamber', go(){
+      S.carryM = null; S.phase = 'testing'; labChecklist();
+      flyTo(L.sat, L.vac.spot.clone(), LAB_CARRY[U] / LAB_SCALE[U], () => { S.vacT = 0; sfx('open');
+        const cam = () => L.vac.pos.clone().add(V3(3.6, 3.4, 4.2)), look = () => L.vac.spot.clone().add(V3(0, 1, 0));
+        startCine({shots: [
+          {pos: cam, tgt: look, line: ['moon', 'The pump sucks all the air out, to make it just like space.'], dur: 3},
+          {pos: () => L.vac.pos.clone().add(V3(2.8, 2.8, 3.4)), tgt: look, line: ['moon', 'Space has no air. It is very hot in sunlight and very cold in shadow. Tests make sure the CubeSat can take it.'], dur: 3},
+          {pos: cam, tgt: look, line: ['abe', 'All the lights are green!'], dur: 2.5}
+        ], onEnd(){ S.vacT = 99; S.phase = 'retrieve'; setGuide(); }, after: [['moon', 'It passed! Take the CubeSat out of the chamber.']]});
+      });
+    }};
+    if (S.phase === 'retrieve' && near(L.vac.pos, 3.2)) return L.vac.bell.position.y > BELL_UP - .1 ? {hint: 'Press E to take out the CubeSat', go(){ S.phase = 'deploy'; carry(L.sat); sfx('dust'); setGuide(); say([nextAsk()]); }} : null;
+    if (S.phase === 'deploy' && near(L.dep.pos, 3.2)) return {hint: 'Press E to load the CubeSat into the deployer', go(){
+      S.carryM = null; S.phase = 'launch'; labChecklist();
+      // fly to the open end, then slide in along the rails; it stays in view through the open sides
+      flyTo(L.sat, L.dep.mouth.clone(), LAB_DEP / LAB_SCALE[U], () => { L.loadDeployer(); sfx('open'); startCine(launchCine()); });
+    }};
+    return null;
+  };
+  L.loadDeployer = () => {
+    // the CubeSat lies down at the open end of the deployer and slides in along the rails
+    L.sat.position.set(0, 0, 0); L.sat.rotation.set(0, 0, 0); L.sat.scale.setScalar(1);
+    const m = L.sat.$m; L.dep.tube.add(m); m.scale.setScalar(LAB_DEP); m.rotation.set(-Math.PI / 2, 0, 0); m.position.set(0, 0, -L.dep.tube.userData.slide);
+    S.slideT = 0; S.carryM = null; S.phase = 'launch'; S.launchT = 0; S.shotAt = {}; labChecklist();
+  };
+  L.dep.tube.userData.slide = 2.6;   // the open end of the tube, where the CubeSat starts sliding in
+  // the ending film
+  const launchCine = L.launchCine = () => {
+    // a copy of the CubeSat in the orbit scene, lying in the deployer; a pivot at its middle lets it turn upright later
+    pivot.clear(); L.dep2.door.rotation.y = 0;
+    const c = labBuildSat(cfg), H = labH(U) * LAB_DEP; c.scale.setScalar(LAB_DEP); c.position.y = -H / 2; pivot.add(c); pivot.$c = c;
+    pivot.rotation.set(-Math.PI / 2, 0, 0); pivot.position.set(0, 0, 0);
+    const endZ = -(L.dep2.Lz / 2 + H / 2 + 3.4 + (cfg.wings || cfg.boards.includes('sar') ? H * .6 : 0)); S.endZ = endZ;   // well clear of the door, so the antenna and wings have room to open
+    const sp = L.space.position, k = 1 + (U - 1) * .55, W = (x, y, z) => () => V3(sp.x + x, sp.y + y, sp.z + z);
+    const mouth = L.dep.mouth.clone().addScaledVector(L.dep.dir, 1.6).add(V3(0, 1.2, 0)), side = V3(-L.dep.dir.z, 0, L.dep.dir.x);
+    const pays = cfg.payloads, lines = [], unfold = [cfg.wings && 'solar wings', cfg.boards.includes('sar') && 'radar antenna', 'antenna'].filter(Boolean);
+    if (pays.includes('camera')) lines.push({pos: W(5 * k, -.4 * k, endZ + 3 * k), tgt: W(0, -.7 * k, endZ), line: ['moon', 'Click! Our camera took its first picture of Earth.'], dur: 3.5, fx: 'camera'});
+    if (pays.includes('sensor')) lines.push({pos: W(-5 * k, 1, endZ + 4 * k), tgt: W(0, -3, endZ), line: ['moon', 'Our weather sensor looks down at the clouds and measures the rain.'], dur: 3.5, fx: 'sensor'});
+    if (cfg.boards.includes('sar')) lines.push({pos: W(5 * k, 0, endZ + 4 * k), tgt: W(0, -3, endZ), line: ['moon', 'Our radar sends radio pulses down to Earth. It can see through the clouds, even at night!'], dur: 3.5, fx: 'sar'});
+    if (cfg.boards.includes('labchip')) lines.push({pos: W(2.4 * k, 1.2 * k, endZ + 2.2 * k), tgt: W(0, 0, endZ), line: ['moon', 'Inside, the Lab on a Chip is running a tiny science experiment.'], dur: 3.5, fx: 'labchip'});
+    return {shots: [
+      {pos: () => mouth.clone().addScaledVector(side, 1.4), tgt: () => L.dep.mouth.clone().addScaledVector(L.dep.dir, -1.2), line: ['moon', 'Real CubeSats ride to space on a rocket, packed inside a box like this.'], dur: 3.5},
+      {cut: true, pos: W(6 * k, 2.4 * k, endZ * .35), tgt: W(0, 0, endZ * .55), line: ['moon', 'We are in orbit! The door opens, and a spring pushes our CubeSat out.'], dur: 4.5},
+      {pos: W(4 * k, 1.6 * k, endZ + 2.4 * k), tgt: W(0, 0, endZ), line: cfg.boards.includes('wheels') ? ['moon', 'The reaction wheels spin, and our CubeSat turns its payload to face Earth.'] : ['moon', 'Our CubeSat turns so its payload faces Earth.'], dur: 3.5},
+      {pos: W(3.4 * k, 2.6 * k, endZ + 2.6 * k), tgt: W(0, .2, endZ), line: unfold.length > 1 ? ['moon', 'Look! The ' + unfold.slice(0, -1).join(', the ') + ' and the antenna unfold.'] : ['moon', 'Look! The antenna springs open.'], dur: 3.5},
+      ...lines,
+      {pos: W(-6 * k, 4 * k, endZ + 6 * k), tgt: W(0, -1, endZ - 1), line: ['moon', 'Beep beep! It is sending its first message home.'], dur: 3.5, fx: 'wave'}
+    ], onEnd: labDone, after: []};
+  };
+  L.cineTick = dt => {
+    // vacuum test: the bell jar lowers, then the lights go green one by one
+    if (S.vacT >= 0 && S.vacT < 99){
+      S.vacT += dt; const t = S.vacT;
+      L.vac.bell.position.y = BELL_UP - (BELL_UP - 1) * Math.min(1, t / 1.2);
+      L.vac.lights.forEach((l, i) => l.material.color.set(t > 2 + i * .9 ? '#2bf5a0' : (Math.floor(t * 4) % 2 ? '#ff5b5b' : '#552222')));
+    }
+    if (S.launchT < 0 || !G.cine) return;
+    const c = G.cine, cs = pivot.$c; if (!cs) return;
+    // in the room: the CubeSat slides into the deployer and the door swings shut
+    if (c.i === 0){
+      S.slideT += dt; const k = Math.min(1, S.slideT / 1.6), e = k * k * (3 - 2 * k), m = L.sat.$m;
+      if (m && m.parent === L.dep.tube) m.position.z = (1 - e) * -L.dep.tube.userData.slide + e * (L.dep2.Lz / 2 - .08);
+      L.dep.door.rotation.y = 1.9 * (1 - Math.min(1, Math.max(0, (S.slideT - 2.6) / .7)));
+    }
+    L.space.visible = c.i >= 1;
+    if (c.i < 1) return;
+    S.launchT += dt; const t = S.launchT;
+    // each step of the film starts with its own shot: 1 = pushed out, 2 = turns to face Earth, 3 = unfolds
+    S.shotAt = S.shotAt || {}; if (S.shotAt[c.i] == null) S.shotAt[c.i] = t; const at = i => S.shotAt[i] == null ? 1e9 : S.shotAt[i];
+    L.dep2.door.rotation.y = Math.min(1, Math.max(0, (t - .6) / .8)) * 1.9;
+    const H = labH(U) * LAB_DEP;
+    // a firm push from the spring: quick at first, then gliding to a stop
+    const out = Math.min(1, Math.max(0, (t - 1.4) / 2.8)), e = 1 - Math.pow(1 - out, 3);
+    // start: lying in the tube with its bottom against the spring; end: well clear of the door
+    const z0 = L.dep2.Lz / 2 - .08 - H / 2;
+    pivot.position.set(0, 0, z0 + (S.endZ - z0) * e);
+    L.dep2.setSpring(Math.max(.08, Math.min(1.3, L.dep2.Lz / 2 - .01 - (pivot.position.z + H / 2))));   // the spring follows the CubeSat until it is fully stretched
+    const up = Math.min(1, Math.max(0, (t - at(2) - .3) / 3)), ue = up * up * (3 - 2 * up);
+    pivot.rotation.x = -Math.PI / 2 * (1 - ue); pivot.rotation.y = Math.sin(t * .3) * .05 * ue;
+    const un = Math.min(1, Math.max(0, (t - at(3) - .3) / 2.6)), u = un * un * (3 - 2 * un);
+    cs.$parts.wings.forEach(h => h.rotation.x = -u * 1.57);
+    (cs.$parts.sar || []).forEach(h => h.rotation.x = -u * 1.57);
+    cs.$parts.antenna.forEach(a => { a.scale.z = 1 + u * 5; a.position.z = .15 * (1 + u * 5); });
+    cs.$parts.wheels.forEach((w, i) => w.rotation.y += dt * (up > 0 && up < 1 ? 14 : 2 + i));
+    L.earth.rotation.z += dt * .01;
+    const fx = c.def.shots[c.i] && c.def.shots[c.i].fx, base = pivot.position.clone();
+    L.flash.visible = fx === 'camera' && (c.t % 1.6) < .18; L.flash.position.copy(base).add(V3(0, -H / 2 - .3, 0));
+    L.beam.visible = fx === 'sensor' || fx === 'sar'; if (L.beam.visible){ L.beam.material.color.set(fx === 'sar' ? '#ffb86b' : '#7fe8ff'); L.beam.position.copy(base).add(V3(0, -H / 2 - 4.2, 0)); L.beam.material.opacity = .14 + Math.sin(t * 5) * .06; L.beam.rotation.y += dt; }
+    if (fx === 'wave'){ const k = (t * .7) % 1; L.wave.position.copy(base).add(V3(0, H / 2 + .2, 0)); L.wave.scale.setScalar(1 + k * 9); L.wave.material.opacity = (1 - k) * .8; } else L.wave.material.opacity = 0;
+    labShot(fx);
+  };
+  // free build: a little workbench list near the bench, to take parts off again or swap a board when there is no room
+  const drop1 = (list, k) => { const i = list.lastIndexOf(k); if (i >= 0) list.splice(i, 1); };   // take off just one, if there are two
+  const unfit = k => { if (LAB_PARTS[k].payload) drop1(cfg.payloads, k); else if (LAB_PARTS[k].board) drop1(cfg.boards, k); else cfg[k] = false; L.rebuild(); };
+  L.benchClick = k => {
+    if (!free || S.phase !== 'build' || S.fly || G.cine || !has(k)) return;
+    const c = S.carry, full = c && labFull(why(c));
+    unfit(k); sfx('dust'); burst(V3(0, BENCH_Y + satH() * .5, 0), '#9fe8ff');
+    if (full){
+      // swap: the board taken off goes back to its table, the one Abe is holding goes in
+      if (!why(c)){ g.remove(S.carryM); S.carryM = null; S.carry = null; fit(c); sfx('shard'); moonSays('Swapped! The ' + lcn(k) + ' went back to its table, and the ' + lcn(c) + ' is in.'); }
+    }
+    labChecklist(); L.benchKey = '';
+  };
+  L.benchPanel = () => {
+    const el = document.getElementById('gBench'); if (!el) return;
+    const show = free && S.phase === 'build' && !G.cine && near(HOME, 4.2);
+    const fitted = [...cfg.payloads, ...cfg.boards, ...['solar', 'wings', 'antenna'].filter(k => cfg[k])];
+    const full = S.carry && labFull(why(S.carry)), payFull = full && why(S.carry).startsWith('The payload');
+    const key = show + '|' + S.carry + '|' + fitted.join(',');
+    if (key === L.benchKey) return; L.benchKey = key;
+    el.classList.toggle('on', show && fitted.length > 0);
+    if (!show) return;
+    const items = payFull ? fitted.filter(k => LAB_PARTS[k].payload) : full ? fitted.filter(k => LAB_PARTS[k].board || (LAB_PARTS[k].payload && cfg.payloads.length === 1)) : fitted;   // only parts that free up a board slot
+    el.innerHTML = '<b></b><div class="bl"></div>';
+    el.querySelector('b').textContent = full ? 'No room! Swap the ' + lcn(S.carry) + ' with:' : 'On the CubeSat. Tap a part to take it off:';
+    for (const k of [...new Set(items)]){ const n = items.filter(x => x === k).length, b = document.createElement('button'); b.textContent = (full ? '⇄ ' : '✕ ') + LAB_PARTS[k].name + (n > 1 ? ' ×' + n : ''); b.onclick = e => { e.stopPropagation(); L.benchClick(k); }; el.querySelector('.bl').appendChild(b); }
+  };
+  L.tick = (dt, t) => {
+    L.space.visible = false;
+    L.benchPanel();
+    const rr = Math.hypot(P.pos.x, P.pos.z), lim = R - 1.2; if (rr > lim){ P.pos.x *= lim / rr; P.pos.z *= lim / rr; }
+    // carried things float above Abe's head
+    if (S.carryM && !S.fly){ S.carryM.position.lerp(P.pos.clone().add(V3(0, S.carryM === L.sat ? 2.6 : 2.55, 0)).add(V3(0, Math.sin(t * 3) * .05, 0)), 1 - Math.exp(-dt * 12)); S.carryM.rotation.y += dt * .8; }
+    if (S.fly){ const f = S.fly; f.t += dt / .8; const e = Math.min(1, f.t), k = e * e * (3 - 2 * e); f.m.position.lerpVectors(f.from, f.to, k); f.m.position.y += Math.sin(e * Math.PI) * (f.from.distanceTo(f.to) > .5 ? 1.2 : 0); f.m.scale.setScalar(f.s0 + (f.s1 - f.s0) * k); f.m.rotation.y *= (1 - k); if (e >= 1){ S.fly = null; f.m.rotation.y = 0; if (f.then) f.then(); } }
+    // guided build: the marker shows where to go next
+    const tg = L.target(); L.marker.ring.visible = L.marker.arrow.visible = !!tg;
+    if (tg){ L.marker.ring.position.set(tg.x, .03, tg.z); L.marker.ring.material.opacity = .55 + Math.sin(t * 4) * .3; L.marker.arrow.position.set(tg.x, 4.1 + Math.sin(t * 3) * .25, tg.z); L.marker.arrow.rotation.y += dt * 2; }
+    for (const st of Object.values(L.stations)){ const want = !free && S.phase === 'build' && !S.carry && !st.taken && (LAB_PARTS[st.k].payload ? 'payload' : st.k) === stepKey(); st.part.position.y = 1.02 + (want ? .15 + Math.sin(t * 3) * .1 : 0); st.part.rotation.y += dt * (want ? 1.2 : .15); }
+    if (L.sat.$m) L.sat.$m.$parts.wheels.forEach((w, i) => w.rotation.y += dt * (1 + i));
+    if (S.vacT >= 99 && L.vac.bell.position.y < BELL_UP) L.vac.bell.position.y = Math.min(BELL_UP, L.vac.bell.position.y + dt * 1.6);
+    if (tg && !S.guide){ const d = Math.hypot(P.pos.x - tg.x, P.pos.z - tg.z); S.idle = d > 8 ? S.idle + dt : 0; if (S.idle > 6){ S.guide = true; S.idle = 0; say([['moon', 'This way! Follow me.']]); } }
+  };
+  const labTold = {};
+  L.cine = free ? {shots: [
+    {pos: [0, 6.5, 13], tgt: [0, 2, -4], line: ['moon', 'Free build! This time you choose the parts for a ' + U + 'U CubeSat.'], dur: 3},
+    {pos: [2.6, 3.6 + U * .6, 3.8], tgt: [0, BENCH_Y + satH() * .5, 0], line: ['moon', 'A ' + U + 'U frame has room for ' + 4 * U + ' boards. Bigger CubeSats can carry star trackers, reaction wheels, solar wings, extra batteries, a radar and a Lab on a Chip.'], dur: 3},
+    {pos: 'game', tgt: 'game', line: ['abe', 'When it is ready, I will pick it up from the workbench and test it!'], dur: 3}
+  ], after: []} : {shots: [
+    {pos: [0, 6.5, 13], tgt: [0, 2, -4], line: ['moon', 'Welcome to the CubeSat Lab! Today we build our very own satellite.'], dur: 3},
+    {pos: [2.6, 3.2, 3.4], tgt: [0, 1.4, 0], line: ['moon', 'A CubeSat is a tiny satellite. One unit, called 1U, is a cube about 10 centimetres on each side.'], dur: 3},
+    {pos: [-3, 4.5, 7], tgt: [-8, 1.5, 3], line: ['abe', 'And students can build them?'], dur: 2.5},
+    {pos: [-3, 4.5, 7], tgt: [-8, 1.5, 3], line: ['moon', 'Yes! Schools and universities build CubeSats. Most of them fly around the Earth.'], dur: 3},
+    {pos: 'game', tgt: 'game', line: ['moon', 'Our first CubeSat is a small 1U, with room for four boards. I will show you each part, one at a time.'], dur: 3}
+  ], after: [['moon', 'First, the frame! Follow me.']]};
+  L.startPals = [];
+  return L;
+}
+// the pictures the payloads send home, shown at the end of the film
+let labPhoto = null;
+function labShot(fx){
+  const el = document.getElementById('gLabShot'); if (!el) return;
+  if (!L || !L.lab || !G.cine || !['camera', 'sensor', 'sar', 'labchip'].includes(fx)){ el.classList.remove('on'); return; }
+  if (el.dataset.fx === fx && el.classList.contains('on')) return;
+  el.dataset.fx = fx; const cv = el.querySelector('canvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.fillStyle = '#0b0e14'; c.fillRect(0, 0, W, H);
+  if (fx === 'camera'){
+    const draw = () => { c.drawImage(labPhoto, labPhoto.naturalWidth * .52, labPhoto.naturalHeight * .3, labPhoto.naturalWidth * .18, labPhoto.naturalHeight * .22, 0, 0, W, H); const v = c.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = v; c.fillRect(0, 0, W, H); };
+    if (!labPhoto){ labPhoto = new Image(); labPhoto.onload = draw; labPhoto.src = 'tex/earth.webp'; } else if (labPhoto.complete) draw(); else labPhoto.onload = draw;
+    el.querySelector('b').textContent = 'First picture of Earth!';
+  } else if (fx === 'sar'){
+    // a grainy black-and-white radar picture of a coast, the way SAR sees it
+    const r = CA.rng(33), img = c.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const land = y > H * .35 + Math.sin(x / 26) * 22 + Math.sin(x / 9) * 6, v = (land ? 150 : 30) + r() * (land ? 90 : 40) + (land && (x * 7 + y * 3) % 53 < 4 ? 60 : 0); const i = (y * W + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.min(255, v); img.data[i + 3] = 255; }
+    c.putImageData(img, 0, 0);
+    el.querySelector('b').textContent = 'Radar picture, through the clouds';
+  } else if (fx === 'labchip'){
+    c.fillStyle = '#f4f7fb'; c.fillRect(0, 0, W, H); const r = CA.rng(44);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++){ const x = 30 + i * 52, y = 30 + j * 46, k = r(); c.fillStyle = k < .3 ? '#ff5b7a' : k < .6 ? '#2bd5ff' : '#2bf56a'; c.globalAlpha = .35 + r() * .6; c.beginPath(); c.arc(x, y, 16, 0, 7); c.fill(); c.globalAlpha = 1; c.strokeStyle = '#9aa3b2'; c.lineWidth = 2; c.stroke(); }
+    el.querySelector('b').textContent = 'Lab on a Chip results';
+  } else {
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1d5fbf'); g.addColorStop(1, '#2a7ad8'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const r = CA.rng(21);
+    for (let i = 0; i < 16; i++){ const x = r() * W, y = r() * H, s = 20 + r() * 50; c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x, y, s, s * .55, r(), 0, 7); c.fill(); if (r() < .5){ for (const [col, k] of [['#2bf56a', .7], ['#ffd23f', .45], ['#ff5b5b', .22]]){ c.fillStyle = col; c.globalAlpha = .75; c.beginPath(); c.ellipse(x, y, s * k, s * k * .5, 0, 0, 7); c.fill(); } c.globalAlpha = 1; } }
+    el.querySelector('b').textContent = 'Rain and cloud map';
+  }
+  el.classList.add('on');
+}
+// grown-up shortcuts for checking the lab quickly: type "cubesat" to fit the parts, "launch" to watch the ending
+let labTyped = '';
+addEventListener('keydown', e => {
+  if (!G.on || !L || !L.lab || e.key.length !== 1) return;
+  labTyped = (labTyped + e.key.toLowerCase()).slice(-12); const S = L.state, cfg = L.cfg;
+  if (labTyped.endsWith('cubesat') && S.phase === 'build' && !S.carry){
+    Object.assign(cfg, {frame: true, solar: true, antenna: true});
+    if (L.free){ cfg.payloads = ['camera', 'sensor']; cfg.boards = cfg.U > 1 ? ['computer', 'battery', 'battery', 'radio', 'wheels', 'sar', 'labchip', 'star'] : ['computer', 'battery', 'radio']; if (cfg.U > 1) cfg.wings = true; }
+    else { cfg.payloads = ['camera']; cfg.boards = ['computer', 'battery', 'radio']; S.i = LAB_GUIDED.length; for (const st of Object.values(L.stations)) if (!LAB_PARTS[st.k].big){ st.taken = true; st.part.visible = false; } }
+    cfg.boards = cfg.boards.slice(0, 4 * cfg.U - 1);
+    L.rebuild(); S.phase = L.free ? 'build' : 'pickup'; S.guide = !L.free; labChecklist(); labTyped = '';
+  }
+  if (labTyped.endsWith('launch') && S.phase !== 'launch' && S.phase !== 'done' && cfg.frame && cfg.antenna){
+    L.loadDeployer(); startCine(L.launchCine()); labTyped = '';
+  }
+});
+function labChecklist(){
+  const el = document.getElementById('gLab'); if (!el) return;
+  if (!L || !L.lab){ el.innerHTML = ''; const bp = document.getElementById('gBench'); if (bp) bp.classList.remove('on'); return; }
+  const S = L.state, ph = S.phase, cfg = L.cfg, items = [];
+  const tested = ['deploy', 'launch', 'done'].includes(ph), testing = ['pickup', 'vacuum', 'testing', 'retrieve'].includes(ph);
+  let cur, head;
+  if (!L.free){
+    head = 'Build a 1U CubeSat';
+    LAB_GUIDED.forEach((k, i) => { const name = k === 'payload' ? (cfg.payloads[0] ? LAB_PARTS[cfg.payloads[0]].name : 'Payload') : LAB_PARTS[k].name; items.push(`<li class="${i < S.i ? 'ok' : i === S.i && ph === 'build' ? 'now' : ''}">${i < S.i ? '✓' : (i + 1) + '.'} ${name}</li>`); });
+    cur = ph === 'build' ? 'Step ' + (S.i + 1) + ' of ' + LAB_GUIDED.length + ': ' + (LAB_GUIDED[S.i] === 'payload' ? 'Payload' : LAB_PARTS[LAB_GUIDED[S.i]].name) : testing ? 'Test the CubeSat' : ph === 'done' ? 'Launched!' : 'Launch';
+  } else {
+    head = 'Free build: ' + cfg.U + 'U CubeSat';
+    const n = labBoardCount(cfg), parts = [...cfg.payloads, ...cfg.boards, ...['solar', 'wings', 'antenna'].filter(k => cfg[k])];
+    items.push(`<li class="now">Boards: ${n} of ${4 * cfg.U}</li>`);
+    for (const k of [...new Set(parts)]){ const n2 = parts.filter(x => x === k).length; items.push(`<li class="ok">✓ ${LAB_PARTS[k].name}${n2 > 1 ? ' ×' + n2 : ''}</li>`); }
+    if (S.carry) items.push(`<li class="now">Carrying: ${LAB_PARTS[S.carry].name}</li>`);
+    cur = cfg.U + 'U · boards ' + n + '/' + 4 * cfg.U + (S.carry ? ' · carrying ' + lcn(S.carry) : '');
+  }
+  items.push(`<li class="${tested ? 'ok' : testing ? 'now' : ''}">${tested ? '✓' : '•'} Test in the vacuum chamber</li>`);
+  items.push(`<li class="${ph === 'done' ? 'ok' : tested ? 'now' : ''}">${ph === 'done' ? '✓' : '•'} Launch from the deployer</li>`);
+  el.innerHTML = '<b></b><span class="cur"></span><ol>' + items.join('') + '</ol>';
+  el.querySelector('b').textContent = head; el.querySelector('.cur').textContent = cur;
+}
+function labDone(){
+  const S = L.state, cfg = L.cfg; S.phase = 'done'; labChecklist(); labShot(null);
+  const prev = save.get(0); save.set(0, Object.assign(prev, {done: 1}, L.free ? {free: Math.max(prev.free || 0, cfg.U)} : {}));
+  const names = list => list.map(k => lcn(k));
+  const tally = list => [...new Set(list)].map(k => { const n = list.filter(x => x === k).length; return lcn(k) + (n > 1 ? ' ×' + n : ''); });
+  const kinds = [...new Set([...cfg.payloads, ...cfg.boards.filter(k => LAB_PARTS[k].mission)])];
+  const pays = andList(tally(kinds)), jobs = andList(kinds.map(k => LAB_JOB[k]));
+  document.getElementById('gDoneT').textContent = 'Your ' + cfg.U + 'U CubeSat is in orbit!';
+  document.getElementById('gDoneP').textContent = (L.free
+    ? 'You built a ' + cfg.U + 'U CubeSat with ' + labBoardCount(cfg) + ' boards: ' + tally(cfg.boards).concat(cfg.payloads.length ? ['payload board (' + andList(tally(cfg.payloads)) + ')'] : []).join(', ') + '. Its ' + pays + ' will ' + jobs + '. '
+    : 'You and Abe built a 1U CubeSat with four boards. Its ' + pays + ' will ' + jobs + '. Now the Free build is open: try a 2U or 3U CubeSat with star trackers, reaction wheels, solar wings, a radar or a Lab on a Chip! ')
+    + 'CubeSats that travel far away, like to Mars, also need little rocket engines.';
+  const nb = document.getElementById('gDoneNext'); nb.style.display = ''; nb.textContent = 'Play Level 1';
+  document.getElementById('gDonePeek').style.display = 'none'; document.getElementById('gDoneAgain').textContent = 'Build another';
+  sfx('finish'); hint('');
+  closeCards(); doneCard.classList.add('on'); G.paused = true;
+}
+// choosing what to build (after the first launch)
+const labModeCard = card('gLabMode', `<h2>CubeSat Lab</h2><p>What would you like to build?</p><div class="grow"><button class="gb alt" data-m="0">Guided build (1U)</button><button class="gb" data-m="1">Free build: 1U</button><button class="gb" data-m="2">Free build: 2U</button><button class="gb" data-m="3">Free build: 3U</button><button class="gb alt" data-m="x">Back</button></div><p style="font-size:14px;opacity:.8;margin-top:12px">1U holds 4 boards, 2U holds 8 and 3U holds 12. Bigger CubeSats can carry extra batteries, a radar (SAR) or a Lab on a Chip. In a free build, Moon lets you choose. She only speaks up if a part is already on board or something is missing.</p>`);
+labModeCard.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { labModeCard.classList.remove('on'); if (b.dataset.m === 'x'){ if (G.on && G.paused && !doneCard.classList.contains('on')) G.paused = false; return; } LAB.mode = +b.dataset.m; startLevel(0); });
+function openLabMode(){ if (!save.get(0).done){ LAB.mode = 0; startLevel(0); return; } closeCards(); labModeCard.classList.add('on'); }
+
 let L = null, abe = null, moon = null;
 const pals = [];   // rescued friends flying beside Abe: {key, c}
 const hasPal = k => pals.some(p => p.key === k);
@@ -925,7 +1568,7 @@ const P = {pos: V3(), vel: V3(), grounded: null, coyote: 0, air: 0, dj: true, fa
 const ui = {dust: 0, shard: false, relic: false, freed: false, sayQ: [], sayT: 0, hint: ''};
 function startLevel(n){
   if (CA.abeClose) CA.abeClose();
-  const def = LEVELS[n - 1]; if (!def || !def.build) return;
+  const def = n === 0 ? Object.assign(LAB, {build: buildLab}) : LEVELS[n - 1]; if (!def || !def.build) return;
   if (!CA.ready) return;
   closeCards();
   const bootEl = document.getElementById('boot'); if (bootEl) bootEl.remove(); document.body.classList.remove('booting');
@@ -952,7 +1595,8 @@ function startLevel(n){
   const fog = CA.sceneEl.object3D.fog; if (fog){ G.fog0 = fog.density; fog.density = .006; fog.color && fog.color.set('#0b0e14'); }
   G.on = true; G.paused = false; G.t = 0; G.cine = null; G.cineWait = false; G.eye = null;
   sndBtn.setAttribute('aria-pressed', CA.music.on); gameMusic(true);
-  document.body.classList.add('gaming');
+  document.body.classList.add('gaming'); document.body.classList.toggle('labmode', !!L.lab); labChecklist();
+  document.getElementById('gPow').textContent = L.lab ? 'Use' : 'Power';
   orbs(); counts();
   if (!save.get('help').seen){ helpCard.classList.add('on'); G.paused = true; save.set('help', {seen: 1}); G.cineWait = true; }
   else startCine();
@@ -969,7 +1613,7 @@ function exitGame(){
   CA.restoreStory();
   if (CA.music.on) CA.startMusic();
 }
-function closeCards(){ for (const c of [mapCard, helpCard, codexCard, doneCard, postCard, pauseCard, peekCard, charCard]) c.classList.remove('on'); stopPeek(); stopChar(); }
+function closeCards(){ for (const c of [mapCard, helpCard, codexCard, doneCard, postCard, pauseCard, peekCard, charCard, labModeCard]) c.classList.remove('on'); stopPeek(); stopChar(); }
 function orbs(){
   const el = hud.querySelector('.orbs'); el.innerHTML = '';
   const add = (name, color) => { const d = document.createElement('div'); d.className = 'orb' + (name ? '' : ' empty'); d.title = name || 'Empty slot'; d.innerHTML = name ? `<i style="background:${color}"></i>` : '+'; el.appendChild(d); };
@@ -980,12 +1624,13 @@ function orbs(){
 function totals(){ let s = 0, r = 0; for (const l of LEVELS){ const v = save.get(l.n); if (v.shard) s++; if (v.relic) r++; } return {s, r}; }
 function counts(){
   // this level only: what was found now or on an earlier visit
+  if (L && L.lab) return;
   const cur = save.get(L ? L.n : 0), def = L ? LEVELS[L.n - 1] : LEVELS[0];
   document.getElementById('gDust').textContent = ui.dust + (L ? '/' + L.dustTotal : '');
   document.getElementById('gShard').textContent = (ui.shard ? 1 : 0) + '/' + def.shards;
   document.getElementById('gRelic').textContent = (ui.relic ? 1 : 0) + '/' + def.relics;
 }
-function hint(text){ if (ui.hint === text) return; ui.hint = text; const h = document.getElementById('gHint'); h.textContent = text; h.classList.toggle('on', !!text); }
+function hint(text){ if (ui.hint === text) return; ui.hint = text; const h = document.getElementById('gHint'); h.textContent = document.body.classList.contains('touch') ? text.replace(/^Press E/, 'Tap ' + document.getElementById('gPow').textContent) : text; h.classList.toggle('on', !!text); }
 const CHUNK_T = 2.4;   // seconds each caption piece stays up
 function chunks(line){
   const [who, text] = line, w = text.split(/\s+/).filter(Boolean);
@@ -1520,6 +2165,7 @@ function finish(){
   if (!rec.relic) left.push('a hidden spacecraft');
   document.getElementById('gDoneP').textContent = 'Stardust ' + ui.dust + '/' + L.dustTotal + ' · Comet shard ' + (rec.shard ? 1 : 0) + '/1 · Spacecraft relic ' + (rec.relic ? 1 : 0) + '/1. ' +
     (left.length ? 'There is more to find here: ' + left.join(', ') + '. ' + L.tips.join(' ') : 'You found everything in this level. Amazing!');
+  document.getElementById('gDonePeek').style.display = ''; document.getElementById('gDoneAgain').textContent = 'Play again';
   const nx = LEVELS[L.n]; const nb = document.getElementById('gDoneNext'); nb.style.display = nx && nx.build ? '' : 'none'; nb.textContent = nx ? 'Next: Level ' + nx.n : '';
   sfx('finish');
   L.goal.gl.scale.setScalar(5);
@@ -1752,7 +2398,7 @@ function startCine(def){
 }
 function endCine(){
   if (!G.cine) return;
-  const after = G.cine.def.after || [];
+  const after = G.cine.def.after || [], onEnd = G.cine.def.onEnd;
   G.cine = null; document.body.classList.remove('cine'); G.eye = null;
   // hand the controls straight back: nothing left focused, held or dragged, and never left paused without a card on screen
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -1760,6 +2406,7 @@ function endCine(){
   P.knock = 0; if (!P.catchT && !P.swing && !P.wall) P.vel.x = P.vel.z = 0;
   if (G.paused && ![mapCard, helpCard, doneCard, pauseCard, peekCard].some(c => c.classList.contains('on'))) G.paused = false;
   ui.sayQ.length = 0; ui.sayT = 0; if (after.length) say(after); else document.getElementById('cap').classList.remove('on');
+  if (onEnd) onEnd();
 }
 function cineAnim(dt){
   // keep things alive in the background while the camera flies
@@ -1797,6 +2444,7 @@ function gameTick(dt, t){
   if (!G.paused){
     G.t += dt;
     if (!G.cine){ step(dt); levelTick(dt); } else { cineAnim(dt); }
+    if (L && L.cineTick) L.cineTick(dt);
     // background life: drifting rocks and slowly turning far things, in every level
     if (L.belt && L.belt.tick) L.belt.tick(dt, G.t);
     for (const [m, ax, w] of (L.spin || [])) m.rotation[ax] += w * dt;
@@ -1823,7 +2471,9 @@ function gameTick(dt, t){
   const side = V3(Math.cos(abe.root.rotation.y), 0, -Math.sin(abe.root.rotation.y));
   const mt = P.pos.clone().addScaledVector(side, -1).add(V3(0, 1.9 + Math.sin(G.t * 2.4) * .15, 0)).addScaledVector(V3(Math.sin(abe.root.rotation.y), 0, Math.cos(abe.root.rotation.y)), -.4);
   if (P.catchT > 0) mt.copy(P.pos).add(V3(0, 4.6, 0));
-  moon.root.position.lerp(mt, 1 - Math.exp(-dt * 7));
+  const guide = L.moonGuide && L.moonGuide();   // in the lab, Moon floats ahead to show the way
+  if (guide) mt.copy(guide);
+  moon.root.position.lerp(mt, 1 - Math.exp(-dt * (guide || moon.guiding > 0 ? 2.2 : 7))); moon.guiding = guide ? 1 : Math.max(0, (moon.guiding || 0) - dt);
   moon.root.rotation.y = Math.atan2(camPos().x - moon.root.position.x, camPos().z - moon.root.position.z);
   moon.walk = 0; CA.charTick(moon, G.t, dt);
   moon.inner.position.y = 0;
@@ -1856,6 +2506,7 @@ function gameTick(dt, t){
       if (c.i >= 0) c.t -= c.dur;
       c.from = c.i < 0 ? {pos: CA.camEl.object3D.position.clone(), tgt: (G.lastTgt || tgt).clone()} : {pos: c.lastPos.clone(), tgt: c.lastTgt.clone()};
       c.i++;
+      { const nx = c.def.shots[c.i]; if (nx && nx.cut) c.from = {pos: val(nx.pos, eye), tgt: val(nx.tgt, tgt)}; }   // a hard cut to a new place
       if (c.i >= c.def.shots.length){ endCine(); }
       else { const sh = c.def.shots[c.i], parts = chunks(sh.line); c.dur = Math.max(sh.dur, parts.length * (CHUNK_T + .4) + .3); ui.sayQ.length = 0; ui.sayT = 0; say([sh.line]); if (L.captive && L.rescue && sh.line[0] === L.rescue.key) L.captive.talk = c.dur * .6; }
     }
@@ -1881,6 +2532,13 @@ function gameTick(dt, t){
 /* ---------------- menus ---------------- */
 function levelGrid(el){
   el.innerHTML = '';
+  { // bonus: the CubeSat Lab, always open, no timer
+    const b = document.createElement('button'); b.className = 'lvl bonus'; const sv = save.get(0);
+    b.innerHTML = '<span class="k">Bonus level</span><span class="t">CubeSat Lab</span><span class="r">Build a satellite with Abe and Moon. No timer, no hurry.</span><span class="s"></span>';
+    b.querySelector('.s').textContent = sv.done ? 'Launched ✓ · Guided or free build (1U to 3U) ›' : 'Play ›';
+    b.disabled = !CA.ready; b.onclick = () => { if (CA.ready) openLabMode(); };
+    el.appendChild(b);
+  }
   for (const l of LEVELS){
     const b = document.createElement('button'); b.className = 'lvl'; const sv = save.get(l.n);
     b.innerHTML = '<span class="k"></span><span class="t"></span><span class="r"></span><span class="s"></span>';
@@ -1925,7 +2583,7 @@ document.getElementById('gPost3d').onclick = () => { postCard.classList.remove('
 document.getElementById('gPostOk').onclick = () => { postCard.classList.remove('on'); say([['moon', 'Wow. Real people built that and sent it all the way out here!']]); };
 document.getElementById('gDoneMap').onclick = () => openMap();
 document.getElementById('gDoneNext').onclick = () => startLevel(L ? L.n + 1 : 2);
-document.getElementById('gDoneAgain').onclick = () => startLevel(L ? L.n : 1);
+document.getElementById('gDoneAgain').onclick = () => { if (L && L.lab) openLabMode(); else startLevel(L ? L.n : 1); };
 document.getElementById('gResume').onclick = () => togglePause();
 document.getElementById('gRestart').onclick = () => startLevel(L ? L.n : 1);
 document.getElementById('gQuit').onclick = () => openMap();
