@@ -47,15 +47,18 @@ body.gaming #gHud{display:block}
 #gHud .count i{font-style:normal}
 #gHud .hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b0e14d9;border:2px solid #2bf5a0;border-radius:999px;padding:8px 16px;font:600 15px/1.2 Fredoka,sans-serif;opacity:0;transition:opacity .25s;white-space:nowrap}
 #gHud .hint.on{opacity:1}
-#gTouch{position:fixed;inset:auto 0 0 0;height:46vh;z-index:19;display:none;touch-action:none}
+#gTouch{position:fixed;inset:auto 0 0 0;height:56vh;z-index:19;display:none;touch-action:none}
 body.gaming.touch #gTouch{display:block}
-#gStick{position:absolute;left:max(4vw,18px);bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40}
-#gStick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#2bf5a055;border:2px solid #2bf5a0}
-.gbtn{position:absolute;width:78px;height:78px;border-radius:50%;border:3px solid #2bf5a0;background:#0b0e14cc;color:#eaf6ff;font:700 15px/1 Fredoka,sans-serif;display:grid;place-items:center}
-#gJump{right:max(4vw,18px);bottom:calc(30px + env(safe-area-inset-bottom))}
-#gPow{right:calc(max(4vw,18px) + 92px);bottom:calc(20px + env(safe-area-inset-bottom));width:64px;height:64px;border-color:#ffb86b;opacity:.45}
+/* thumb controls: 50% bigger than before, centred 3/4 of the way down the screen and 1/6 of the width in from each side */
+#gTouch{--st:198px;--jb:117px;--pb:96px;--rb:90px;--cy:25vh;--cx:16.667vw}
+#gStick{position:absolute;left:max(var(--cx), calc(var(--st) / 2 + 10px));bottom:var(--cy);transform:translate(-50%,50%);width:var(--st);height:var(--st);border-radius:50%;background:#ffffff14;border:2px solid #ffffff40}
+#gStick i{position:absolute;left:50%;top:50%;width:44%;height:44%;transform-origin:center;translate:-50% -50%;border-radius:50%;background:#2bf5a055;border:2px solid #2bf5a0}
+.gbtn{position:absolute;width:var(--jb);height:var(--jb);border-radius:50%;border:3px solid #2bf5a0;background:#0b0e14cc;color:#eaf6ff;font:700 20px/1 Fredoka,sans-serif;display:grid;place-items:center;transform:translate(50%,50%)}
+#gJump{right:var(--cx);bottom:var(--cy)}
+/* Power sits to the left of Jump, Run above it, both within easy reach of the right thumb */
+#gPow{right:calc(var(--cx) + var(--jb) / 2 + var(--pb) / 2 + 14px);bottom:calc(var(--cy) - 18px);width:var(--pb);height:var(--pb);border-color:#ffb86b;opacity:.45}
 #gPow.ready{opacity:1}
-#gRun{right:max(4vw,18px);bottom:calc(122px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:13px}
+#gRun{right:calc(var(--cx) - 10px);bottom:calc(var(--cy) + var(--jb) / 2 + var(--rb) / 2 + 12px);width:var(--rb);height:var(--rb);font-size:17px}
 #gRun[aria-pressed=true]{background:#2bf5a0;color:#06261b}
 #gHome{position:fixed;top:10px;right:max(2vw,10px);z-index:21;display:none}
 body.gaming #gHome{display:inline-flex}
@@ -139,12 +142,10 @@ body.cine #gTouch,body.cine #gHud .hint{display:none!important}
   body.gaming #gSnd,body.gaming #gFull{display:none}
   body.gaming #gHome .lbl{display:none}
   body.gaming #cap{top:92px;max-width:94vw;font-size:14px;padding:6px 12px}
-  .gbtn{width:64px;height:64px;font-size:13px}#gPow{width:54px;height:54px;right:calc(max(4vw,18px) + 76px)}#gRun{width:50px;height:50px;bottom:calc(104px + env(safe-area-inset-bottom))}
-  #gStick{width:112px;height:112px}#gStick i{width:48px;height:48px;margin:-24px}
-  #gTouch{height:40vh}
+  #gTouch{--st:168px;--jb:96px;--pb:81px;--rb:75px;height:52vh}.gbtn{font-size:18px}#gRun{font-size:15px}
   body.touch .gcard.panel{padding-bottom:calc(40vh + 4px)}
 }
-@media (max-height:500px){#gTouch{height:60vh}body.touch .gcard.panel{padding-bottom:8px;place-items:start center;padding-top:86px}.gcard.panel .box{max-height:52vh}}
+@media (max-height:500px){#gTouch{height:72vh;--cy:max(25vh, calc(var(--st) / 2 + 10px))}body.touch .gcard.panel{padding-bottom:8px;place-items:start center;padding-top:86px}.gcard.panel .box{max-height:52vh}}
 #bootGame .lgrid{max-width:820px;margin:0 auto}
 `;
 document.head.appendChild(css);
@@ -1053,7 +1054,7 @@ addEventListener('pointercancel', () => { camDrag = null; });
 // touch stick and buttons
 {
   const st = document.getElementById('gStick'), knob = st.querySelector('i');
-  const upd = e => { const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1){ dx /= l; dy /= l; } stick.x = dx; stick.y = dy; knob.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
+  const upd = e => { const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1){ dx /= l; dy /= l; } stick.x = dx; stick.y = dy; const tr = r.width * .29; knob.style.transform = `translate(${dx * tr}px,${dy * tr}px)`; };
   st.addEventListener('pointerdown', e => { stick.id = e.pointerId; st.setPointerCapture(e.pointerId); upd(e); });
   st.addEventListener('pointermove', e => { if (stick.id === e.pointerId) upd(e); });
   const end = e => { if (stick.id !== e.pointerId) return; stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
@@ -1913,7 +1914,7 @@ document.getElementById('gMapClose').onclick = () => { mapCard.classList.remove(
 document.getElementById('gSupport').onclick = () => { if (CA.openSupport) CA.openSupport(); };
 document.getElementById('gToStory').onclick = () => {
   // go back to a freshly loaded start screen, so every story button and the right chapter are set up properly
-  if (!G.on && !CA.started){ closeCards(); document.getElementById('bmStory') && document.getElementById('bmStory').click(); return; }
+  if (!G.on && !CA.started){ closeCards(); if (CA.closePick) CA.closePick(); return; }
   try { CA.store.set('home', 'story'); history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   location.reload();
 };
@@ -1933,21 +1934,11 @@ document.getElementById('gQuit').onclick = () => openMap();
 {
   const boot = document.getElementById('boot');
   if (boot){
-    const box = boot.firstElementChild, grid = document.getElementById('bootGrid'), sub = box.querySelector('.sub'), para = sub && sub.nextElementSibling;
-    const modes = document.createElement('div'); modes.className = 'modes'; modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Story or game');
-    modes.innerHTML = '<button aria-pressed="true" id="bmStory">Story</button><button aria-pressed="false" id="bmGame">Game: Prince of Cosmos</button>';
-    box.insertBefore(modes, sub);
+    // the home screen's Game button opens the level list over the home screen
     const gameBox = document.createElement('div'); gameBox.id = 'bootGame';
-    gameBox.innerHTML = '<p>A Rogue Planet has trapped Pluto in a Dark Energy tether. Run, jump and team up with your friends to set the worlds free. These game levels are a separate adventure from the story chapters.</p><div class="lgrid" id="bootLevels"></div>';
-    grid.after(gameBox);
-    const show = g => {
-      document.getElementById('bmStory').setAttribute('aria-pressed', !g); document.getElementById('bmGame').setAttribute('aria-pressed', g);
-      grid.style.display = g ? 'none' : ''; if (para) para.style.display = g ? 'none' : ''; gameBox.style.display = g ? 'block' : 'none';
-      sub.textContent = g ? 'Choose a level' : 'Choose a chapter';
-      if (g) levelGrid(document.getElementById('bootLevels'));
-    };
-    document.getElementById('bmStory').onclick = () => show(false);
-    document.getElementById('bmGame').onclick = () => show(true);
+    gameBox.innerHTML = '<div class="lgrid" id="bootLevels"></div>';
+    document.getElementById('bootGrid').after(gameBox);
+    document.getElementById('bGame').onclick = () => { levelGrid(document.getElementById('bootLevels')); CA.openPick('game'); };
   }
   // a Game button in the top bar during the story
   const tools = document.getElementById('tools');

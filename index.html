@@ -24,13 +24,27 @@ button{font:inherit;color:inherit}
 <body class="booting">
 
 <style>
-#boot{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#22307a 0,#070b24 65%);text-align:center;padding:24px;padding:70px 16px 24px}
+#boot{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 45%,#070b2433 0,#070b2480 60%,#070b24cc 100%);text-align:center;padding:24px;padding:70px 16px 24px}
 #boot>div{margin:auto 0;width:100%;max-width:900px}
 #boot h1{margin:0 0 6px;font-size:clamp(28px,min(6vw,8vh),56px);line-height:1.05;color:var(--sky);text-shadow:0 4px 0 #04305c}
 #boot h1 b{color:var(--sun)}
 #boot p{margin:0 auto 18px;color:var(--muted);max-width:34em}
 #boot .sub{font-size:clamp(18px,3vw,26px);color:#fff;margin-bottom:6px}
 #bootmsg{font-size:15px;color:var(--muted);min-height:1.5em}
+#boot h1,#boot p,#boot .copyline{text-shadow:0 2px 8px #000c}
+.homeBtns{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px auto 14px;width:min(380px,100%)}
+.homeBtns .big{width:100%;justify-content:center;font-size:clamp(17px,2.4vw,20px);min-height:56px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 18px #0009}
+.homeBtns .alt{background:#141d52d9}
+.homeBtns .ic{font-size:1.15em;line-height:1}
+#boot>#bootPick{position:fixed;inset:0;z-index:19;display:none;max-width:none;width:auto;margin:0;place-items:center;padding:64px 12px 14px;background:#070b24b8;backdrop-filter:blur(3px)}
+#boot>#bootPick.on{display:grid}
+#bootPick .pbox{width:100%;max-width:900px;max-height:calc(100dvh - 80px);display:flex;flex-direction:column;background:#0d1440f2;border:2px solid #2f3f95;border-radius:22px;padding:16px 14px 12px;box-shadow:0 20px 50px #000a}
+#bootPick h2{margin:0 0 4px;color:#fff;font-size:clamp(20px,3vw,28px)}
+#bootPick p{margin:0 auto 12px;color:var(--muted)}
+#bootPick .chgrid{grid-auto-rows:max-content;align-content:start}
+#bootPick .chgrid,#bootPick #bootGame{flex:1;min-height:0;max-height:none;overflow:auto;width:100%;margin-bottom:10px}
+#bootPick .row{margin:0}
+.booting #xbar,.booting #tags,.booting #cap,.booting #bub,.booting #poke,.booting #fact{display:none!important}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .big{border:0;border-radius:999px;padding:13px 26px;min-height:50px;font-weight:700;font-size:19px;cursor:pointer;background:var(--sun);color:#2a1a00;box-shadow:0 5px 0 #b37f00}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #b37f00}
@@ -48,13 +62,24 @@ button{font:inherit;color:inherit}
   <div>
     <div class="orbit" aria-hidden="true"><i></i><b></b></div>
     <h1>Cosmic Abe <b>&amp;</b> Friends</h1>
-    <div class="sub">Choose a chapter</div>
     <p>Walk the space road with Abe and his planet friends. Each chapter is a new adventure.</p>
-    <div class="chgrid" id="bootGrid"></div>
-    <div class="row"><button class="big alt" id="bExplore" disabled>Explore the solar system</button></div>
+    <div class="homeBtns">
+      <button class="big" id="bStory" disabled><span class="ic" aria-hidden="true">📖</span>Story</button>
+      <button class="big" id="bGame"><span class="ic" aria-hidden="true">🎮</span>Game: Prince of Cosmos</button>
+      <button class="big alt" id="bExplore" disabled><span class="ic" aria-hidden="true">🪐</span>Explore the solar system</button>
+    </div>
     <button class="linkbtn" id="bAbout">About this story and credits</button>
     <p class="copyline">© 2026 Abe · All rights reserved · <a href="LICENSE.txt" target="_blank" rel="noopener">Licence</a></p>
     <p id="bootmsg" style="margin-top:14px">Loading the solar system…</p>
+  </div>
+  <!-- the chapter (or game level) list opens on top of the home screen -->
+  <div id="bootPick" role="dialog" aria-labelledby="pickH" aria-modal="true">
+    <div class="pbox">
+      <h2 id="pickH">Choose a chapter</h2>
+      <p id="pickP">Walk the space road with Abe and his planet friends. Each chapter is a new adventure.</p>
+      <div class="chgrid" id="bootGrid"></div>
+      <div class="row"><button class="big alt" id="pickBack">Back</button></div>
+    </div>
   </div>
 </div>
 
@@ -202,6 +227,7 @@ a.ibtn{text-decoration:none;color:inherit}
 #tSupport{border-color:var(--sun);color:var(--sun)}#tSupport:hover{background:var(--sun);color:#141414}
 .copyline{margin:10px 0 0;font:500 12px Fredoka,sans-serif;color:#8f9bc4;text-align:center}.copyline a{color:#b9c6ef}
 #aboutCard{text-align:left}#aboutCard h2,#aboutCard .row{justify-content:center;text-align:center}
+#aboutCard .yt{display:inline-flex;align-items:center;gap:10px;background:#e62117;border-color:#e62117;color:#fff}
 #endCard .eyes{display:block;margin-top:12px;color:var(--sun)}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:10px;max-height:min(52dvh,430px);overflow:auto;padding:4px;margin:0 auto 16px;max-width:860px;text-align:left}
 .chap{display:grid;align-content:start;gap:3px;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid #2f3f95;background:#141d52;cursor:pointer;min-height:92px}
@@ -212,7 +238,7 @@ a.ibtn{text-decoration:none;color:inherit}
 .chap.soon .st{color:var(--muted)}
 .chap:not(.soon):hover,.chap.cur{border-color:var(--sun)}
 .chap:disabled:not(.soon){cursor:wait}
-@media (max-width:600px),(max-height:520px){#bootGrid{max-height:none;overflow:visible}.chap{min-height:78px;padding:8px 10px}.chap .tt{font-size:15px}}
+@media (max-width:600px),(max-height:520px){.chap{min-height:78px;padding:8px 10px}.chap .tt{font-size:15px}}
 </style>
 <div class="card" id="endCard" role="dialog" aria-labelledby="endH">
   <h2 id="endH">To be continued…</h2>
@@ -236,12 +262,16 @@ a.ibtn{text-decoration:none;color:inherit}
   <h3>Support Abe</h3>
   <p class="support">Would you like to support this story? Get the Kindle edition of Cosmic Abe &amp; Friends.</p>
   <div class="row"><a class="big" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Get the Kindle edition on Amazon</a><a class="big alt" href="https://www.linkedin.com/in/abeneth/" target="_blank" rel="noopener">Abe on LinkedIn</a></div>
+  <h3>Watch all 37 episodes</h3>
+  <p>Cosmic Abe &amp; Friends was made with the love and support of countless children during the 2020 lockdown. The YouTube playlist has all 37 episodes.</p>
+  <div class="row"><a class="big yt" href="https://youtube.com/playlist?list=PL14KRBi2a5InGRFyRbEfATHvxAJmCTbc6&amp;si=G7hNZsuhJHjO5Xpy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#e62117"/></svg>Watch the playlist on YouTube</a></div>
   <h3>Explore the real solar system</h3>
   <p>For real-time 3D views of every planet, moon and spacecraft, visit NASA's Eyes on the Solar System.</p>
   <div class="row"><a class="big alt" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Open NASA's Eyes on the Solar System</a></div>
   <h3>Credits</h3>
   <ul class="credits">
-    <li>Story, characters and artwork: Abe</li>
+    <li>Story, characters and artwork: Abe, made with the love and support of countless children during the 2020 lockdown</li>
+    <li>All 37 episodes: <a href="https://youtube.com/playlist?list=PL14KRBi2a5InGRFyRbEfATHvxAJmCTbc6&amp;si=G7hNZsuhJHjO5Xpy" target="_blank" rel="noopener">Cosmic Abe &amp; Friends on YouTube</a></li>
     <li>Space facts: checked against NASA Science (science.nasa.gov)</li>
     <li>Further exploring: NASA's Eyes on the Solar System, NASA/JPL-Caltech</li>
     <li>3D engine: A-Frame and three.js (MIT licence)</li>
@@ -2453,7 +2483,7 @@ function tick(t, dt){
     if (props.cup.visible){ const j = characters.jupiter; props.cup.position.copy(j.pos).setY(j.top + .5 + j.inner.position.y + Math.sin(t * 3) * .1); props.cup.rotation.y += dt * 1.2; }
     for (const r of props.rocks) if (r.m.visible){ r.m.rotation.y += dt * .5; r.m.rotation.z += dt * .2; }
     props.mm.list.forEach((m, i) => { if (!m.visible) return; m.rotation.y += dt * (i ? .4 : .7); if (!props.mm.free && S[idx] && S[idx].loc === 'mars') m.position.copy(mmSpot(i, t)); });
-  } else exploreTick(dt, t);
+  } else { exploreTick(dt, t); if (!started) cam.yaw += Math.min(dt, 50) * .00003; }   // slow drift behind the home screen
   camTick(dt);
   if (anchor && bub.classList.contains('on')) positionBubble(bub, anchor);
   if (pokeAnchor){ if (mode === 'explore') { const c = pokeAnchor; c.pos.copy(c.root.position); } positionBubble(pokeEl, pokeAnchor); }
@@ -2476,11 +2506,16 @@ function init(){
   cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.min(2.4, Math.max(.45, cam.zoom * (1 + Math.sign(e.deltaY) * .08))); }, {passive: false});
   ready = true; THREE_READY = true;
   if (store.get('grown') === '1') setGrown(true);
-  boot.textContent = 'Ready! Pick a chapter to start.';
+  boot.textContent = '';
   chapterGrid(document.getElementById('bootGrid'));
-  document.getElementById('bExplore').disabled = false;
-  document.getElementById('bExplore').onclick = () => { startMusic(); document.getElementById('boot').remove(); document.body.classList.remove('booting'); started = true; setMode('explore'); };
-  const tiles = [...document.querySelectorAll('#bootGrid .chap')]; const pick = tiles[(CHAPTERS[lastCh] ? lastCh : 1) - 1] || tiles[0]; if (pick){ pick.classList.add('cur'); pick.focus(); }
+  // the home screen is see-through: the solar system is already running behind it
+  setMode('explore');
+  document.getElementById('bStory').disabled = false; document.getElementById('bExplore').disabled = false;
+  document.getElementById('bExplore').onclick = () => { startMusic(); document.getElementById('boot').remove(); document.body.classList.remove('booting'); started = true; if (mode !== 'explore') setMode('explore'); cap.classList.remove('on'); bub.classList.remove('on'); };
+  const tiles = [...document.querySelectorAll('#bootGrid .chap')]; const pick = tiles[(CHAPTERS[lastCh] ? lastCh : 1) - 1] || tiles[0]; if (pick) pick.classList.add('cur');
+  document.getElementById('bStory').onclick = () => CA.openPick('story');
+  if (hashCh && CHAPTERS[lastCh]) CA.openPick('story');   // arriving from a comic: show its chapter
+  else document.getElementById('bStory').focus();
 }
 { const sk = document.getElementById('seek');
   sk.addEventListener('input', () => { const i = +sk.value; sk.style.setProperty('--p', (i / (S.length - 1) * 100) + '%'); const w = document.querySelector('#where b'); if (w && S[i]) w.textContent = 'Ch. ' + chapter + ' · ' + (S[i].view === 'solar' ? 'The asteroid belt' : LOC[S[i].loc].name); });
@@ -2521,7 +2556,28 @@ addEventListener('keydown', e => {
   else if (['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); back(); }
 });
 addEventListener('resize', () => { if (window.GAME && GAME.on) return; if (mode === 'story' && S[idx]) frame(S[idx], layout(S[idx]), S[idx].who); });
+// the scrolling chapter list (or the game's level list) that opens over the home screen
+function openPick(kind){
+  const pk = document.getElementById('bootPick'); if (!pk) return;
+  const g = kind === 'game';
+  document.getElementById('pickH').textContent = g ? 'Choose a level' : 'Choose a chapter';
+  document.getElementById('pickP').textContent = g ? 'A Rogue Planet has trapped Pluto in a Dark Energy tether. Run, jump and team up with your friends to set the worlds free. These game levels are a separate adventure from the story chapters.' : 'Walk the space road with Abe and his planet friends. Each chapter is a new adventure.';
+  document.getElementById('bootGrid').style.display = g ? 'none' : '';
+  const gb = document.getElementById('bootGame'); if (gb) gb.style.display = g ? 'block' : 'none';
+  pk.dataset.kind = kind; pk.classList.add('on');
+  const cur = pk.querySelector(g ? '#bootLevels button:not([disabled])' : '#bootGrid .chap.cur') || pk.querySelector('#bootGrid .chap:not([disabled])');
+  if (cur){ cur.focus({preventScroll: true}); cur.scrollIntoView({block: 'nearest'}); }
+}
+function closePick(){
+  const pk = document.getElementById('bootPick'); if (!pk || !pk.classList.contains('on')) return false;
+  pk.classList.remove('on'); const b = document.getElementById(pk.dataset.kind === 'game' ? 'bGame' : 'bStory'); if (b) b.focus();
+  return true;
+}
+document.getElementById('pickBack').onclick = closePick;
+document.getElementById('bootPick').addEventListener('pointerdown', e => { if (e.target.id === 'bootPick') closePick(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && closePick()) e.stopPropagation(); }, true);
 window.CA = {
+  openPick, closePick,
   THREE, sceneEl, camEl, RM, store, mat, basic, canvasTex, glowTex, rng, ease, lerp, tween, makeChar, charTick, characters, SPEC, LIGHTS, world, music,
   startMusic, setMode, setScope, setStorySolar, setStage, lightsFor, openChapters, autoSet, abeOpen, abeClose, abeAt, abeSay, setAbeOutfit: o => setAbeOutfit(o), openSupport: () => openSupport(),
   get ready(){ return ready; }, get started(){ return started; }, set started(v){ started = v; }, get mode(){ return mode; },
