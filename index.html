@@ -387,6 +387,7 @@ function skin(kind){
       case 'haumea': fill('#f2f3f6'); spots(8, ['#dfe2ea','#c9746c'], 8, 18); break;
       case 'makemake': fill('#c8775a'); spots(14, ['#a85c44','#dc9474'], 8, 22); break;
       case 'ceres': fill('#8f9096'); spots(20, ['#75767d','#a4a5ab'], 6, 18); break;
+      case 'vesta': fill('#a3957f'); spots(18, ['#7d705d','#c2b49c','#5f5446'], 6, 20); g.fillStyle = 'rgba(70,60,48,.5)'; g.beginPath(); g.ellipse(W*.5, H*.86, 120, 30, 0, 0, 7); g.fill(); break;
     }
   });
 }
@@ -411,6 +412,7 @@ const SPEC = {
   haumea:  {name:'Haumea', r:.18, skin:'haumea', limb:'#d8dbe4', c:'#9098b0', pitch:1.9, egg:true, spin:2.5},
   makemake:{name:'Makemake', r:.19, skin:'makemake', limb:'#b86a4e', c:'#b86a4e', pitch:1.85},
   ceres:   {name:'Ceres', r:.18, skin:'ceres', limb:'#8a8b92', c:'#6f7180', pitch:1.9},
+  vesta:   {name:'Vesta', r:.18, skin:'vesta', limb:'#a08f78', c:'#7d6d58', pitch:1.85},
 };
 const FUN = {
   abe: ['Hi! Tap my planet friends to hear their space facts!'],
@@ -429,6 +431,7 @@ const FUN = {
   haumea: ['I spin so fast, once every 4 hours, that I got squashed into an egg shape!'],
   makemake: ['I am a dwarf planet named after a god from Easter Island.'],
   ceres: ['I live in the asteroid belt between Mars and Jupiter.'],
+  vesta: ['I have an iron core, and pieces of me have landed on Earth!'],
 };
 
 function makeFace(S, r, root){
@@ -1567,7 +1570,7 @@ const HOME = {
   pluto: () => at(LOC.pluto.x + 1.6, -1.4),
   sun: () => at(LOC.sun.x, -3.4),
   abe: () => at(LOC.home.x - 1, 1),
-  eris: () => at(LOC.pluto.x + 3.4, -.6), haumea: () => at(LOC.pluto.x + 4.2, .3), makemake: () => at(LOC.pluto.x + 2.9, .6), ceres: () => at(LOC.pluto.x + 4.6, -1.1),
+  eris: () => at(LOC.pluto.x + 3.4, -.6), haumea: () => at(LOC.pluto.x + 4.2, .3), makemake: () => at(LOC.pluto.x + 2.9, .6), ceres: () => at(LOC.pluto.x + 4.6, -1.1), vesta: () => at(LOC.pluto.x + 5.4, -1.6),   /* vesta: game only, hidden in the story */
 };
 const HOST = {earth: 'earth', mercury: 'mercury', venus: 'venus', mars: 'mars', jupiter: 'jupiter', saturn: 'saturn', uranus: 'uranus', neptune: 'neptune', pluto: 'pluto', sun: 'sun', news: 'pluto', track: 'jupiter', gym: 'jupiter'};
 function layout(b){
@@ -1589,6 +1592,7 @@ function layout(b){
     if (k === 'pluto' && !f.plutoOut){ v = false; p = windows.plutoDoor.clone(); }
     if (k === 'earth' && f.earthAway) v = false;
     if (['eris','haumea','makemake','ceres'].includes(k) && !f.friends) v = false;
+    if (k === 'vesta') v = false;
     if (k === 'jupiter'){
       if (f.jupiterAt === 'pluto' && (b.loc === 'pluto' || b.loc === 'news')) p = at(LOC.pluto.x - 9, -6.5);
       else if (f.jupiterAt === 'track') p = LOC.track.c.clone().add(new THREE.Vector3(3.2, 0, 8.3));
