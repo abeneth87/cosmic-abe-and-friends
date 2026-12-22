@@ -31,5 +31,11 @@ restrictions above:
   - Fredoka and Comic Neue fonts from Google Fonts, SIL Open Font Licence
   - The Mars 2020 Perseverance rover 3D model in chapters/ch04/perseverance, by NASA/JPL-Caltech,
     from NASA's 3D resources (science.nasa.gov); used under NASA's media guidelines
+  - The Ingenuity Mars Helicopter 3D model in chapters/ch05/ingenuity, by NASA/JPL-Caltech,
+    from NASA's 3D resources (science.nasa.gov); used under NASA's media guidelines
+  - Mars pictures in Chapter 5: NASA/JPL-Caltech, NASA/JPL-Caltech/MSSS and
+    NASA/JPL-Caltech/University of Arizona, used under NASA's media guidelines;
+    ESA/DLR/FU Berlin (Mars Express), CC BY-SA 3.0 IGO
+    (https://creativecommons.org/licenses/by-sa/3.0/igo/)
 Space facts were checked against NASA Science (science.nasa.gov). This is a
 fan-made learning project, not affiliated with or endorsed by NASA.

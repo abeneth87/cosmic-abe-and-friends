@@ -15,7 +15,7 @@ const LEVELS = [
   {n: 1, sector: 'Kuiper Shadow', warden: 'Rogue Sub-Brown Dwarf', rescue: 'Pluto', power: 'Barycenter Slingshot', craft: 'New Horizons', craftKind: 'nh', friend: {r: .9, moon: .45}, build: () => buildKuiper()},
   {n: 2, sector: 'The Brine Crag', warden: 'Rogue Ice-Planetoid', rescue: 'Ceres', power: 'Cryo-Geyser Launch', craft: 'Dawn', craftKind: 'wings', friend: {r: .85}, build: () => buildBrine()},
   {n: 3, sector: 'Iron Bastion', warden: 'Rogue Metallic Core', rescue: 'Vesta', power: 'Magnetic Wall-Anchor', craft: 'Psyche', craftKind: 'psyche', friend: {r: .75, lumpy: true}, shardName: 'Metal sample', shardText: 'Found! A shiny iron-nickel nugget, like asteroid Psyche.', build: () => buildIron()},
-  {n: 4, sector: 'Grooved Sky', warden: 'Rogue Dust-Lurker', rescue: 'Phobos', power: 'Tidal Dash', craft: 'Mars Express', craftKind: 'wings', friend: {r: .6, lumpy: true}},
+  {n: 4, sector: 'Grooved Sky', warden: 'Rogue Dust-Lurker', rescue: 'Phobos', power: 'Tidal Dash', craft: 'Mars Express', craftKind: 'mex', friend: {r: .6, lumpy: true}, shardName: 'Phobos rock sample', shardText: 'Found! A dark, dusty rock from the little moon Phobos.', build: () => buildGroove()},
   {n: 5, sector: 'Abyssal Ice', warden: 'Rogue Frost-Giant', rescue: 'Europa', power: 'Tidal Ice-Bridge', craft: 'Europa Clipper', craftKind: 'wings', friend: {r: .85}},
   {n: 6, sector: 'Great Red Tempest', warden: 'Rogue Super-Jupiter', rescue: 'Jupiter', power: 'Equatorial Jet-Stream', craft: 'Juno', craftKind: 'tri', friend: {r: 1.25, flat: .9}},
   {n: 7, sector: 'Amber Haze', warden: 'Rogue Smog-World', rescue: 'Titan', power: 'Dense-Air Glide', craft: 'Huygens', craftKind: 'probe', friend: {r: .9}},
@@ -188,7 +188,7 @@ const mapCard = card('gMap', `<h2>Abe: <b>Prince of Cosmos</b></h2><p>A Rogue Pl
 <div class="grow"><button class="gb alt" id="gToStory">Back to the story</button><button class="gb alt" id="gSupport">Support Abe</button><button class="gb alt" id="gHelp">How to play</button><button class="gb alt" id="gMapClose">Close</button></div><p style="margin:12px 0 0;font-size:12px;color:#8193a8">© 2026 Abe · All rights reserved · <a href="LICENSE.txt" target="_blank" rel="noopener" style="color:#9fb3c8">Licence</a></p>`);
 const charCard = card('gChar', `<h2>Characters</h2><div class="cwrap"><div class="view" id="gCharView"><canvas id="gCharCv" width="640" height="640" aria-label="3D model: drag to turn it, scroll or pinch to zoom"></canvas><div class="hint">Drag to turn · scroll or pinch to zoom</div></div><div><span class="role" id="gCharRole"></span><h3 id="gCharName"></h3><p id="gCharBio"></p><div class="pw" id="gCharPow"></div><ul id="gCharFacts"></ul><div class="grow" id="gCharBtns"></div></div></div><div class="list" id="gCharList" role="tablist" aria-label="Characters"></div><div class="grow"><button class="gb" id="gCharClose">Back to the game</button></div>`);
 charCard.classList.add('gchar');
-const helpCard = card('gHelpCard', `<h2>How to play</h2><p><b>Move:</b> W A S D or the arrow keys (on a phone, the stick on the left).<br><b>Run:</b> hold Shift (or the Run button).<br><b>Jump:</b> Space. Press it again in the air and Moon gives you a <b>Lunar Double-Jump</b>.<br><b>Power and use:</b> E (or the Power button) when a glowing sign shows up.<br><b>Bent Strip:</b> run off a platform onto a curvy glowing strip and keep running to the end. Jump to leap off.<br><b>Look around:</b> drag the screen.<br><br>Falling is never game over: Moon's <b>Gravity Catch</b> brings you back.</p><div class="grow"><button class="gb" id="gHelpOk">Got it</button></div>`);
+const helpCard = card('gHelpCard', `<h2>How to play</h2><p><b>Move:</b> W A S D or the arrow keys (on a phone, the stick on the left).<br><b>Run:</b> hold Shift (or the Run button).<br><b>Jump:</b> Space. Press it again in the air and Moon gives you a <b>Lunar Double-Jump</b>.<br><b>Power and use:</b> E (or the Power button) when a glowing sign shows up.<br><b>Tidal Dash</b> (from Level 4)<b>:</b> E when no sign is showing: any time on the ground, once in each jump.<br><b>Bent Strip:</b> run off a platform onto a curvy glowing strip and keep running to the end. Jump to leap off.<br><b>Look around:</b> drag the screen.<br><br>Falling is never game over: Moon's <b>Gravity Catch</b> brings you back.</p><div class="grow"><button class="gb" id="gHelpOk">Got it</button></div>`);
 const codexCard = card('gCodex', `<div class="codex"><canvas id="gCodexCv" width="300" height="300" aria-label="Pluto and Charon going round each other"></canvas><div><h2 id="gCodexT">Pluto is free!</h2><p id="gCodexP"></p><div class="hot" id="gHot"></div><div class="grow"><button class="gb" id="gCodexOk">Keep going (E)</button></div></div></div>`);
 const doneCard = card('gDone', `<h2 id="gDoneT">Level complete!</h2><p id="gDoneP"></p><div class="grow"><button class="gb" id="gDoneMore" style="display:none">Go back and find the rest</button><button class="gb" id="gDonePeek">Peek at treasures and what's next</button><button class="gb" id="gDoneNext" style="display:none">Next level</button><button class="gb alt" id="gDoneMap">Level map</button><button class="gb alt" id="gDoneAgain">Play again</button></div>`);
 const peekCard = card('gPeek', `<h2 id="gPeekT">Treasures</h2><p id="gPeekP"></p><div class="peek" id="gPeekNow"></div><h2 style="font-size:24px;margin-top:18px">Characters</h2><p>The heroes, the friends you rescued, and the Rogues you have met. Someone new is watching from the dark…</p><div class="peek cast" id="gPeekCast"></div><h2 style="font-size:24px;margin-top:18px">Coming next</h2><p>Silhouettes of the friends and spacecraft waiting in the next levels.</p><div class="peek next" id="gPeekNext"></div><div class="grow"><button class="gb" id="gPeekBack">Back</button></div>`);
@@ -249,6 +249,8 @@ function sfx(kind){
   else if (kind === 'bump'){ noise(0, .2, .4, 300); tone(150, 0, .25, 'square', .05, 70); }
   else if (kind === 'crack'){ noise(0, .25, .35, 2600); tone(1800, 0, .15, 'square', .03, 900); }
   else if (kind === 'wall') noise(0, .45, .2, 1200);
+  else if (kind === 'dash'){ noise(0, .3, .35, 2400); tone(500, 0, .25, 'sawtooth', .05, 1400); }
+  else if (kind === 'dustpop'){ noise(0, .55, .55, 700); noise(.05, .4, .3, 2600); tone(260, 0, .3, 'triangle', .06, 120); }
   else if (kind === 'geyser'){ noise(0, 1.1, .55, 900); noise(0, .6, .3, 3000); tone(200, 0, .8, 'sine', .08, 700); }
   else if (kind === 'valve'){ tone(140, 0, .5, 'sawtooth', .05, 260); noise(.3, .8, .35, 1500); [523, 659, 784].forEach((f, i) => tone(f, .5 + i * .08, .5, 'triangle', .07)); }
   else if (kind === 'icefall'){ noise(0, .5, .5, 2200); tone(900, 0, .4, 'triangle', .05, 300); }
@@ -289,8 +291,8 @@ function roughen(geo, R, test, amount){
 }
 function platformMesh(r, kind, seed){
   const R = CA.rng(seed), g = new THREE.Group();
-  const top = kind === 'iron' ? '#7c818b' : kind === 'ice' ? '#cfe3f0' : kind === 'dark' ? '#3b3550' : kind === 'salt' ? '#77746f' : kind === 'brine' ? '#a9d8ee' : '#8d96a3';
-  const side = kind === 'iron' ? '#3b3f47' : kind === 'ice' ? '#8fb2c8' : kind === 'dark' ? '#251f36' : kind === 'salt' ? '#4a4642' : kind === 'brine' ? '#5f97b4' : '#5f6874';
+  const top = kind === 'phobos' ? '#8a7e72' : kind === 'iron' ? '#7c818b' : kind === 'ice' ? '#cfe3f0' : kind === 'dark' ? '#3b3550' : kind === 'salt' ? '#77746f' : kind === 'brine' ? '#a9d8ee' : '#8d96a3';
+  const side = kind === 'phobos' ? '#4e463e' : kind === 'iron' ? '#3b3f47' : kind === 'ice' ? '#8fb2c8' : kind === 'dark' ? '#251f36' : kind === 'salt' ? '#4a4642' : kind === 'brine' ? '#5f97b4' : '#5f6874';
   const seg = 9 + (r > 4 ? 5 : 0);
   const slab = new THREE.CylinderGeometry(r, r * .9, .9, seg, 1);
   const pa = slab.attributes.position;
@@ -302,8 +304,9 @@ function platformMesh(r, kind, seed){
   roughen(cone, R, y => y > -r * .5 && y < r * .5, .3);
   const under = new THREE.Mesh(cone, new THREE.MeshStandardMaterial({color: side, flatShading: true, roughness: .9}));
   under.rotation.x = Math.PI; under.position.y = -.9 - (r * 1.1 + 1) / 2; g.add(under); outline(under, 1.03);
-  const edge = new THREE.Mesh(new THREE.TorusGeometry(r * .985, .045, 4, seg * 2), new THREE.MeshBasicMaterial({color: kind === 'dark' ? '#b06bff' : kind === 'iron' ? '#5fb3ff' : '#2bf5a0'}));
+  const edge = new THREE.Mesh(new THREE.TorusGeometry(r * .985, .045, 4, seg * 2), new THREE.MeshBasicMaterial({color: kind === 'dark' ? '#b06bff' : kind === 'iron' ? '#5fb3ff' : kind === 'phobos' ? '#ff9a5c' : '#2bf5a0'}));
   edge.rotation.x = Math.PI / 2; edge.position.y = .01; g.add(edge);
+  if (kind === 'phobos'){ const gm = new THREE.MeshBasicMaterial({color: '#3a332c'}), ang = R() * 3; for (let i = -2; i <= 2; i++){ const len = Math.sqrt(Math.max(0, r * r - (i * r * .3) ** 2)) * 1.8; if (len < .5) continue; const gr = new THREE.Mesh(new THREE.BoxGeometry(len, .02, .14), gm); gr.rotation.y = ang; gr.position.set(Math.sin(ang) * i * r * .3, .015, Math.cos(ang) * i * r * .3); g.add(gr); } }   // Phobos grooves
   if (kind === 'salt') for (let i = 0; i < 2 + Math.round(r); i++){ const a = R() * 6.3, d = R() * r * .65, pr = .25 + R() * r * .22; const sp = new THREE.Mesh(new THREE.CircleGeometry(pr, 9), new THREE.MeshBasicMaterial({color: '#f4f7fb'})); sp.rotation.x = -Math.PI / 2; sp.position.set(Math.cos(a) * d, .012, Math.sin(a) * d); g.add(sp); }
   return g;
 }
@@ -1178,6 +1181,290 @@ function drawVesta(g, t){
   g.fillStyle = '#eaf6ff'; g.fillText('giant crater + mountain', cx, cy + R * .95 + 26);
 }
 
+// ---------------- Level 4 · Grooved Sky: rescue Phobos from the Rogue Dust-Lurker ----------------
+const DUSTY = {name: 'Rogue Dust-Lurker', skin: ['#4a2418', '#8a4a2a', 'rgba(%r,%g,60,.3)', 170, 90], crack: '#ffb36b', emissive: '#ff8a4a', rim: '#ff9a5c', spike: '#3a1a10', spikeE: '#2a0e06', tip: '#ffcf9a', rock: '#8a5a3a', rockE: '#2a1206', fire: ['#6a3420', '#ff9a5c', '#ffd28a'], label: '#ffcf9a', eye: '#ffd23b'};
+function buildGroove(){
+  const L = {solids: [], movers: [], dust: [], zones: [], anchors: [], swings: [], secrets: [], walls: [], vents: [], startPos: V3(0, 0, 1.5), deathY: -9, groove: true, dash: true};
+  const g = new THREE.Group(); L.group = g;
+  const key = new THREE.DirectionalLight('#fff0dc', 1.8); key.position.set(40, 50, 30); g.add(key);
+  const rim = new THREE.DirectionalLight('#ff9a6a', .8); rim.position.set(-40, 6, -60); g.add(rim);
+  const sun = glowSprite('rgba(255,236,190,1)', 15); sun.position.set(90, 70, 80); g.add(sun);
+  // Mars fills a big part of the sky from Phobos
+  const mtex = CA.canvasTex(512, 256, (c, W, H) => {
+    c.fillStyle = '#c1502e'; c.fillRect(0, 0, W, H);
+    const R2 = CA.rng(7);
+    for (let i = 0; i < 70; i++){ c.fillStyle = ['rgba(120,40,20,.35)', 'rgba(220,120,70,.3)', 'rgba(90,30,15,.3)'][i % 3]; c.beginPath(); c.ellipse(R2() * W, R2() * H, 10 + R2() * 50, 5 + R2() * 18, R2() * 3, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(70,20,10,.6)'; c.lineWidth = 5; c.beginPath(); c.moveTo(W * .3, H * .52); c.bezierCurveTo(W * .4, H * .5, W * .5, H * .56, W * .62, H * .53); c.stroke();   // Valles Marineris
+    c.fillStyle = 'rgba(255,250,245,.85)'; c.fillRect(0, 0, W, 10); c.fillRect(0, H - 12, W, 12);   // polar caps
+  });
+  const mars = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 32), new THREE.MeshStandardMaterial({map: mtex, roughness: .95})); mars.position.set(-150, -30, -170); g.add(mars);
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(72.5, 48, 32), new THREE.MeshBasicMaterial({color: '#ff9a6a', transparent: true, opacity: .14, side: THREE.BackSide, depthWrite: false})); atmo.position.copy(mars.position); g.add(atmo);
+  const deimos = new THREE.Mesh(new THREE.DodecahedronGeometry(3, 1), new THREE.MeshStandardMaterial({color: '#b9a892', flatShading: true})); deimos.scale.set(1.3, .9, 1); deimos.position.set(140, 45, -300); g.add(deimos);
+  // a red dust storm swirling far below
+  const storm = CA.canvasTex(512, 512, (c, W, H) => { const gr = c.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2); gr.addColorStop(0, 'rgba(230,120,70,.55)'); gr.addColorStop(.6, 'rgba(140,50,25,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(255,180,120,.3)'; c.lineWidth = 4; for (let i = 0; i < 9; i++){ c.beginPath(); for (let a = 0; a < 9; a += .1){ const r = 20 + a * 26 + i * 4; c.lineTo(W / 2 + Math.cos(a + i * .7) * r, H / 2 + Math.sin(a + i * .7) * r); } c.stroke(); } });
+  const stormM = new THREE.Mesh(new THREE.CircleGeometry(190, 48), new THREE.MeshBasicMaterial({map: storm, transparent: true, depthWrite: false})); stormM.rotation.x = -Math.PI / 2; stormM.position.set(0, -24, -95); g.add(stormM); L.rift = stormM;
+  // dusty rocks drifting round the path (never across it)
+  const R = CA.rng(31), N = 520;
+  const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({color: '#8a6a58', flatShading: true, roughness: .9}), N);
+  rocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rocks.frustumCulled = false;
+  const cc = new THREE.Color(), belt = rockArrays(N, R), ba = [], bd = [], bph = [], bw = [], by = [], byp = [], side = [];
+  for (let i = 0; i < N; i++){
+    side.push(i % 2 ? 1 : -1); ba.push(R() * Math.PI * 2); bd.push(12 + Math.sqrt(R()) * 44); bph.push(R() * 6.3); bw.push(.01 + R() * .016);
+    by.push((R() - .5) * 30 + 4); byp.push(R() * 6.3); belt.s.push(.3 + Math.pow(R(), 3) * 3.6);
+    rocks.setColorAt(i, cc.set(['#8a6a58', '#6b5446', '#a88a74', '#5a4438', '#9a7a62'][i % 5]));
+  }
+  const homeOf = (i, t, out) => { const d = bd[i] * (1 + .1 * Math.sin(t * .05 + bph[i])), a = ba[i] + t * bw[i] * side[i]; return out.set(side[i] * 105 + Math.cos(a) * d, by[i] + Math.sin(t * .2 + byp[i]) * .8, -95 + Math.sin(a) * d * 2.2); };
+  belt.tick = rockField(rocks, belt, homeOf); belt.tick(0, 0);
+  g.add(rocks); L.belt = belt;
+  L.spin = [[mars, 'y', .01], [deimos, 'y', .05]];
+
+  const PL = (x, y, z, r, seed = 1) => { const m = platformMesh(r, 'phobos', seed + Math.round(x * 7 + z * 3)); m.position.set(x, y, z); g.add(m); const s = {type: 'cyl', x, y, z, r, mesh: m}; L.solids.push(s); return s; };
+  // ---- dust walls: crumbly red dust that only a Tidal Dash can smash
+  const dustTex = CA.canvasTex(128, 128, (c, W, H) => { c.fillStyle = '#b4542e'; c.fillRect(0, 0, W, H); const R3 = CA.rng(5); for (let i = 0; i < 260; i++){ c.fillStyle = ['rgba(90,30,15,.5)', 'rgba(230,140,90,.45)', 'rgba(60,20,10,.4)'][i % 3]; c.fillRect(R3() * W, R3() * H, 2 + R3() * 6, 2 + R3() * 6); } c.strokeStyle = 'rgba(50,15,5,.55)'; c.lineWidth = 2; for (let i = 0; i < 6; i++){ c.beginPath(); let x = R3() * W, y = 0; c.moveTo(x, y); while (y < H){ x += (R3() - .5) * 20; y += 10 + R3() * 14; c.lineTo(x, y); } c.stroke(); } });
+  dustTex.wrapS = dustTex.wrapT = THREE.RepeatWrapping;
+  L.dustWalls = [];
+  const dustWall = (cx, cz, nx, nz, half, y0, y1, label = true) => {
+    const n = V3(nx, 0, nz).normalize(), t = V3(-n.z, 0, n.x), th = 1.1;
+    const tex = dustTex.clone(); tex.needsUpdate = true; tex.repeat.set(half / 1.6, (y1 - y0) / 3.2);
+    const grp = new THREE.Group(); grp.position.set(cx, (y0 + y1) / 2, cz); grp.rotation.y = Math.atan2(t.x, t.z) - Math.PI / 2; g.add(grp);
+    const mat = new THREE.MeshStandardMaterial({map: tex, color: '#ffffff', roughness: 1, flatShading: true, emissive: '#3a1206', emissiveIntensity: .5, transparent: true, opacity: .96});
+    const box = new THREE.Mesh(new THREE.BoxGeometry(half * 2, y1 - y0, th), mat); grp.add(box); outline(box, 1.02);
+    const RR = CA.rng(Math.round(cx * 13 + cz * 7));
+    for (let i = 0; i < 7; i++){ const b = new THREE.Mesh(new THREE.DodecahedronGeometry(.35 + RR() * .45, 0), mat); b.position.set((RR() - .5) * half * 1.8, (RR() - .5) * (y1 - y0) * .9, (RR() > .5 ? 1 : -1) * th * .45); grp.add(b); }
+    const puffs = []; for (let i = 0; i < 6; i++){ const p = glowSprite('rgba(220,120,70,.35)', 2.2 + RR() * 1.5); p.position.set((RR() - .5) * half * 1.6, (RR() - .5) * (y1 - y0) * .8, 0); grp.add(p); puffs.push(p); }
+    let lab = null; if (label){ lab = labelSprite('Dust wall', '#ffcf9a'); lab.position.set(cx, y1 + .6, cz); lab.scale.set(2.2, .42, 1); g.add(lab); }
+    const w = {c: V3(cx, 0, cz), n, t, half, y0, y1, th, grp, lab, puffs, alive: true}; L.dustWalls.push(w); return w;
+  };
+  const smash = w => {
+    w.alive = false; sfx('dustpop'); sfx('break');
+    const at = w.c.clone().setY((w.y0 + w.y1) / 2);
+    for (let i = -1; i <= 1; i++) burst(at.clone().addScaledVector(w.t, i * w.half * .6), ['#ff9a5c', '#ffcf9a', '#b4542e'][i + 1]);
+    if (w.lab) w.lab.visible = false;
+    CA.tween(.5, e => { w.grp.scale.set(1 + e * .4, 1 - e * .9, 1 + e * 1.5); w.grp.children.forEach(o => { if (o.material) o.material.opacity = (o.isSprite ? .35 : .96) * (1 - e); }); }, () => { w.grp.visible = false; });
+    if (!L.smashed){ L.smashed = true; say([['moon', 'Smashed it! Dust walls are no match for the Tidal Dash.']]); }
+  };
+  // keep Abe out of dust walls unless he is dashing (then they burst)
+  const wallsTick = () => {
+    const pv = L.prevP || P.pos.clone();
+    for (const w of L.dustWalls){
+      if (!w.alive) continue;
+      const rel = P.pos.clone().sub(w.c), a = rel.x * w.t.x + rel.z * w.t.z, d = rel.x * w.n.x + rel.z * w.n.z;
+      const pd = (pv.x - w.c.x) * w.n.x + (pv.z - w.c.z) * w.n.z;
+      if (Math.abs(a) > w.half + BODY_R || P.pos.y + 1.8 < w.y0 || P.pos.y > w.y1) continue;
+      const m = w.th / 2 + BODY_R, crossed = Math.sign(d) !== Math.sign(pd) && Math.abs(pd) < m + 1.5;
+      if (Math.abs(d) < m || crossed){
+        if (P.dashT > 0){ smash(w); continue; }
+        const sd = Math.sign(pd) || 1;
+        P.pos.x += w.n.x * (sd * m - d); P.pos.z += w.n.z * (sd * m - d);
+        const vn = P.vel.x * w.n.x + P.vel.z * w.n.z; if (vn * sd < 0){ P.vel.x -= w.n.x * vn; P.vel.z -= w.n.z * vn; }
+        if (!w.bumped || G.t - w.bumped > 1.5){ w.bumped = G.t; sfx('bump'); if (!L.bumpTip){ L.bumpTip = true; say([['moon', 'Too solid to walk through. Press E to dash into it!']]); } }
+      }
+    }
+    L.prevP = P.pos.clone();
+  };
+
+  // ---- 1 · Groove Fields: learn the air dash
+  PL(0, 0, 0, 5, 1);
+  // gap sizes (edge to edge): plain jump 4, double jump 6.5, jump + dash 7.5, the big dash gaps 12.5
+  // (a tapped jump + double jump + dash reaches about 13.6; without the dash nobody gets past about 11.3)
+  const G1 = PL(0, 0, -12.2, 3.2, 2);
+  const G2 = PL(0, 0, -24.9, 3, 3);
+  const G3 = PL(0, .4, -43.8, 3.4, 4);           // 12.5 gap: jump, double jump, then dash
+  const G4 = PL(0, 0, -63.3, 3.6, 5);            // another 12.5 gap
+  // ---- 2 · Dust Gates
+  const D1 = PL(0, 0, -75.4, 4.5, 6);
+  dustWall(0, -75.4, 0, 1, 9, -2, 5.2);          // on the ground: dash through it
+  const D2 = PL(0, 0, -90.6, 3.2, 7);
+  dustWall(0, -83.65, 0, 1, 6, -4, 6);           // floating over a 7.5 gap: jump, then dash through
+  const D3 = PL(0, .6, -109.6, 3.4, 8);
+  dustWall(0, -100, 0, 1, 6, -4, 7.4);           // over a 12.4 gap: jump, double jump, dash through
+  // side trip: Mars Express, hidden behind a dust wall to the right of D2
+  const RX = PL(13.3, 1, -90.6, 2.6, 9);
+  dustWall(6.95, -90.6, 1, 0, 5.5, -3.5, 6.5);
+  // ---- 3 · Stickney Crater: rocks round the rim of a giant crater
+  const CZ = -139, CR = 20, rimAt = th => V3(-CR * Math.sin(th), .6, CZ + CR * Math.cos(th));
+  const thetas = [0, .635, 1.596, 2.557, Math.PI];   // gaps: double jump, dash, dash, double jump
+  const K = thetas.map((th, i) => { const p = rimAt(th); return PL(p.x, p.y, p.z, 3, 10 + i); });
+  // the crater itself: a deep bowl far below the floating rim rocks
+  const bowlPts = []; for (let i = 0; i <= 14; i++){ const u = i / 14; bowlPts.push(new THREE.Vector2(.1 + u * 26, -22 + Math.pow(u, 1.6) * 12)); }
+  bowlPts.push(new THREE.Vector2(29, -9.5), new THREE.Vector2(33, -12.5));
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPts, 40), new THREE.MeshStandardMaterial({color: '#6b5a4c', roughness: 1, flatShading: true, side: THREE.DoubleSide})); bowl.position.set(0, 0, CZ); g.add(bowl);
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(27.5, 1.2, 6, 48), new THREE.MeshStandardMaterial({color: '#8a7462', roughness: 1, flatShading: true})); rimRing.rotation.x = Math.PI / 2; rimRing.position.set(0, -10, CZ); g.add(rimRing);
+  { const lab = labelSprite('Stickney crater', '#ffcf9a'); lab.position.set(0, 5.5, CZ); lab.scale.set(4, .75, 1); g.add(lab); }
+  // the dusty cave inside the crater: a ledge with a rock arch, sealed by a dust wall
+  const cave = PL(-10.2, .6, -139.5, 2.8, 20);
+  { const archM = new THREE.MeshStandardMaterial({color: '#5e5046', roughness: 1, flatShading: true});
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.1, .7, 6, 10, Math.PI), archM); arch.position.set(-10.2, .6, -139.5); arch.rotation.y = Math.PI / 2; g.add(arch); outline(arch, 1.03);
+    const back = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 0), archM); back.scale.set(.6, 1.1, 1.2); back.position.set(-7.6, 1.6, -139.5); g.add(back); }
+  dustWall(-15, -139.5, 1, 0, 4.5, -3, 5.4, false);
+  // ---- 4 · The Storm Ring
+  const E0 = PL(0, .6, -169, 3, 21);
+  const ARENA = V3(0, .6, -185);
+  PL(ARENA.x, ARENA.y, ARENA.z, 10, 22);
+  PL(0, .6, -200, 2.8, 23);                       // the beacon rock, a small hop behind the arena
+
+  const beacon = (x, y, z, lit) => {
+    const b = new THREE.Group(); b.position.set(x, y, z);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.16, .26, 2.4, 6), new THREE.MeshStandardMaterial({color: '#c9d2dc', metalness: .6, roughness: .35, flatShading: true})); post.position.y = 1.2; b.add(post); outline(post, 1.08);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.42, 0), new THREE.MeshStandardMaterial({color: lit ? '#7df9ff' : '#4a5160', emissive: lit ? '#2bd5ff' : '#000', emissiveIntensity: 1.2, flatShading: true})); gem.position.y = 2.75; b.add(gem);
+    const gl = glowSprite('rgba(125,249,255,.9)', 3.2); gl.position.y = 2.75; gl.visible = lit; b.add(gl);
+    const fx = particles(b, 26, {color: lit ? '#7df9ff' : '#8a93a3', life: 2.6, size: .16, alpha: lit ? .95 : .5, add: true, spawn: sp => { const a = Math.random() * Math.PI * 2, r = .35 + Math.random() * .75; sp.position.set(Math.cos(a) * r, 1.6 + Math.random() * 1.4, Math.sin(a) * r); sp.userData.v.set(-Math.sin(a) * .25, .45 + Math.random() * .4, Math.cos(a) * .25); }});
+    g.add(b); const bc = {b, gem, gl, fx}; (L.beacons = L.beacons || []).push(bc); return bc;
+  };
+  beacon(-2.6, 0, 1.2, true);
+  L.goal = beacon(0, .6, -200, false); L.goalPos = V3(0, .6, -200);
+
+  // stardust: on the rocks and along the easy jumps (all of it can be reached both ways)
+  const dustGeo = new THREE.OctahedronGeometry(.17, 0), dustMat = new THREE.MeshBasicMaterial({color: '#7df9ff'});
+  const addDust = (x, y, z) => { const d = new THREE.Mesh(dustGeo, dustMat); d.position.set(x, y + .9, z); g.add(d); d.add(glowSprite('rgba(125,249,255,.55)', .9)); L.dust.push({m: d, got: false}); };
+  const onRock = (s, n, rr = .55) => { for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + .5; addDust(s.x + Math.cos(a) * s.r * rr, s.y, s.z + Math.sin(a) * s.r * rr); } };
+  addDust(0, 0, -2.5); addDust(0, 0, -4.2); addDust(0, .9, -7); addDust(0, 0, -12.2);
+  addDust(0, 1.2, -18.6); addDust(0, 0, -24.9);
+  onRock(G3, 3); onRock(G4, 3);
+  addDust(-2, 0, -73); addDust(2, 0, -73); addDust(0, 0, -78);
+  onRock(D2, 3); onRock(D3, 3);
+  for (const s of K) addDust(s.x, s.y, s.z);
+  onRock(K[2], 2, .6); addDust(-10.2, .6, -140.8);
+  onRock(E0, 2);
+  for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + .4; addDust(ARENA.x + Math.cos(a) * 7.6, ARENA.y, ARENA.z + Math.sin(a) * 7.6); }
+  addDust(13.3, 1, -91.8);
+  L.dustTotal = L.dust.length;
+
+  // secrets: a Phobos rock sample in the crater cave, and Mars Express behind the side dust wall
+  const sample = new THREE.Mesh(new THREE.DodecahedronGeometry(.42, 0), new THREE.MeshStandardMaterial({color: '#3d3833', roughness: .9, emissive: '#2a1a10', emissiveIntensity: .6, flatShading: true}));
+  sample.position.set(-9.6, 1.6, -139.5); sample.add(glowSprite('rgba(255,200,150,.8)', 2.2)); g.add(sample);
+  L.secrets.push({kind: 'shard', m: sample, r: 1.4, got: false});
+  L.shardLine = ['moon', 'A Phobos rock sample! Phobos is one of the darkest things in the solar system. Did it come from Mars, or is it a captured asteroid? Scientists still wonder.'];
+  const mex = spacecraftModel('mex'); mex.scale.setScalar(.75); mex.position.set(13.3, 3.4, -90.6); mex.rotation.y = -.5; g.add(mex);
+  mex.add(glowSprite('rgba(255,214,120,.55)', 3));
+  L.secrets.push({kind: 'relic', m: mex, r: 2.4, got: false, title: 'Mars Express', text: 'The European Space Agency\'s Mars Express launched in June 2003 and arrived at Mars on Christmas Day 2003. In December 2013 it swooped just 45 km above Phobos, its closest pass ever, and it has taken some of the sharpest pictures of the little moon.'});
+
+  // Phobos, held in a column of swirling dust in the middle of the Storm Ring
+  const phobos = gameChar('phobos'); phobos.root.position.copy(ARENA); phobos.root.scale.setScalar(4.2); g.add(phobos.root); L.captive = phobos;
+  const cage = new THREE.Group(); cage.position.copy(ARENA); g.add(cage); L.cage = cage;
+  const colM = new THREE.MeshBasicMaterial({color: '#c8643a', transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide});
+  for (let i = 0; i < 3; i++){ const c = new THREE.Mesh(new THREE.CylinderGeometry(2.1 + i * .25, 1.6 + i * .3, 4.6, 14, 1, true), colM); c.position.y = 2.3; cage.add(c); }
+  L.colPuffs = []; for (let i = 0; i < 14; i++){ const p = glowSprite('rgba(220,120,70,.5)', 1.6); cage.add(p); L.colPuffs.push([p, Math.random() * 6.3, Math.random() * 4.4, .9 + Math.random() * .9]); }
+  L.cageSolid = {type: 'cyl', x: ARENA.x, y: ARENA.y + 4.6, z: ARENA.z, r: 2.2, bottom: ARENA.y}; L.solids.push(L.cageSolid);
+  // the storm ring round the arena
+  const ring = new THREE.Group(); ring.position.copy(ARENA); g.add(ring); L.stormRing = ring;
+  for (let i = 0; i < 40; i++){ const a = i / 40 * Math.PI * 2, p = glowSprite('rgba(200,100,60,.45)', 3 + (i % 3)); p.position.set(Math.cos(a) * 14, 1 + (i % 4) * 1.6, Math.sin(a) * 14); ring.add(p); }
+  // three dust devils whirling round Phobos
+  const devilM = new THREE.MeshStandardMaterial({color: '#c8643a', emissive: '#5a1a08', emissiveIntensity: .6, transparent: true, opacity: .62, depthWrite: false, side: THREE.DoubleSide, flatShading: true});
+  L.devils = [0, 1, 2].map(i => {
+    const d = new THREE.Group(); g.add(d);
+    for (let k = 0; k < 4; k++){ const c = new THREE.Mesh(new THREE.ConeGeometry(.5 + k * .38, 1.3, 9, 1, true), devilM); c.rotation.x = Math.PI; c.position.y = .7 + k * 1.05; d.add(c); }
+    const puffs = []; for (let k = 0; k < 8; k++){ const p = glowSprite('rgba(230,140,90,.45)', 1.2); d.add(p); puffs.push(p); }
+    const eye = glowSprite('rgba(255,210,59,.9)', .7); eye.position.y = 3.3; d.add(eye);
+    return {g: d, puffs, ang: i * 2.1, sp: [.42, -.55, .62][i], rad: 6.2, ph: i * 1.3, alive: true, hitT: 0};
+  });
+  L.popped = 0;
+  const devilAt = (d, t) => { const rad = 5.6 + Math.sin(t * .7 + d.ph) * 1.6; d.g.position.set(ARENA.x + Math.cos(d.ang) * rad, ARENA.y, ARENA.z + Math.sin(d.ang) * rad); };
+  L.devils.forEach(d => devilAt(d, 0));
+  L.warden = rogueWarden(DUSTY); L.warden.position.set(0, 14, -207); g.add(L.warden);
+  const cloak = new THREE.Group(); L.warden.add(cloak); L.cloak = cloak;
+  for (let i = 0; i < 18; i++){ const a = i / 18 * Math.PI * 2, p = glowSprite('rgba(200,100,60,.4)', 4); p.position.set(Math.cos(a) * 6.5, Math.sin(i * 1.7) * 2, Math.sin(a) * 6.5); cloak.add(p); }
+  L.palFlank = () => P.pos.z < -174 && !ui.freed;
+
+  const Wd = o => () => L.warden.position.clone().add(V3(...o));
+  L.cine = {shots: [
+      {dur: 3.6, pos: [16, 9, 12], tgt: [-60, 0, -120], line: ['pluto', 'Look, Abe! Mars! And its little moon Phobos is in trouble!']},
+      {dur: 3.2, pos: [7, 7, -169], tgt: [0, 3, -185], line: ['phobos', 'Help! I\'m Phobos! The Dust-Lurker trapped me in this dust storm!']},
+      {dur: 4.2, pos: Wd([3, -1.2, 13]), tgt: Wd([0, -.3, 0]), line: ['rogue', 'Phobos is falling towards Mars anyway. Let the dust have it!']},
+      {dur: 3.4, pos: 'game', tgt: 'game', line: ['moon', 'Phobos shared the Tidal Dash before the storm closed in. Press E to dash!']}],
+    after: [['', 'Level 4: Grooved Sky: rescue Phobos from the Rogue Dust-Lurker.']]};
+  L.freeCine = {shots: [
+      {dur: 4, pos: Wd([-3, -1.2, 13]), tgt: Wd([0, -.3, 0]), line: ['rogue', 'My dust devils, gone? The Council will not like this!']},
+      {dur: 2.6, pos: 'game', tgt: 'game', line: ['phobos', 'The storm is gone! Thank you, Abe and Moon!']}], after: []};
+  const zone = (z, lines) => L.zones.push({z, lines, done: false});
+  zone(-17, [['moon', 'That next gap is huge! Jump, jump again, then press E to dash across.'], ['moon', 'You get one dash in each jump. Land to get it back.']]);
+  zone(-50, [['pluto', 'Phobos goes all the way round Mars three times every day!']]);
+  zone(-68, [['moon', 'A red dust wall! Run at it and press E to dash straight through.']]);
+  zone(-78, [['moon', 'This one floats over a gap. Jump, then dash through the dust!']]);
+  zone(-89, [['moon', 'The next gap is wide AND dusty. Jump, jump again, then dash!'], ['vesta', 'Those long grooves on Phobos might be stretch marks from Mars pulling on it.']]);
+  zone(-114, [['moon', 'Stickney crater! It is about 9 km wide, nearly half as wide as Phobos.'], ['ceres', 'I can see something glinting inside the crater…']]);
+  zone(-166, [['moon', 'The Dust-Lurker spins up dust devils. Dash right through them to blow them away!'], ['moon', 'Bump into one without dashing and it will push you back.']]);
+  L.speak = {abe: 'Abe', moon: 'Moon', pluto: 'Pluto', ceres: 'Ceres', vesta: 'Vesta', phobos: 'Phobos', rogue: 'Rogue Dust-Lurker'};
+  L.intro = 'Level 4: Grooved Sky';
+  L.tips = ['Tip: the Phobos rock sample is in a dusty cave inside Stickney crater. From the rock on the far left of the rim, jump towards the middle and dash through the dust.', 'Tip: Mars Express hides to the right of the rock just after the floating dust gate. Jump at the side dust wall and dash through it.'];
+  L.startPals = ['pluto', 'ceres', 'vesta'];
+  L.magMode = () => (P.grounded || !P.dashUsed) ? ['Tidal Dash ready', '#ff9a5c'] : ['Dash used: land to recharge', '#9aa3b2'];
+
+  L.tick = (dt, t) => {
+    wallsTick();
+    { const cp = camPos(); for (const w of L.dustWalls) if (w.alive){ const rx = cp.x - w.c.x, rz = cp.z - w.c.z; w.grp.visible = !(Math.abs(rx * w.n.x + rz * w.n.z) < 1.6 && Math.abs(rx * w.t.x + rz * w.t.z) < w.half + 1 && cp.y < w.y1 + 1); } }   // never leave the camera inside a wall
+    for (const w of L.dustWalls) if (w.alive) w.puffs.forEach((p, i) => { p.position.y += Math.sin(t * 1.3 + i) * .004; p.material.rotation = t * .2 + i; });
+    // the dust column round Phobos swirls
+    L.cage.rotation.y += dt * 1.4;
+    for (const c of L.colPuffs){ c[1] += dt * 2.2; c[0].position.set(Math.cos(c[1]) * 2.3, c[2] + Math.sin(t * 2 + c[1]) * .3, Math.sin(c[1]) * 2.3); }
+    L.stormRing.rotation.y += dt * (ui.freed ? .1 : .5);
+    if (L.captive && !ui.freed) L.captive.root.position.y = ARENA.y + Math.sin(t * 1.5) * .15;
+    // dust devils
+    for (const d of L.devils){
+      if (!d.alive) continue;
+      d.ang += dt * d.sp; devilAt(d, t);
+      d.g.children.forEach((c, k) => { if (c.isMesh) c.rotation.y += dt * (5 + k); });
+      d.puffs.forEach((p, k) => { const a = t * 5 + k * .8; p.position.set(Math.cos(a) * (.6 + k * .18), .4 + k * .45, Math.sin(a) * (.6 + k * .18)); });
+      d.hitT = Math.max(0, d.hitT - dt);
+      const dx = P.pos.x - d.g.position.x, dz = P.pos.z - d.g.position.z, dd = Math.hypot(dx, dz);
+      if (dd < (P.dashT > 0 ? 2 : 1.5) && P.pos.y < ARENA.y + 4.2 && !(P.catchT > 0)){
+        if (P.dashT > 0){
+          d.alive = false; L.popped++; sfx('dustpop'); burst(d.g.position.clone().add(V3(0, 1.5, 0)), '#ff9a5c'); burst(d.g.position.clone().add(V3(0, 3, 0)), '#ffcf9a');
+          CA.tween(.45, e => d.g.scale.set(1 + e, Math.max(.01, 1 - e), 1 + e), () => { d.g.visible = false; });
+          if (L.popped >= 3) freeFriend();
+          else say([['moon', L.popped === 1 ? 'Whoosh! One dust devil gone. Two more!' : 'Only one dust devil left!']]);
+        } else if (d.hitT <= 0){
+          d.hitT = .8; const ux = dx / (dd || 1), uz = dz / (dd || 1);
+          P.vel.set(ux * 9, 6, uz * 9); P.grounded = null; P.knock = .45; abe.jump = 1; sfx('bump'); burst(P.pos.clone().add(V3(0, 1, 0)), '#c8643a');
+        }
+      }
+    }
+    if (!ui.freed){
+      L.warden.position.set(Math.sin(t * .35) * 5, 14 + Math.sin(t * .8) * 1.2, -207);
+      L.cloak.rotation.y += dt * .8;
+    } else if (L.warden.visible){ L.warden.position.y += dt * 7; L.warden.position.z -= dt * 9; if (L.warden.position.y > 70) L.warden.visible = false; }
+  };
+  L.onFree = () => {
+    ui.freedAt = G.t;
+    L.cageSolid.off = true; burst(ARENA.clone().add(V3(0, 2, 0)), '#ffcf9a');
+    CA.tween(.9, e => { L.cage.scale.set(1 + e * 1.5, Math.max(.01, 1 - e), 1 + e * 1.5); L.stormRing.scale.setScalar(1 + e * .8); L.stormRing.children.forEach(p => p.material.opacity = .45 * (1 - e)); }, () => { L.cage.visible = false; L.stormRing.visible = false; });
+    CA.tween(.8, e => L.cloak.scale.setScalar(Math.max(.01, 1 - e)));
+    L.captive.jump = 1;
+  };
+  L.rescue = {key: 'phobos', name: 'Phobos', power: 'Tidal Dash', how: 'Press E to dash: on the ground any time, or once in every jump. Dash right through red dust walls!',
+    join: [['phobos', 'Mars pulls on me with its tides, and now you can zoom like me. Keep the Tidal Dash!'], ['moon', 'The Starlight Beacon is on the little rock behind Phobos. Hop over and let\'s go home!']],
+    draw: drawPhobos, facts: [
+      ['Round Mars three times a day', 'Phobos whips round Mars about three times every day. Seen from Mars, it rises in the west and sets in the east!'],
+      ['A giant crater', 'Stickney crater is about 9 km wide, nearly half as wide as Phobos itself. Phobos is only about 22 km across.'],
+      ['Slowly falling', 'Phobos gets about 1.8 metres closer to Mars every 100 years. In 30 to 50 million years it may crash into Mars or break up into a ring.']
+    ]};
+  return L;
+}
+// Phobos: a dark grey potato with long grooves and the giant Stickney crater, close to Mars
+function drawPhobos(g, t){
+  const cx = 270, cy = 255;
+  // Mars, big, in the corner
+  const mg = g.createRadialGradient(40, 520, 20, 40, 520, 260); mg.addColorStop(0, '#e07a4a'); mg.addColorStop(1, '#8a2e14');
+  g.fillStyle = mg; g.beginPath(); g.arc(40, 540, 250, 0, 7); g.fill();
+  // the orbit, slowly spiralling in
+  g.strokeStyle = 'rgba(255,207,154,.5)'; g.setLineDash([6, 8]); g.lineWidth = 2; g.beginPath(); g.ellipse(40, 540, 420, 400, 0, -1.25, -.15); g.stroke(); g.setLineDash([]);
+  g.save(); g.translate(cx, cy); g.rotate(-.25 + Math.sin(t * .8) * .04);
+  g.beginPath(); g.ellipse(0, 0, 150, 108, 0, 0, 7); g.closePath(); g.save(); g.clip();
+  const pg = g.createRadialGradient(-50, -40, 10, 0, 0, 170); pg.addColorStop(0, '#8d8378'); pg.addColorStop(1, '#3e3832');
+  g.fillStyle = pg; g.fillRect(-160, -120, 320, 240);
+  g.strokeStyle = 'rgba(30,25,20,.55)'; g.lineWidth = 3;
+  for (let i = -6; i <= 6; i++){ g.beginPath(); g.moveTo(-170, i * 16 - 30); g.lineTo(170, i * 16 + 20); g.stroke(); }    // grooves
+  g.fillStyle = 'rgba(30,25,20,.6)'; g.beginPath(); g.ellipse(70, 20, 52, 44, 0, 0, 7); g.fill();                     // Stickney
+  g.fillStyle = 'rgba(160,150,140,.35)'; g.beginPath(); g.ellipse(62, 12, 40, 32, 0, 0, 7); g.fill();
+  for (const [x, y, r] of [[-80, -30, 10], [-40, 40, 8], [10, -60, 7], [-100, 30, 6]]){ g.fillStyle = 'rgba(30,25,20,.5)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.restore(); g.restore();
+  g.font = '600 19px Fredoka, sans-serif'; g.textAlign = 'center';
+  g.fillStyle = '#ffcf9a'; g.fillText('Stickney crater', cx + 90, cy - 70);
+  g.fillStyle = '#eaf6ff'; g.fillText('long grooves', cx - 110, cy - 120);
+  g.fillStyle = '#ffcf9a'; g.fillText('Mars', 90, 470);
+  g.fillStyle = '#eaf6ff'; g.fillText('spiralling in, 1.8 m every 100 years', cx, cy + 165);
+}
+
 function rogueWarden(look = BROWN){
   // a Rogue Planet: a round world with an angry face, cracks that glow, a crown of spikes and stuff boiling off it
   const g = new THREE.Group(), R = 3.6;
@@ -1912,7 +2199,7 @@ function startLevel(n){
   Object.assign(ui, {beaconLock: false, left: null, dust: 0, shard: false, relic: false, freed: false, done: false, caught: false, codexAt: 0, doneAt: 0, freedAt: 0, sayQ: [], sayT: 0, hint: ''});
   errBox.style.display = 'none';
   G.camF = 1; P.boostT = 0; camDrag = null; for (const k in keys) keys[k] = false; stick.x = stick.y = 0; wantJump = 0; wantPow = false;
-  P.pos.copy(L.startPos); P.vel.set(0, 0, 0); P.grounded = null; P.dj = true; P.face = Math.PI; P.lastSafe.copy(L.startPos); P.catchT = 0; P.swing = null; P.knock = 0; P.wall = null; P.wallCool = 0;
+  P.pos.copy(L.startPos); P.vel.set(0, 0, 0); P.dashT = 0; P.dashUsed = false; P.dashCool = 0; P.grounded = null; P.dj = true; P.face = Math.PI; P.lastSafe.copy(L.startPos); P.catchT = 0; P.swing = null; P.knock = 0; P.wall = null; P.wallCool = 0;
   camS.yaw = 0; camS.pitch = .32;
   P.grounded = L.solids[0];
   { const m = /gtp=(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/.exec(location.hash); if (m) P.pos.set(+m[1], +m[2], +m[3]); }   // for testing: start somewhere else in the level
@@ -1946,7 +2233,7 @@ function orbs(){
   const el = hud.querySelector('.orbs'); el.innerHTML = '';
   const add = (name, color) => { const d = document.createElement('div'); d.className = 'orb' + (name ? '' : ' empty'); d.title = name || 'Empty slot'; d.innerHTML = name ? `<i style="background:${color}"></i>` : '+'; el.appendChild(d); };
   add('Moon: Lunar Double-Jump and Gravity Catch', 'radial-gradient(circle at 35% 35%,#e8eef2,#7d8f99)');
-  const look = {pluto: ['Pluto: Barycenter Slingshot', 'radial-gradient(circle at 35% 35%,#f0d2b0,#a8764c)'], ceres: ['Ceres: Cryo-Geyser Launch', 'radial-gradient(circle at 35% 35%,#e6e8ee,#6f7180)'], vesta: ['Vesta: Magnetic Wall-Anchor', 'radial-gradient(circle at 35% 35%,#d8cbb4,#7d6d58)']};
+  const look = {pluto: ['Pluto: Barycenter Slingshot', 'radial-gradient(circle at 35% 35%,#f0d2b0,#a8764c)'], ceres: ['Ceres: Cryo-Geyser Launch', 'radial-gradient(circle at 35% 35%,#e6e8ee,#6f7180)'], vesta: ['Vesta: Magnetic Wall-Anchor', 'radial-gradient(circle at 35% 35%,#d8cbb4,#7d6d58)'], phobos: ['Phobos: Tidal Dash', 'radial-gradient(circle at 35% 35%,#a89a8a,#4e463e)']};
   for (let i = 0; i < 3; i++){ const p = pals[i]; if (p && look[p.key]) add(...look[p.key]); else add('', ''); }
 }
 function totals(){ let s = 0, r = 0; for (const l of LEVELS){ const v = save.get(l.n); if (v.shard) s++; if (v.relic) r++; } return {s, r}; }
@@ -2043,7 +2330,18 @@ addEventListener('pointercancel', () => { camDrag = null; });
 addEventListener('touchstart', () => document.body.classList.add('touch'), {once: true, passive: true});
 
 /* ---------------- physics ---------------- */
-const GRAV = 24, JUMP = 9.4, DJ = 8.6, WALK = 5.4, RUN = 8.8, BODY_R = .36;
+const GRAV = 24, JUMP = 9.4, DJ = 8.6, WALK = 5.4, RUN = 8.8, BODY_R = .36, DASH = 21, DASH_T = .24;
+// Tidal Dash (Level 4 on): a quick burst the way Abe is going. On the ground any time; in the air once per jump.
+function dashReady(){ return !P.swing && !P.wall && !(P.catchT > 0) && !(P.dashT > 0) && !(P.dashCool > 0) && (P.grounded || !P.dashUsed); }
+function startDash(){
+  if (!dashReady()) return false;
+  let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + stick.x, iz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + stick.y;
+  const sy = Math.sin(camS.yaw), cy = Math.cos(camS.yaw); let dx = ix * cy + iz * sy, dz = -ix * sy + iz * cy, l = Math.hypot(dx, dz);
+  if (l < .1){ dx = Math.sin(P.face); dz = Math.cos(P.face); l = 1; }
+  P.dashDir = V3(dx / l, 0, dz / l); P.dashT = DASH_T; P.dashCool = .35; P.face = Math.atan2(dx, dz); P.knock = 0;
+  if (!P.grounded){ P.dashUsed = true; P.vel.y = Math.max(P.vel.y, 1.2); }
+  sfx('dash'); burst(P.pos.clone().add(V3(0, .9, 0)), '#ff9a5c'); return true;
+}
 function surfaceUnder(px, pz, py, prevY){
   // highest solid top that the feet pass through this frame
   let best = null;
@@ -2089,10 +2387,12 @@ function step(dt){
   const run = keys.shift || runToggle || Math.hypot(stick.x, stick.y) > .97;
   const top = run ? RUN : WALK, want = V3(wx * top, 0, wz * top);
   const acc = P.grounded ? 14 : 9;
-  if (P.knock > 0) P.knock -= dt; else { P.vel.x = CA.lerp(P.vel.x, want.x, 1 - Math.exp(-acc * dt)); P.vel.z = CA.lerp(P.vel.z, want.z, 1 - Math.exp(-acc * dt)); }
+  if (P.dashT > 0){ P.dashT -= dt; P.vel.x = P.dashDir.x * DASH; P.vel.z = P.dashDir.z * DASH; if (P.dashT <= 0){ P.vel.x *= .5; P.vel.z *= .5; } }
+  else if (P.knock > 0) P.knock -= dt; else { P.vel.x = CA.lerp(P.vel.x, want.x, 1 - Math.exp(-acc * dt)); P.vel.z = CA.lerp(P.vel.z, want.z, 1 - Math.exp(-acc * dt)); }
+  P.dashCool = Math.max(0, (P.dashCool || 0) - dt);
   if (il > .1) P.face = Math.atan2(wx, wz);
   // jumping: a little forgiveness at ledges (coyote time) and for early presses
-  if (P.grounded) { P.coyote = .12; P.dj = true; } else P.coyote -= dt;
+  if (P.grounded) { P.coyote = .12; P.dj = true; P.dashUsed = false; } else P.coyote -= dt;
   P.wallCool = Math.max(0, P.wallCool - dt);
   if (P.wall) return wallTick(dt, il, wx, wz);
   if (wantJump > 0){
@@ -2103,6 +2403,7 @@ function step(dt){
   if (P.boostT > 0) P.boostT -= dt;
   else if (!keys[' '] && P.vel.y > 3) P.vel.y -= GRAV * dt * 1.2;   // let go early for a smaller hop
   P.vel.y -= GRAV * dt;
+  if (P.dashT > 0) P.vel.y = Math.max(P.vel.y, .4);   // a dash holds Abe level in the air
   const prevY = P.pos.y;
   P.pos.addScaledVector(P.vel, dt);
   // land on things
@@ -2321,7 +2622,7 @@ function landPuff(){
 }
 // Lunar Gravity Catch: no game over, Moon brings Abe back with a tether
 function startCatch(){
-  P.catchT = 1.6; P.vel.set(0, 0, 0); P.catchFrom = P.pos.clone();
+  P.catchT = 1.6; P.vel.set(0, 0, 0); P.dashT = 0; P.catchFrom = P.pos.clone();
   const s = P.lastSafeS; P.catchTo = s && !s.off ? V3(s.x, s.y, s.z) : L.startPos.clone();
   if (!P.tether){ P.tether = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6, 1, true), new THREE.MeshBasicMaterial({color: '#bfe2ff', transparent: true, opacity: .85})); L.group.add(P.tether); }
   P.tether.visible = true; sfx('catch');
@@ -2354,7 +2655,7 @@ function levelTick(dt){
     if (s.got) continue; s.m.rotation.y += dt * (s.kind === 'shard' ? 1.6 : .4);
     if (s.m.position.distanceTo(P.pos) < s.r + 1){
       if (s.kind === 'shard'){ s.got = true; s.m.visible = false; ui.shard = true; counts(); sfx('shard'); say([L.shardLine || ['moon', 'A primordial comet shard! It is left over from when the solar system was born, 4.6 billion years ago.']]); }
-      else { hint('Press E to look at the spacecraft'); if (wantPow){ s.got = true; ui.relic = true; counts(); s.m.children.forEach(c => c.isSprite && (c.visible = false)); postcard(s.title, s.text); } }
+      else { hint('Press E to look at the spacecraft'); if (wantPow){ wantPow = false; s.got = true; ui.relic = true; counts(); s.m.children.forEach(c => c.isSprite && (c.visible = false)); postcard(s.title, s.text); } }
     }
   }
   // story zones
@@ -2380,14 +2681,15 @@ function levelTick(dt){
     if (P.grounded && !P.swing && Math.hypot(P.pos.x - v.pos.x, P.pos.z - v.pos.z) < 1.5 && Math.abs(P.pos.y - v.pos.y) < .6) act = act || {v};
   }
   const lvAct = L.interact ? L.interact() : null;
-  if (lvAct){ hint(lvAct.hint); if (wantPow) lvAct.go(); }
-  else if (act && act.v){ hint(gey ? 'Press E for the Cryo-Geyser Launch' : 'This salty vent is frozen shut. Ceres could open it!'); if (wantPow && gey) launchGeyser(act.v); }
-  else if (near){ hint('Press E for the Barycenter Slingshot'); if (wantPow){ startSwing(near); } }
+  if (lvAct){ hint(lvAct.hint); if (wantPow){ wantPow = false; lvAct.go(); } }
+  else if (act && act.v){ hint(gey ? 'Press E for the Cryo-Geyser Launch' : 'This salty vent is frozen shut. Ceres could open it!'); if (wantPow && gey){ wantPow = false; launchGeyser(act.v); } }
+  else if (near){ hint('Press E for the Barycenter Slingshot'); if (wantPow){ wantPow = false; startSwing(near); } }
+  else if (wantPow && L.dash && !ui.hint.startsWith('Press E')) startDash();
   else if (!L.secrets.some(s => !s.got && s.kind === 'relic' && s.m.position.distanceTo(P.pos) < s.r + 1)) hint('');
-  document.getElementById('gPow').classList.toggle('ready', !!near || ui.hint.startsWith('Press E'));
+  document.getElementById('gPow').classList.toggle('ready', !!near || ui.hint.startsWith('Press E') || !!(L.dash && dashReady()));
   { const mg = document.getElementById('gMag'), mm = L.magMode && L.magMode(); mg.classList.toggle('on', !!mm);
     if (mm){ const cb = mg.parentNode.querySelector('.count'); if (cb){ const r = cb.getBoundingClientRect(), pr = mg.offsetParent && mg.offsetParent.getBoundingClientRect(); if (r.height && pr) mg.style.top = Math.round(r.bottom - pr.top + 8) + 'px'; } }
-    if (mm && mg.dataset.k !== mm[0]){ mg.dataset.k = mm[0]; mg.style.color = mm[1]; mg.innerHTML = '🧲<b></b>'; mg.querySelector('b').textContent = mm[0]; } }
+    if (mm && mg.dataset.k !== mm[0]){ mg.dataset.k = mm[0]; mg.style.color = mm[1]; mg.innerHTML = (L.dash ? '💨' : '🧲') + '<b></b>'; mg.querySelector('b').textContent = mm[0]; } }
   // goal
   if (ui.freed){
     L.goal.gem.rotation.y += dt;
@@ -2549,6 +2851,11 @@ function spacecraftModel(kind){
     for (const sx of [-1, 1]){ add(new THREE.BoxGeometry(.6, .05, .08), white, sx * .65, 0, 0);
       const cx = sx * 2; for (const [x, z] of [[0, 0], [.75, 0], [-.75, 0], [0, .75], [0, -.75]]) add(new THREE.BoxGeometry(.72, .04, .72), panel, cx + x, 0, z); }
   }
+  else if (kind === 'mex'){   // Mars Express: a gold box, two long solar wings, a dish, and two very long radar antenna booms
+    add(new THREE.BoxGeometry(.9, .8, .75), foil); dish(.45, .42);
+    for (const sx of [-1, 1]){ add(new THREE.BoxGeometry(.45, .05, .08), white, sx * .65, 0, 0); for (let k = 0; k < 2; k++) add(new THREE.BoxGeometry(.85, .04, .8), panel, sx * (1.3 + k * .9), 0, 0); }
+    for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(.015, .015, 3.4, 4), white, sx * 1.1, -.4 - .9, .3, 0, 0, sx * .6);
+  }
   else if (kind === 'wings'){ add(new THREE.BoxGeometry(.7, .7, .7), foil); for (const sx of [-1, 1]) add(new THREE.BoxGeometry(2.2, .04, .6), panel, sx * 1.5, 0, 0); dish(.35, .38); }
   else if (kind === 'tri'){ add(new THREE.CylinderGeometry(.5, .5, .5, 6), foil); for (let k = 0; k < 3; k++){ const a = k / 3 * Math.PI * 2; const p = add(new THREE.BoxGeometry(2.2, .04, .5), panel, Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5); p.rotation.y = -a; } dish(.4, .28); }
   else if (kind === 'probe'){ const pts = [new THREE.Vector2(0, .35), new THREE.Vector2(.9, 0), new THREE.Vector2(.95, -.05), new THREE.Vector2(0, -.15)]; add(new THREE.LatheGeometry(pts, 24), foil); add(new THREE.CylinderGeometry(.35, .4, .3, 12), white, 0, .45); }
@@ -2571,12 +2878,13 @@ const CAST = {
   Pluto: 'A dwarf planet far out in the Kuiper Belt, with a heart-shaped glacier and its big moon Charon.',
   Ceres: 'The biggest thing in the asteroid belt, with salty water hiding deep under its crust.',
   Vesta: 'The second biggest world in the asteroid belt, with an iron core and a giant crater.',
+  Phobos: 'The bigger of Mars\'s two little moons, covered in long grooves, with a giant crater called Stickney.',
 };
 const VILLAINS = {
   1: {look: BROWN, about: 'A failed star wandering in the dark. It tied Pluto up with Dark Energy tethers.', hint: 'Something dark and burning hides beyond Neptune…'},
   2: {look: ICY, about: 'A frozen wanderer that trapped Ceres in ice and throws icy shards.', hint: 'Something very cold is drifting through the asteroid belt…'},
   3: {look: METAL, about: 'A heavy, magnetic Rogue that caged Vesta in the asteroid belt and hurls iron shards.', hint: 'Something heavy and magnetic is pulling metal rocks together…'},
-  4: {hint: 'A shadow is creeping through the red dust near Mars…'},
+  4: {look: DUSTY, about: 'A sneaky Rogue that hides in red dust storms. It trapped Phobos in a whirl of dust near Mars.', hint: 'A shadow is creeping through the red dust near Mars…'},
   5: {hint: 'Deep under the ice, something is freezing a hidden ocean…'},
   6: {hint: 'A giant even bigger than Jupiter is stirring up storms…'},
   7: {hint: 'A thick orange haze is rolling in…'},
@@ -2616,8 +2924,16 @@ Object.assign(CHARS, {
   psyche: {name: 'Psyche', role: 'Spacecraft · Level 3', lv: 3, craft: 'psyche', bio: 'The NASA spacecraft on its way to Psyche, a metal-rich asteroid.',
     facts: ['Launched in October 2023.', 'Flew past Mars in 2026 for a gravity boost.', 'Should reach asteroid Psyche in 2029, pushed by glowing blue ion thrusters.']}
 });
-const CRAFT_KEY = {1: 'nh', 2: 'dawn', 3: 'psyche'};
-const CHAR_ORDER = ['abe', 'moon', 'pluto', 'ceres', 'vesta', 'brown', 'icy', 'metal', 'nh', 'dawn', 'psyche'];
+Object.assign(CHARS, {
+  phobos: {name: 'Phobos', role: 'Friend · Level 4', lv: 4, bio: 'The bigger of Mars\'s two little moons: a dark, grooved potato that whips round Mars three times a day.', power: 'Tidal Dash',
+    facts: ['Phobos is only about 22 km across.', 'Its Stickney crater is about 9 km wide.', 'It gets about 1.8 metres closer to Mars every 100 years.']},
+  lurker: {name: 'Rogue Dust-Lurker', role: 'Villain · Level 4', lv: 4, villain: true, look: () => DUSTY, bio: 'A sneaky Rogue that hides in red dust storms. It trapped Phobos in a whirl of dust.',
+    facts: ['Its dust devils blew apart when Abe dashed through them.', 'Real fact: Mars has dust storms that can cover the whole planet.', 'It works for the Rogue Council… who are they?']},
+  mex: {name: 'Mars Express', role: 'Spacecraft · Level 4', lv: 4, craft: 'mex', bio: 'The European Space Agency\'s orbiter that has studied Mars, and Phobos, since 2003.',
+    facts: ['Launched in June 2003 and arrived at Mars on Christmas Day 2003.', 'In December 2013 it flew just 45 km above Phobos, its closest pass.', 'It has taken some of the sharpest pictures of Phobos.']}
+});
+const CRAFT_KEY = {1: 'nh', 2: 'dawn', 3: 'psyche', 4: 'mex'};
+const CHAR_ORDER = ['abe', 'moon', 'pluto', 'ceres', 'vesta', 'phobos', 'brown', 'icy', 'metal', 'lurker', 'nh', 'dawn', 'psyche', 'mex'];
 function charUnlocked(k){
   const d = CHARS[k]; if (!d.lv) return true;
   const sv = save.get(d.lv), here = L && L.n === d.lv;
@@ -2745,7 +3061,7 @@ function openPeek(lv, from){
     const info = CAST[l.rescue], done = save.get(l.n).done;
     if (info && done){ const f = gameChar(l.rescue.toLowerCase()); f.root.scale.setScalar(2.4); if (f.shadow) f.shadow.visible = false; peekItem(cast, f.root, l.rescue, info + ' Power: ' + l.power + '.', {cls: 'hero', got: true, spin: .4, char: l.rescue.toLowerCase()}); }
   }
-  for (const l of LEVELS.slice(0, n)){ const v = VILLAINS[l.n]; if (!v || !v.look) continue; const w = rogueWarden(v.look); peekItem(cast, w, l.warden, v.about, {cls: 'villain', spin: .25, char: ({1: 'brown', 2: 'icy', 3: 'metal'})[l.n]}); }
+  for (const l of LEVELS.slice(0, n)){ const v = VILLAINS[l.n]; if (!v || !v.look) continue; const w = rogueWarden(v.look); peekItem(cast, w, l.warden, v.about, {cls: 'villain', spin: .25, char: ({1: 'brown', 2: 'icy', 3: 'metal', 4: 'lurker'})[l.n]}); }
   const nv = LEVELS[n], tease = nv && VILLAINS[nv.n];
   if (tease){ const w = rogueWarden(tease.look || BROWN); if (!tease.look) w.scale.set(1.1, .95, 1.1); peekItem(cast, w, '???', tease.hint, {cls: 'tease', sil: true, rim: 'rgba(255,90,120,.55)', spin: .15}); }
   for (const l of LEVELS.slice(n)){

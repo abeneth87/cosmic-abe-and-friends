@@ -91,6 +91,7 @@ button{font:inherit;color:inherit}
   <ul>
     <li>Story, characters and artwork: Abe</li>
     <li>Space facts: checked against NASA Science (science.nasa.gov)</li>
+    <li>Mars pictures in Chapter 5: NASA/JPL-Caltech/MSSS and NASA/JPL-Caltech/University of Arizona; ESA/DLR/FU Berlin (CC BY-SA 3.0 IGO). Mars Facts posters: NASA</li>
     <li>Further exploring: NASA's Eyes on the Solar System, NASA/JPL-Caltech</li>
     <li>Fonts: Fredoka and Comic Neue from Google Fonts (SIL Open Font Licence)</li>
   </ul>
@@ -109,7 +110,7 @@ button{font:inherit;color:inherit}
 .ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ov path,.ov rect{vector-effect:non-scaling-stroke;stroke-width:.12cqw}
 .tx{position:absolute;display:flex;flex-direction:column;overflow:hidden;font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Comic Sans","Trebuchet MS",sans-serif;line-height:1.18;color:#000}
-.tx p{margin:0;white-space:pre-wrap}
+.tx p{margin:0;white-space:pre-wrap;font-size:0}
 .bubble .in,.caption .in{pointer-events:auto;cursor:pointer}
 .text .tx{overflow:visible;text-shadow:.15cqw .15cqw .25cqw #0008}
 .caption .tx{font-family:"Comic Neue","Comic Sans MS",sans-serif;font-style:italic;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
@@ -169,7 +170,7 @@ button{font:inherit;color:inherit}
 // a chapter with "url" lives on another page.
 window.COMIC_CFG = window.COMIC_CFG || {
   three: '../',
-  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}}
+  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}, 5: {title: 'Where did Earth\'s robot go?', base: 'ch5/'}}
 };
 </script>
 <script>
@@ -179,7 +180,8 @@ const META = {
   1: {facts: 77, endH: 'The end of Chapter 1!', endP: 'Next time on Galaxy News: is Jupiter really fat? Find out in Chapter 2.'},
   2: {facts: 58, endH: 'The end of Chapter 2!', endP: 'Two asteroids are heading this way! Is Mars safe? Chapter 3 is coming soon.'},
   3: {facts: 35, endH: 'The end of Chapter 3!', endP: 'Mars sent a gift down by parachute! What is inside? Find out in Chapter 4.'},
-  4: {facts: 9, factsEnd: 75, endH: 'The end of Chapter 4!', endP: 'Earth\'s robot rover ran off with the new telescope! Where did it go? Find out in Chapter 5.'}
+  4: {facts: 9, factsEnd: 75, endH: 'The end of Chapter 4!', endP: 'Earth\'s robot rover ran off with the new telescope! Where did it go? Find out in Chapter 5.'},
+  5: {facts: 6, factsEnd: 17, endH: 'The end of Chapter 5!', endP: 'The helicopter flew away with Moon! Who is controlling it? Chapter 6 is coming soon.'}
 };
 let D = [], CH = 1, BASE = '', FACTS = 76, FACTS_END = 1e9, LAST = 0;
 const DATA = {};
