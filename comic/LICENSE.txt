@@ -37,5 +37,15 @@ restrictions above:
     NASA/JPL-Caltech/University of Arizona, used under NASA's media guidelines;
     ESA/DLR/FU Berlin (Mars Express), CC BY-SA 3.0 IGO
     (https://creativecommons.org/licenses/by-sa/3.0/igo/)
+  - Ingenuity pictures and film stills in the Chapter 6 comic: NASA/JPL-Caltech,
+    used under NASA's media guidelines
+  - New Horizons, Cassini and IBEX 3D models in chapters/ch07: provided by Abe
+  - Chapter 7 pictures and film stills: NASA/Johns Hopkins APL/Southwest Research Institute,
+    NASA/JPL-Caltech/Space Science Institute, University of Arizona, ESA and ESA/Rosetta
+  - Deep Impact, EPOXI and James Webb 3D models in chapters/ch08: provided by Abe
+  - Chapter 8 pictures: NASA/JPL-Caltech/University of Maryland, NASA/ESA/STScI,
+    NRAO/AUI/NSF and Arecibo Observatory/NSF
+  - Chapter 9 nebula, star and supernova pictures: from Abe's slides; many come from NASA, ESA,
+    STScI and other observatories. The galaxy, stars and black hole are drawn by the page's own code
 Space facts were checked against NASA Science (science.nasa.gov). This is a
 fan-made learning project, not affiliated with or endorsed by NASA.

@@ -92,6 +92,13 @@ button{font:inherit;color:inherit}
     <li>Story, characters and artwork: Abe</li>
     <li>Space facts: checked against NASA Science (science.nasa.gov)</li>
     <li>Mars pictures in Chapter 5: NASA/JPL-Caltech/MSSS and NASA/JPL-Caltech/University of Arizona; ESA/DLR/FU Berlin (CC BY-SA 3.0 IGO). Mars Facts posters: NASA</li>
+    <li>Ingenuity pictures and film stills in Chapter 6: NASA/JPL-Caltech</li>
+    <li>New Horizons pictures and films in Chapter 7: NASA/Johns Hopkins APL/Southwest Research Institute</li>
+    <li>Cassini and Huygens pictures and films in Chapter 7: NASA/JPL-Caltech/Space Science Institute, ESA, University of Arizona</li>
+    <li>Deep Impact, Tempel 1 and Hartley 2 pictures in Chapter 8: NASA/JPL-Caltech/University of Maryland</li>
+    <li>Webb and Hubble pictures in Chapter 8: NASA, ESA, STScI. Radio telescopes: NRAO/AUI/NSF, Arecibo Observatory/NSF</li>
+    <li>Nebula, star and supernova pictures in Chapter 9: from Abe's slides. Many come from NASA, ESA, STScI and other observatories</li>
+    <li>Rosetta, Philae and Comet 67P pictures and film stills in Chapter 7: ESA, ESA/Rosetta</li>
     <li>Further exploring: NASA's Eyes on the Solar System, NASA/JPL-Caltech</li>
     <li>Fonts: Fredoka and Comic Neue from Google Fonts (SIL Open Font Licence)</li>
   </ul>
@@ -170,7 +177,7 @@ button{font:inherit;color:inherit}
 // a chapter with "url" lives on another page.
 window.COMIC_CFG = window.COMIC_CFG || {
   three: '../',
-  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}, 5: {title: 'Where did Earth\'s robot go?', base: 'ch5/'}}
+  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}, 5: {title: 'Where did Earth\'s robot go?', base: 'ch5/'}, 6: {title: 'Who is controlling the helicopter?', base: 'ch6/'}, 7: {title: 'Who is coming in the school bus?', base: 'ch7/'}, 8: {title: 'Who is coming in the school bus? Part 2', base: 'ch8/'}, 9: {title: 'Where is the Milky Way?', base: 'ch9/'}}
 };
 </script>
 <script>
@@ -181,7 +188,11 @@ const META = {
   2: {facts: 58, endH: 'The end of Chapter 2!', endP: 'Two asteroids are heading this way! Is Mars safe? Chapter 3 is coming soon.'},
   3: {facts: 35, endH: 'The end of Chapter 3!', endP: 'Mars sent a gift down by parachute! What is inside? Find out in Chapter 4.'},
   4: {facts: 9, factsEnd: 75, endH: 'The end of Chapter 4!', endP: 'Earth\'s robot rover ran off with the new telescope! Where did it go? Find out in Chapter 5.'},
-  5: {facts: 6, factsEnd: 17, endH: 'The end of Chapter 5!', endP: 'The helicopter flew away with Moon! Who is controlling it? Chapter 6 is coming soon.'}
+  5: {facts: 6, factsEnd: 17, endH: 'The end of Chapter 5!', endP: 'The helicopter flew away with Moon! Who is controlling it? Find out in Chapter 6.'},
+  6: {facts: 10, factsEnd: 23, endH: 'The end of Chapter 6!', endP: 'Beep beep! Who is coming in the school bus? Find out in Chapter 7.'},
+  7: {facts: 6, factsEnd: 51, endH: 'The end of Chapter 7!', endP: 'Beep beep! Who is coming in the school bus next? Find out in Chapter 8.'},
+  8: {facts: 4, factsEnd: 25, endH: 'The end of Chapter 8!', endP: 'Everyone is on the flying bus! But where is the Milky Way? Find out in Chapter 9.'},
+  9: {facts: 8, factsEnd: 27, endH: 'The end of Chapter 9!', endP: 'What a trip through the galaxy! But how did the Solar System get its name? Chapter 10 is coming soon.'}
 };
 let D = [], CH = 1, BASE = '', FACTS = 76, FACTS_END = 1e9, LAST = 0;
 const DATA = {};
