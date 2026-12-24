@@ -150,5 +150,42 @@ window.WORDS = {
     ['we call it a pulsar', 'Pulsar', 'A spinning star that sends out regular blips'],
     ['gives off X-rays', 'X-rays', 'A strong kind of light we cannot see', 'Doctors use them to see bones'],
     ['the simplest elements', 'Element', 'A basic building block', 'Everything is made of elements']
+  ],
+  10: [
+    ['go to ancient Greece', 'Ancient', 'Very, very old', 'From a time thousands of years ago'],
+    ['Look at that temple', 'Temple', 'A special building made to honour a god'],
+    ['Astronomy is a science', 'Astronomy', 'The science of stars, planets and space'],
+    ['Astrology is an old', 'Astrology', 'An old belief that the stars change our lives', 'It is not a science'],
+    ['the stars were their calendar', 'Calendar', 'A way to keep track of days, months and years'],
+    ['time to harvest', 'Harvest', 'To gather the crops when they are ripe'],
+    ['plough the fields', 'Plough', 'To dig and turn the soil before planting'],
+    ['called them wanderers', 'Wanderer', 'Someone who moves from place to place'],
+    ['I am the messenger', 'Messenger', 'Someone who carries messages'],
+    ['shines like a jewel', 'Jewel', 'A beautiful, sparkling stone'],
+    ['It is only rust', 'Rust', 'The red-brown stuff that grows on old, wet iron'],
+    ['with my thunderbolt', 'Thunderbolt', 'A flash of lightning with a loud crash of thunder'],
+    ['god of the underworld', 'Underworld', 'In old stories, a dark land deep under the ground'],
+    ['makes me invisible', 'Invisible', 'Something that cannot be seen'],
+    ['goddess of quarrels', 'Quarrel', 'An angry argument'],
+    ['a golden chariot', 'Chariot', 'An old cart with two wheels, pulled by horses'],
+    ['Solar means of', 'Solar', 'To do with the Sun', 'Solar panels make power from sunshine']
+  ],
+  11: [
+    ['picture that people see', 'Constellation', 'A picture that we make by joining stars'],
+    ['marched out', 'March', 'To walk in step, like soldiers in a parade'],
+    ['Roman festival', 'Festival', 'A special day when people celebrate together'],
+    ['calendar and the seasons', 'Season', 'A part of the year, like summer or winter'],
+    ['the whole sky into 88', 'Astronomer', 'A scientist who studies space'],
+    ['a sextant, they', 'Measure', 'To find out how big, how far or how high something is'],
+    ['a nymph called', 'Nymph', 'In old stories, a spirit who lives in nature'],
+    ['The Herdsman follows', 'Herdsman', 'Someone who looks after a group of animals'],
+    ['the first lyre', 'Lyre', 'A small, old harp'],
+    ['the Golden Fleece', 'Fleece', 'The woolly coat of a sheep'],
+    ['a centaur: half', 'Centaur', 'In old stories, half human and half horse'],
+    ['called the zodiac', 'Zodiac', 'The ring of star pictures that the Sun passes'],
+    ['stars are faint', 'Faint', 'Not bright, so it is hard to see'],
+    ['for being fair', 'Fair', 'Treating everybody in the right way'],
+    ['the archer. His', 'Archer', 'Someone who shoots arrows with a bow'],
+    ['Earth wobbles', 'Wobble', 'To rock slowly from side to side']
   ]
 };
