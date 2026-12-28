@@ -28,6 +28,13 @@ The Kindle edition of "Cosmic Abe & Friends": https://www.amazon.com/dp/B0HRTMD4
 Third-party parts keep their own licences and are not covered by the
 restrictions above:
   - A-Frame and three.js (3D engine), MIT licence, loaded from a public CDN
+  - Fonts Modak and Baloo 2 in kit/, by Ek Type, SIL Open Font License 1.1
+  - Films and photos in chapters/film/, chapters/ch23/real/, chapters/ch24/real/
+    and the comics' "xv" pictures: NASA and its partners, credited in "About".
+    The Mars crater flights are by ESA/DLR/FU Berlin, CC BY-SA 3.0 IGO
+    (shortened). The comet film is by ESA/Rosetta/MPS for OSIRIS Team
+    MPS/UPD/LAM/IAA/SSO/INTA/UPM/DASP/IDA, GIF by Jacint Roger Perez,
+    CC BY-SA 4.0 (made smaller). You may reuse those two under their licences.
   - Fredoka and Comic Neue fonts from Google Fonts, SIL Open Font Licence
   - The Mars 2020 Perseverance rover 3D model in chapters/ch04/perseverance, by NASA/JPL-Caltech,
     from NASA's 3D resources (science.nasa.gov); used under NASA's media guidelines

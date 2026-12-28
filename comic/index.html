@@ -31,8 +31,9 @@ button{font:inherit;color:inherit}
 .chap{color:var(--ink);font:600 15px Fredoka,sans-serif;background:#141d52;border:2px solid #2b3a85;border-radius:999px;padding:8px 14px;min-height:44px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .chap::after{content:" ▾";color:var(--sun)}
 .chap:hover{border-color:var(--sky)}
-.chmenu{position:absolute;top:50px;left:0;z-index:30;display:none;min-width:240px;background:#0d1442;border:2px solid #2f3f95;border-radius:16px;padding:8px;box-shadow:0 14px 40px #000a}
+.chmenu{position:absolute;top:50px;left:0;z-index:30;display:none;min-width:240px;background:#0d1442;border:2px solid #2f3f95;border-radius:16px;padding:8px;box-shadow:0 14px 40px #000a;max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--sun) #141d52}
 .chmenu.on{display:grid;gap:6px}
+@media (min-width:760px){.chmenu.on{grid-template-columns:1fr 1fr;width:min(620px,70vw)}}
 .chmenu a,.chmenu button{display:block;text-align:left;text-decoration:none;color:#fff;background:#141d52;border:2px solid #2b3a85;border-radius:12px;padding:10px 12px;font:600 15px Fredoka,sans-serif;cursor:pointer;min-height:44px}
 .chmenu .cur{border-color:var(--sun)}
 .chmenu small{display:block;color:var(--sun);font-size:12px}
@@ -75,6 +76,8 @@ button{font:inherit;color:inherit}
   <h2 id="supH">Support Abe</h2>
   <p>Enjoying the adventures? You can support Abe by buying the Kindle edition of <b>Cosmic Abe &amp; Friends</b>.</p>
   <a class="big kindle" href="https://www.amazon.com/dp/B0HRTMD4Q1" target="_blank" rel="noopener">Get the Kindle edition on Amazon</a>
+  <p>Or treat him to a cup of his favourite drink:</p>
+  <button class="big" data-tea type="button" style="background:#ffd873;color:#432446;border-color:#ffd873;margin-bottom:12px">Lemon honey tea for Abe</button>
   <p class="small">Kids: please ask a grown-up before buying anything.</p>
   <button class="big alt" id="supClose">Close</button>
 </div></div>
@@ -89,6 +92,7 @@ button{font:inherit;color:inherit}
   <a class="big alt" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Open NASA's Eyes on the Solar System</a>
   <h3>Credits</h3>
   <ul>
+    <li>Sound words and the tea page: from Abe’s own project “Love U Honey”. Their fonts, Modak and Baloo 2, are by Ek Type (SIL Open Font License)</li>
     <li>Story, characters and artwork: Abe</li>
     <li>Space facts: checked against NASA Science (science.nasa.gov)</li>
     <li>Mars pictures in Chapter 5: NASA/JPL-Caltech/MSSS and NASA/JPL-Caltech/University of Arizona; ESA/DLR/FU Berlin (CC BY-SA 3.0 IGO). Mars Facts posters: NASA</li>
@@ -98,7 +102,9 @@ button{font:inherit;color:inherit}
     <li>Deep Impact, Tempel 1 and Hartley 2 pictures in Chapter 8: NASA/JPL-Caltech/University of Maryland</li>
     <li>Webb and Hubble pictures in Chapter 8: NASA, ESA, STScI. Radio telescopes: NRAO/AUI/NSF, Arecibo Observatory/NSF</li>
     <li>Nebula, star and supernova pictures in Chapter 9: from Abe's slides. Many come from NASA, ESA, STScI and other observatories</li>
+    <li>Pictures in Chapters 10, 11 and 12: from Abe's slides. Planet friends in costume and glowing star figures: from the 3D story. Star positions: d3-celestial by Olaf Frohn (BSD licence). Meteor colours: NASA</li>
     <li>Rosetta, Philae and Comet 67P pictures and film stills in Chapter 7: ESA, ESA/Rosetta</li>
+    <li>Moving pictures: NASA/JHUAPL/SwRI (Pluto, Arrokoth), NASA and ESA (Jupiter), NASA/JPL-Caltech, NASA/JPL/Space Science Institute (Saturn, Enceladus), ESA/NASA/JPL/University of Arizona (Titan), NASA Goddard/CI Lab (star crash), ESA/DLR/FU Berlin (Mars craters, CC BY-SA 3.0 IGO, shortened), ESA/Rosetta/MPS for OSIRIS Team (comet, CC BY-SA 4.0, GIF by Jacint Roger Perez), James O'Donoghue/NASA (spinning planets). Path films of spacecraft: from Abe's slides</li>
     <li>Further exploring: NASA's Eyes on the Solar System, NASA/JPL-Caltech</li>
     <li>Fonts: Fredoka and Comic Neue from Google Fonts (SIL Open Font Licence)</li>
   </ul>
@@ -172,19 +178,22 @@ button{font:inherit;color:inherit}
   <button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
 
+<style>@font-face{font-family:'Modak';font-weight:400;font-display:swap;src:url(../kit/modak.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:500;font-display:swap;src:url(../kit/baloo2-500.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:700;font-display:swap;src:url(../kit/baloo2-700.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../kit/baloo2-800.woff2) format('woff2')}</style>
+<script src="../kit/abe-comic-kit.js"></script>
+<script>window.COMIC_POPS = {"1": [["didnt you know", "OH NO!", "p"], ["forgot to bring the cooling", "OOPS!", "p"], ["we should stay cool", "COOL!", "b"], ["thanks your majesty", "TA-DA!", "y"], ["why are you spinning", "WHOOSH!", "y"], ["still cold shivering", "BRRR!", "b"], ["pluto calls jupiter as fat", "GASP!", "r"], ["did you just call me big", "STOMP!", "r"], ["can you come down from your stone house", "KNOCK!", "y"], ["we are going to pluto", "WHOOSH!", "b"], ["hey earth did you see pluto", "HEY!", "y"], ["we should stay cool", "COOL!", "b"], ["greetings of the day", "TA-DA!", "y"], ["that was super fast", "ZOOM!", "o"], ["spinning backwards", "WHOOSH!", "y"], ["thats my routine exercise", "SPIN!", "p"], ["you keep sending rovers and toys", "VROOM!", "r"], ["i will run ahead faster", "ZOOM!", "o"], ["its freezing all the time", "BRRR!", "b"], ["come out", "KNOCK!", "y"], ["welcome to my home", "TA-DA!", "p"], ["you have mountains made of ice", "WOW!", "b"], ["they are eris", "TA-DA!", "g"]], "2": [["no point in explaining", "STOMP!", "r"], ["woah what are those", "WOW!", "p"], ["wow mars you have", "WOW!", "y"], ["jupiter in the race track", "GO!", "g"], ["show us what you got", "WHOOSH!", "o"], ["lets go meet earth", "YAY!", "g"], ["is mars going to be hit", "OH NO!", "r"], ["yeah whatever you guys", "HMPH!", "r"], ["bye all", "STOMP!", "r"], ["when they went back in time", "WHOOSH!", "p"], ["show us what", "GO!", "g"], ["i will toss you", "HEY!", "r"], ["are they going to hit us", "EEK!", "p"]], "3": [["that wont hit us", "PHEW!", "g"], ["they look like peanut", "GOTCHA!", "g"], ["what if they hit", "OH NO!", "p"], ["many cool things about deimos", "TA-DA!", "y"], ["i want you to open it", "TA-DA!", "y"], ["wow mars", "WOW!", "b"], ["are they going to hit us", "EEK!", "p"], ["let me catch them", "GOTCHA!", "g"], ["that looks much better", "TA-DA!", "y"], ["poor earth", "OH NO!", "p"], ["here it comes", "TA-DA!", "y"]], "4": [["wow thanks mars", "WOW!", "y"], ["vroom vroom", "VROOM!", "r"], ["playing with his robot toys", "OH NO!", "r"], ["vroom", "VROOM!", "r"], ["playing with his robot toys", "OH NO!", "r"]], "5": [["where the toy has gone", "ZOOM!", "r"], ["looks cool", "COOL!", "b"], ["i get huge dust storms", "WHOOSH!", "o"], ["wow so big", "WOW!", "y"], ["how big is this", "GULP!", "p"], ["i know this place", "AHA!", "g"], ["it fits perfectly", "TA-DA!", "y"], ["wow so big", "WOW!", "y"], ["thats our telescope", "AHA!", "y"], ["its a helicopter", "WOW!", "p"]], "6": [["this will land in a few seconds", "WHIRR!", "b"], ["they need to push enough air", "WHOOSH!", "b"], ["many times faster than an earth", "WHIRR!", "y"], ["thats taller than a house", "WOW!", "y"], ["so cool at night", "BRRR!", "b"], ["its too big in front", "UH-OH!", "r"], ["woah so many", "WOW!", "p"], ["i have got a surprise friend", "TA-DA!", "g"], ["they spin about 2 400", "WHIRR!", "b"], ["they were all back", "WHOOSH!", "p"], ["too big in front of the house", "UH-OH!", "r"], ["give the bus some space", "VROOM!", "r"], ["any guess who is in it", "KNOCK!", "p"]], "7": [["someone we found recently", "TA-DA!", "p"], ["sitting there in titan", "BRRR!", "o"], ["bye guys", "BYE!", "y"], ["looks like a shooting star", "WHOOSH!", "b"], ["looks like a rubber duck", "QUACK!", "y"], ["but it bounced and landed", "BOING!", "r"], ["hey its pluto", "TA-DA!", "p"], ["spend some time with us", "YAY!", "g"], ["hey its saturn", "TA-DA!", "y"], ["hey its jupiter", "TA-DA!", "o"], ["a shooting star so cool", "WHOOSH!", "b"], ["rubber duck", "QUACK!", "y"]], "8": [["we are going to see a big hole", "BOOM!", "r"], ["what just happened", "FLASH!", "y"], ["hit it with a 100 kg", "CRASH!", "r"], ["everyone is here", "YAY!", "p"], ["its our mars rover", "BEEP!", "g"], ["why is it so bright", "FLASH!", "y"], ["the bus is back", "HONK!", "y"], ["hey its mars", "TA-DA!", "o"], ["everyone is here", "YAY!", "p"]], "9": [["and how big is this", "WOW!", "b"], ["you want the full direction", "OKAY!", "g"], ["but we dont know much about you", "HMMM!", "p"], ["staying cool", "COOL!", "b"], ["happy young days", "HOORAY!", "y"], ["i am the guide for this trip", "HONK!", "y"], ["staying cool", "COOL!", "b"], ["what else do you want to know", "HOORAY!", "g"]], "10": [["okay lets go", "WHOOSH!", "b"], ["wait wait", "WAIT!", "r"], ["thats nice to know", "AHA!", "y"], ["you still havent told us", "HEY!", "p"]], "11": [["thats cool but", "HMMM!", "p"], ["oh thats cool", "COOL!", "b"], ["lets go to the milky way", "WHOOSH!", "p"]], "12": [["the shooting star missed us", "PHEW!", "g"], ["there is no such thing as", "HUH?", "p"], ["smart mars", "HA HA!", "r"], ["missed us", "PHEW!", "g"]], "13": [["in 1531 1607 and 1682", "AHA!", "y"], ["wait until you see the tai", "WOW!", "b"], ["brought it back to earth", "FLOP!", "p"], ["hit a comet on purpose", "BOOM!", "r"], ["number 3 is a meteor", "FLASH!", "y"], ["bump the bus landed", "BUMP!", "r"], ["i thought a comet was white", "CRUNCH!", "b"], ["look how high i can jump", "BOING!", "r"], ["fssss", "FSSSH!", "b"], ["and it fell to pieces", "CRUMBLE!", "o"], ["comets are so cool", "HOORAY!", "b"]], "13.5": [["a picnic a picnic", "YUM!", "y"], ["what a beautiful rainbow", "WOW!", "p"], ["that makes a rainbow", "TA-DA!", "g"], ["bees can see a colour", "BZZZ!", "y"], ["the flower has a secret pattern", "WOW!", "p"], ["food finally", "YUM!", "r"], ["it is me did you know it", "TA-DA!", "r"], ["it was me with my rings", "TA-DA!", "y"], ["that was easy i think", "DING!", "g"], ["i ate all the fruit", "BURP!", "o"], ["i am proud of you", "HOORAY!", "y"]], "14": [["no it is not a solid road", "OOPS!", "p"], ["who landed on my moon titan", "BUMP!", "o"], ["like a tiny", "WHEEE!", "b"], ["the pieces come together", "TWIRL!", "b"], ["just a floating ring of ice", "WOW!", "y"], ["wow really", "WOW!", "p"], ["it is not a solid road", "OOPS!", "p"], ["bonk bump boing", "BONK!", "r"], ["we fell right through the ring", "FLOP!", "b"], ["gone only a line", "POOF!", "b"], ["my ice loves to dance", "TWIRL!", "b"], ["i want to run too", "ZOOM!", "o"]], "15": [["a big rock hit him", "BONK!", "r"], ["like a cookie half in", "YUM!", "y"], ["people sent two explorers", "WHOOSH!", "o"], ["each one gave them a push", "WHEEE!", "y"], ["under his parachutes", "POOF!", "p"], ["i am a bird", "FLAP!", "y"], ["she dived into my clouds", "WHOOSH!", "b"], ["like a cookie half in chocolate", "YUM!", "y"], ["wrong way", "HONK!", "r"], ["the bus landed on titan", "FLOP!", "o"], ["everything is orange", "HOORAY!", "o"], ["minus 179 degrees", "BRRR!", "b"], ["it is raining methane", "SPLISH!", "b"], ["i am a bird", "FLAP!", "y"], ["a flying robot", "WHIRR!", "b"]], "16": [["but the cracks are warm", "HMMM!", "r"], ["fountains he is spraying", "WHOOSH!", "b"], ["it is just like home", "BRRR!", "b"], ["they shoot water vapour", "WHOOSH!", "b"], ["a snowman with a ring", "TA-DA!", "g"], ["there is a whole ocean", "WOW!", "b"], ["he is spraying water", "WHOOSH!", "b"], ["landed in the snow", "CRUNCH!", "b"], ["it is just like home", "BRRR!", "b"], ["i am still going up", "WHEEE!", "y"], ["the bus is a submarine", "SPLASH!", "b"], ["bloop", "BLOOP!", "b"]], "17": [["mountains on a ring", "WOW!", "p"], ["wearing a crown of light", "WOW!", "y"], ["hello everybody at home", "HELLO!", "g"], ["let us all wave back", "HELLO!", "b"], ["a giant balloon", "POOF!", "r"], ["there is a bridge in the sky", "WOW!", "b"], ["flash crash boom", "BOOM!", "y"], ["giant storms", "CRACKLE!", "b"], ["the sun is sleeping", "SHHH!", "p"], ["cat scratches", "MEOW!", "o"]], "18": [["we want to know", "PLEASE!", "r"], ["the others spin like tops", "WHOOSH!", "b"], ["things bump", "BUMP!", "r"], ["tick tock", "TICK!", "y"], ["the bus jumped out into the young", "WHOOSH!", "p"], ["i was such a cute baby", "AWWW!", "y"], ["behind you", "EEK!", "r"], ["he fell over", "FLOP!", "b"], ["crrrack boom", "BOOM!", "r"], ["it broke the planet", "OH NO!", "p"], ["aaaaaaw", "AWWW!", "r"], ["two neutron stars", "TWIRL!", "b"], ["they made gold", "BLING!", "y"]], "19": [["a good detective needs clues", "HMMM!", "p"], ["big hug", "HUG!", "r"], ["they found me", "TA-DA!", "p"], ["i will not eat that", "YUCK!", "g"], ["whoosh the bus landed on a high", "WHOOSH!", "b"], ["the dome is opening", "CREAK!", "o"], ["that little dot jumped", "AHA!", "y"], ["well done detective abe", "BRAVO!", "b"], ["a new neighbour", "HELLO!", "p"], ["maybe it is you", "HOORAY!", "y"]], "20": [["changed places again", "TA-DA!", "b"], ["it becomes clouds", "PLOP!", "b"], ["from cows when they burp", "MOOO!", "g"], ["excuse me", "BURP!", "o"], ["becomes a diamond", "BLING!", "b"], ["press the diamond button", "CLICK!", "r"], ["the bus landed on an iceberg", "CLINK!", "b"], ["standing on a giant diamond", "WOW!", "y"], ["it is raining diamonds", "TINKLE!", "b"], ["can i eat one", "CRUNCH!", "r"], ["take your sunglasses", "SIZZLE!", "o"], ["they dance all day", "WHOOSH!", "o"], ["dance on my rings", "LA LA!", "p"]], "21": [["yellow hats", "YIPPEE!", "y"], ["and then they fall", "PLOP!", "b"], ["it looks like a burger bun", "YUM!", "o"], ["splish splash", "SPLASH!", "b"], ["balls of ice", "OUCH!", "b"], ["you only need a bottle", "DRIP!", "b"], ["burn holes in your hat", "SSSS!", "g"], ["i have square snow", "CLACK!", "r"], ["i throw mushballs", "SPLAT!", "o"], ["your rings disappear", "OH NO!", "y"], ["the snow goes up first", "WHOOSH!", "b"], ["rain of glass", "CLINK!", "b"], ["the biggest umbrella", "POP!", "r"], ["ting tang", "TING!", "y"], ["like a cooking pot", "CLANG!", "o"], ["you can jump in it", "SPLASH!", "b"], ["best rain safari ever", "HOORAY!", "g"]], "22": [["people have found more than 6 000", "WOW!", "y"], ["take the magic bus", "HONK!", "y"], ["the sea may be made of lava", "BLOOP!", "r"], ["a star is very bright", "FLASH!", "y"], ["when i dance around the sun", "TUG!", "o"], ["bravo that is the planet", "BRAVO!", "g"], ["its line makes a dip", "DING!", "y"], ["a ghost planet", "BOO!", "p"], ["the bus landed on a beach", "WHOOSH!", "b"], ["i am an alien world", "BEEP!", "g"], ["we will bake a cake", "YUM!", "y"], ["look behind the rock", "PSST!", "p"]], "23": [["i throw the ball in front", "WHOOSH!", "b"], ["at the end one more push", "PUSH!", "r"], ["why does it always fall down", "PLOP!", "r"], ["why do people not fall off", "HUH?", "p"], ["come and jump", "BOING!", "b"], ["you can hardly jump", "STOMP!", "o"], ["i give them a push", "WHEEE!", "y"], ["wheee again", "WHEEE!", "o"], ["the parachute is open", "POP!", "r"], ["we swing around ceres", "SWISH!", "g"], ["but our bus is magic", "ZOOM!", "o"], ["a flying crane", "WOW!", "y"], ["it stands on its wheels", "THUD!", "b"], ["there is a whole lake", "SPLASH!", "b"], ["everybody visits mars", "HMPH!", "p"]], "24": [["ahoy that is me", "AHOY!", "b"], ["spin you round and round", "WHOOSH!", "o"], ["but there are no fish", "GLUB!", "b"], ["and i am upside down", "TA-DA!", "y"], ["hold on we go up", "ZOOM!", "o"], ["now you float", "WHOOSH!", "b"], ["i can fly", "WHEEE!", "y"], ["i am a ballerina", "TWIRL!", "p"], ["plop again", "PLOP!", "b"], ["you are ready for space", "HOORAY!", "g"], ["a nappy", "HEE HEE!", "o"], ["lift off", "KABOOM!", "r"], ["do not bump into it", "CLICK!", "b"], ["i can turn somersaults", "WHEEE!", "b"], ["i want a space hug", "HUG!", "r"], ["i swallowed it", "GULP!", "b"], ["flying bread", "YUM!", "y"], ["it sticks to you like jelly", "SPLOSH!", "b"], ["works like a vacuum cleaner", "SLURP!", "p"], ["two hours every day", "HUFF!", "r"], ["the bands pull her down", "PUFF!", "b"], ["with a ball of water", "PING!", "y"], ["a jet backpack", "PSSSH!", "b"], ["oh sorry that was a sun storm", "ACHOO!", "r"], ["dolphins came to say hello", "SPLASH!", "b"], ["even with the nappy", "YES!", "g"], ["do not forget to visit me too", "AHEM!", "p"]], "25": [["rumble rumble", "RUMBLE!", "o"], ["a house on mars yes", "YES!", "g"], ["whoosh the door slides", "WHOOSH!", "b"], ["we looked for perseverance here", "WOW!", "y"], ["it is finished", "BURP!", "g"], ["it is raining rocks", "EEK!", "p"], ["ouch my rings", "OUCH!", "r"], ["too cold", "BRRR!", "b"], ["cough cough", "COUGH!", "o"], ["my hair", "EEK!", "p"], ["beep the table", "BEEP!", "g"], ["in a hole", "WHAT?", "p"], ["ta da a glass house", "TA-DA!", "y"], ["creak creak", "CREAK!", "r"], ["walks right in", "ZIP!", "p"], ["the ground opens in layers", "WHOA!", "o"], ["the lamp turns green", "DING!", "g"], ["moon you are a genius", "YEAH!", "y"], ["honk honk", "HONK!", "y"], ["real red land bump", "BUMP!", "o"], ["it grows like a soap bubble", "BLOOP!", "b"], ["shiny", "CRACKLE!", "b"], ["dig here", "CRUNCH!", "o"], ["it did it 16 times", "PUFF!", "g"], ["hello hello", "HELLO!", "b"], ["lamps on click", "CLICK!", "y"], ["i planted potatoes", "YUM!", "g"], ["bang bang bang", "BANG!", "r"], ["zoom the magic bus", "ZOOM!", "b"], ["ping ping", "PING!", "g"], ["i have a cave", "HOORAY!", "y"], ["build the same house on you", "BOING!", "g"], ["good night everybody", "ZZZ…", "b"], ["psst a golden letter", "PSST!", "p"]], "26": [["zoom the flying bus", "ZOOM!", "b"], ["welcome darlings", "TA-DA!", "p"], ["i will just jump down", "HOP!", "g"], ["stop nobody", "STOP!", "r"], ["ping the glass lift", "PING!", "g"], ["my ground is about 467", "SIZZLE!", "r"], ["crunch it comes back", "CRUNCH!", "r"], ["that was my lunch box", "SNIFF!", "b"], ["brave robots landed", "BEEP!", "g"], ["acid rain on the ground", "OUCH!", "r"], ["it never gets there", "PUFF!", "y"], ["an umbrella for nothing", "HUH?", "p"], ["too hot higher", "PHEW!", "r"], ["the air presses just like at home", "WHOOSH!", "b"], ["that is like a nice spring day", "AHHH!", "g"], ["pffff pop", "POP!", "b"], ["just air the air", "PFFF!", "b"], ["you are the balloon", "BLOOP!", "p"], ["a huge silver ship", "WHOOSH!", "b"], ["a flying house", "WOW!", "y"], ["with my elbow", "OOPS!", "o"], ["two robot balloons flew", "HOORAY!", "y"], ["no bulky spacesuit", "WOOHOO!", "y"], ["the clouds race by", "WHOOSH!", "b"], ["she also spins backwards", "HEE HEE!", "b"], ["differently darling", "HMPH!", "p"], ["i will drop little robots", "PLOP!", "r"], ["i will catch cloud drops", "SNAP!", "g"], ["boom boom boom", "BOOM!", "p"], ["the hottest party in the solar system", "YEAH!", "y"], ["zoooom what is that", "ZOOOM!", "o"], ["my turn my turn", "ME! ME!", "o"]]};</script>
 <script>
 // Which chapters this page can show. A chapter with "base" lives in this site (its comic-data.js and img/ are in that folder);
 // a chapter with "url" lives on another page.
 window.COMIC_CFG = window.COMIC_CFG || {
   three: '../',
-  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}, 5: {title: 'Where did Earth\'s robot go?', base: 'ch5/'}, 6: {title: 'Who is controlling the helicopter?', base: 'ch6/'}, 7: {title: 'Who is coming in the school bus?', base: 'ch7/'}, 8: {title: 'Who is coming in the school bus? Part 2', base: 'ch8/'}, 9: {title: 'Where is the Milky Way?', base: 'ch9/'}}
+  chapters: {1: {title: 'Finding Pluto', base: 'ch1/'}, 2: {title: 'Is Jupiter Fat?', base: 'ch2/'}, 3: {title: 'Is Mars Safe from Asteroids?', base: 'ch3/'}, 4: {title: 'What did Mars Gift Abe & Moon?', base: 'ch4/'}, 5: {title: 'Where did Earth\'s robot go?', base: 'ch5/'}, 6: {title: 'Who is controlling the helicopter?', base: 'ch6/'}, 7: {title: 'Who is coming in the school bus?', base: 'ch7/'}, 8: {title: 'Who is coming in the school bus? Part 2', base: 'ch8/'}, 9: {title: 'Where is the Milky Way?', base: 'ch9/'}, 10: {title: 'How Did the Solar System Get Its Name?', base: 'ch10/'}, 11: {title: 'What Is a Constellation?', base: 'ch11/'}, 12: {title: 'Is a Shooting Star Hitting Our Bus?', base: 'ch12/'}, 13: {title: 'Why Are We Following the Comet?', base: 'ch13/'}, 13.5: {title: 'Colours and Sizes of the Planets', base: 'ch13b/'}, 14: {title: 'Can We Ride Our Bus on the Ring of Saturn?', base: 'ch14/'}, 15: {title: 'What Are the Moons of Saturn?', base: 'ch15/'}, 16: {title: 'Do Any of Saturn’s Moons Have Water?', base: 'ch16/'}, 17: {title: 'What Is on the Far Side of Saturn?', base: 'ch17/'}, 18: {title: 'Why Is Uranus Tilted to Its Side?', base: 'ch18/'}, 19: {title: 'Who Made Uranus Tilt?', base: 'ch19/'}, 20: {title: 'Why Is There Diamond Rain on Uranus and Neptune?', base: 'ch20/'}, 21: {title: 'What Kinds of Rain Fall on Other Worlds?', base: 'ch21/'}, 22: {title: 'What Are Exoplanets?', base: 'ch22/'}, 23: {title: 'What Are We Searching For on Mars?', base: 'ch23/'}, 24: {title: 'The Life of an Astronaut', base: 'ch24/'}, 25: {title: 'Can Abe Build a House on Mars?', base: 'ch25/'}, 26: {title: 'Can We Live in the Clouds of Venus?', base: 'ch26/'}}
 };
 </script>
 <script>
 {
 const CFG = window.COMIC_CFG;
 const META = {
-  1: {facts: 77, endH: 'The end of Chapter 1!', endP: 'Next time on Galaxy News: is Jupiter really fat? Find out in Chapter 2.'},
+  1: {facts: 79, endH: 'The end of Chapter 1!', endP: 'Next time on Galaxy News: is Jupiter really fat? Find out in Chapter 2.'},
   2: {facts: 58, endH: 'The end of Chapter 2!', endP: 'Two asteroids are heading this way! Is Mars safe? Chapter 3 is coming soon.'},
   3: {facts: 35, endH: 'The end of Chapter 3!', endP: 'Mars sent a gift down by parachute! What is inside? Find out in Chapter 4.'},
   4: {facts: 9, factsEnd: 75, endH: 'The end of Chapter 4!', endP: 'Earth\'s robot rover ran off with the new telescope! Where did it go? Find out in Chapter 5.'},
@@ -192,8 +201,27 @@ const META = {
   6: {facts: 10, factsEnd: 23, endH: 'The end of Chapter 6!', endP: 'Beep beep! Who is coming in the school bus? Find out in Chapter 7.'},
   7: {facts: 6, factsEnd: 51, endH: 'The end of Chapter 7!', endP: 'Beep beep! Who is coming in the school bus next? Find out in Chapter 8.'},
   8: {facts: 4, factsEnd: 25, endH: 'The end of Chapter 8!', endP: 'Everyone is on the flying bus! But where is the Milky Way? Find out in Chapter 9.'},
-  9: {facts: 8, factsEnd: 27, endH: 'The end of Chapter 9!', endP: 'What a trip through the galaxy! But how did the Solar System get its name? Chapter 10 is coming soon.'}
+  9: {facts: 8, factsEnd: 27, endH: 'The end of Chapter 9!', endP: 'What a trip through the galaxy! But how did the Solar System get its name? Find out in Chapter 10.'},
+  10: {facts: 4, factsEnd: 23, endH: 'The end of Chapter 10!', endP: 'The Solar System is named after Sol, our Sun! But what is a constellation? Find out in Chapter 11.'},
+  11: {facts: 3, factsEnd: 53, endH: 'The end of Chapter 11!', endP: 'Look out! Is a shooting star hitting our bus? Find out in Chapter 12.'},
+  12: {facts: 3, factsEnd: 26, endH: 'The end of Chapter 12!', endP: 'It is a comet! Why are we following it? Find out in Chapter 13.'},
+  13: {facts: 3, factsEnd: 38, endH: 'The end of Chapter 13!', endP: 'Saturn is right in front of us! Can we ride our bus on his ring? Find out in Chapter 14.'},
+  14: {facts: 3, factsEnd: 34, endH: 'The end of Chapter 14!', endP: 'Saturn has 293 moons! What are they like? Find out in Chapter 15.'},
+  15: {facts: 3, factsEnd: 34, endH: 'The end of Chapter 15!', endP: 'One moon has a secret. Do any of Saturn’s moons have water? Find out in Chapter 16.'},
+  16: {facts: 4, factsEnd: 35, endH: 'The end of Chapter 16!', endP: 'Fountains of water in space! But what is on the far side of Saturn? Find out in Chapter 17.'},
+  17: {facts: 3, factsEnd: 50, endH: 'The end of Chapter 17!', endP: 'Look at Uranus! Why is he tilted to his side? Find out in Chapter 18.'},
+  18: {facts: 6, factsEnd: 60, endH: 'The end of Chapter 18!', endP: 'One of our friends made him tilt! But who? Find out in Chapter 19.'},
+  19: {facts: 6, factsEnd: 53, endH: 'The end of Chapter 19!', endP: 'The case stays open. But why does it rain diamonds? Find out in Chapter 20.'},
+  20: {facts: 6, factsEnd: 54, endH: 'The end of Chapter 20!', endP: 'Diamonds are not the only strange rain! What kinds of rain fall on other worlds? Find out in Chapter 21.'},
+  13.5: {facts: 9, factsEnd: 65, endH: 'The break is over!', endP: 'Back on the bus! Can we ride on the ring of Saturn? Find out in Chapter 14.'},
+  21: {facts: 5, factsEnd: 63, endH: 'The end of Chapter 21!', endP: 'Those faraway worlds are called exoplanets! What are they? Find out in Chapter 22.'},
+  22: {facts: 5, factsEnd: 83, endH: 'The end of Chapter 22!', endP: 'Breaking news from Mars! What are we searching for there? Find out in Chapter 23.'},
+  23: {facts: 5, factsEnd: 85, endH: 'The end of Chapter 23!', endP: 'Abe wants to be an astronaut! How do astronauts live? Find out in Chapter 24.'},
+  24: {facts: 5, factsEnd: 139, endH: 'The end of Chapter 24!', endP: 'Mars needs a house! Can Abe build one? Find out in Chapter 25.'},
+  25: {facts: 12, factsEnd: 95, endH: 'The end of Chapter 25!', endP: 'Venus is having a party, but nobody may land! How does that work? Find out in Chapter 26.'},
+  26: {facts: 8, factsEnd: 71, endH: 'The end of Chapter 26!', endP: 'Mercury wants a party too! Why do we need sunglasses AND a winter coat? Find out in Chapter 27.'},
 };
+const no = n => +n === 13.5 ? '13b' : '' + n, label = n => (+n === 13.5 ? 'Bonus ' : 'Chapter ') + no(n), chList = () => Object.keys(CFG.chapters).map(Number).sort((a, b) => a - b);   // 13.5 is the bonus chapter 13b
 let D = [], CH = 1, BASE = '', FACTS = 76, FACTS_END = 1e9, LAST = 0;
 const DATA = {};
 const stage = document.getElementById('stage');
@@ -302,16 +330,17 @@ function overlay(o){
 function buildScene(i){
   const s = D[i], sc = document.createElement('div'); sc.className = 'scene';
   const list = [];
-  for (const L of s.layers){
-    if (!L.src) continue;
-    const im = new Image(); im.src = BASE + L.src; im.alt = ''; im.decoding = 'async';
+  const pic = L => {
+    const im = new Image(); im.src = BASE + (RM && L.still || L.src); im.alt = ''; im.decoding = 'async';
     Object.assign(im.style, {left:L.x+'%', top:L.y+'%', width:L.w+'%', height:L.h+'%'});
     sc.appendChild(im); list.push({el:im, fx:L.fx, kind:'layer'});
-  }
+  };
+  for (const L of s.layers) if (L.src && !L.top) pic(L);
   for (const o of s.overlays){
     const el = overlay(o); sc.appendChild(el);
     list.push({el, fx:o.fx, kind:o.type, inner:el.firstChild});
   }
+  for (const L of s.layers) if (L.src && L.top) pic(L);   // little faces that sit on a speech bubble
   return {sc, list};
 }
 function fit(list){
@@ -389,13 +418,41 @@ function play(it, e){
 function say(text){ if (text) live.textContent = text; }
 function hush(){}
 
+/* ---------- comic sound words (from Abe's comic kit): BOING! next to the bubble it belongs to ---------- */
+const plain = t => t.toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const POPCOL = {y: 'yellow', r: 'red', b: 'blue', g: 'green', p: 'purple', o: 'orange'};
+let bangT = 0;
+function bang(list){
+  clearTimeout(bangT); if (!window.KIT || !window.COMIC_POPS || !scene) return; let hit = null, by = null;
+  for (const it of list){ const t = plain(it.el._tx.textContent); hit = (COMIC_POPS[CH] || []).find(q => t.includes(q[0])); if (hit){ by = it; break; } }
+  if (!hit) return; const sc = scene, o = by.el._o;
+  bangT = setTimeout(() => {
+    if (scene !== sc) return; const R = sc.getBoundingClientRect(); if (!R.width) return; const px = r => [(r.left - R.left) / R.width * 100, (r.top - R.top) / R.height * 100, (r.right - R.left) / R.width * 100, (r.bottom - R.top) / R.height * 100];
+    const hard = [], soft = []; for (const it of els){ if (it.el.style.visibility === 'hidden') continue; const q = px(it.el.getBoundingClientRect()); if (it.kind !== 'layer') hard.push(q); else if (q[2] - q[0] < 45 && q[3] - q[1] < 75) soft.push(q); }
+    const bx = px(by.el.getBoundingClientRect()), tip = o.adj ? [o.x + o.w / 2 + o.adj[0] / 1e5 * o.w, o.y + o.h / 2 + o.adj[1] / 1e5 * o.h] : [(bx[0] + bx[2]) / 2, bx[3] + 14];
+    const W = 21, H = W * .625 * 16 / 9; let best = null, bs = 1e9;
+    for (let x = W / 2 + 1; x <= 99 - W / 2; x += 3) for (let y = H / 2 + 1; y <= 99 - H / 2; y += 4){
+      const d = Math.hypot(x - tip[0], (y - tip[1]) * 9 / 16); let v = Math.abs(d - 17) * 1.2 + (d < 12 ? 40 : 0);
+      const ov = (q, w) => { const a = Math.min(x + W / 2, q[2]) - Math.max(x - W / 2, q[0]), b = Math.min(y + H / 2, q[3]) - Math.max(y - H / 2, q[1]); if (a > 0 && b > 0) v += w * a * b / (W * H); };
+      hard.forEach(q => ov(q, 220)); soft.forEach(q => ov(q, 70)); if (v < bs){ bs = v; best = [x, y]; }
+    }
+    if (bs > 95) return;   // the page is full: better no word than a hidden bubble
+    sc.querySelectorAll('.bang').forEach(e => e.remove());
+    const c = KIT.drawBurst(hit[1], POPCOL[hit[2]] || 'yellow'); c.setAttribute('aria-hidden', 'true'); c.className = 'bang'; const a = (hit[1].length * 37 + cur * 13) % 22 - 11;
+    Object.assign(c.style, {position: 'absolute', left: best[0] - W / 2 + '%', top: best[1] - H / 2 + '%', width: W + '%', height: 'auto', zIndex: 9, pointerEvents: 'none'}); sc.appendChild(c);
+    const f = (k, op, y = 0) => ({transform: `translateY(${y}cqw) rotate(${a}deg) scale(${k})`, opacity: op});
+    c.animate(RM ? [f(1, 1), {...f(1, 1), offset: .9}, f(1, 0)] : [f(.1, 1), {...f(1.22, 1), offset: .06}, {...f(.93, 1), offset: .1}, {...f(1, 1), offset: .14}, {...f(1, 1, -.6), offset: .88}, f(.9, 0, -1)], {duration: 2600, easing: 'ease-out', fill: 'forwards'}).onfinish = () => c.remove();
+  }, RM ? 0 : 420);
+}
+if (window.KIT){ KIT.loadWordFont(); let tea = null; document.querySelectorAll('[data-tea]').forEach(b => { b.onclick = () => { tea = tea || KIT.createTeaPage({line: 'If Cosmic Abe made you smile, you can treat him to a cup.'}); tea.open(); }; }); }
+
 /* ---------- navigation ---------- */
 function updateUi(){
   const pageNo = Math.max(cur, 1);
   document.getElementById('pnum').textContent = pageNo;
   document.getElementById('slider').value = pageNo;
   document.getElementById('prev').disabled = cur === 0 && step === 0;
-  document.getElementById('chap').textContent = 'Chapter ' + CH + ': ' + (cur >= FACTS && cur < FACTS_END ? 'Space facts' : CFG.chapters[CH].title);
+  document.getElementById('chap').textContent = label(CH) + ': ' + (cur >= FACTS && cur < FACTS_END ? 'Space facts' : CFG.chapters[CH].title);
   if (cur > 0) store.set('page.' + CH, cur);
 }
 function show(i, k, animate){
@@ -423,7 +480,7 @@ function speakVisible(){
   for (const it of els) if (it.el._tx && it.el.style.visibility !== 'hidden' && !it.fx.some(e => e.step === 0 && e.cls === 'entr')) say(it.el._tx.dataset.say);
 }
 function runStep(k, entering){
-  if (entering) speakVisible();
+  if (entering) speakVisible(); bang(els.filter(it => it.el._tx && (entering && it.el.style.visibility !== 'hidden' || it.fx.some(e => e.step === k && e.cls === 'entr'))));
   for (const it of els){
     for (const e of it.fx){
       if (e.step !== k) continue;
@@ -466,15 +523,15 @@ function makeCard(kind, html){
 function coverCard(){
   const saved = parseInt(store.get('page.' + CH) || (CH === 1 ? store.get('page') : '') || '0', 10);
   const c = makeCard('cover', `<div class="row">
-      <button class="big" data-go="1">Start Chapter ${CH}:<br>${CFG.chapters[CH].title}</button>
+      <button class="big" data-go="1">Start ${label(CH)}:<br>${CFG.chapters[CH].title}</button>
       ${saved > 1 && saved <= LAST ? `<button class="big alt" data-go="${saved}">Keep reading<br>from page ${saved}</button>` : ''}
     </div>`);
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => start(+b.dataset.go));
   updateUi(); document.getElementById('prev').disabled = true;
 }
 function endCard(){
-  const m = META[CH] || {}, nx = CFG.chapters[CH + 1];
-  const nextBtn = !nx ? '' : nx.url ? `<a class="big" href="${nx.url}#chapter-${CH + 1}" target="_blank" rel="noopener" style="text-decoration:none">Chapter ${CH + 1}: ${nx.title}</a>` : `<button class="big" data-ch="${CH + 1}">Chapter ${CH + 1}: ${nx.title}</button>`;
+  const m = META[CH] || {}, nn = chList().find(k => k > CH), nx = CFG.chapters[nn];
+  const nextBtn = !nx ? '' : nx.url ? `<a class="big" href="${nx.url}#chapter-${no(nn)}" target="_blank" rel="noopener" style="text-decoration:none">${label(nn)}: ${nx.title}</a>` : `<button class="big" data-ch="${nn}">${label(nn)}: ${nx.title}</button>`;
   const c = makeCard('end', `<h1>${m.endH || 'The end!'}</h1>
     <p>${m.endP || ''}</p>
     <div class="row">${nextBtn}<button class="big alt" data-go="1">Read it again</button><button class="big alt" data-go="${FACTS}">Look at the space facts</button></div>`);
@@ -521,22 +578,29 @@ document.addEventListener('keydown', e => {
 const chBtn = document.getElementById('chap'), chMenu = document.getElementById('chmenu'), to3d = document.getElementById('to3d');
 function buildMenu(){
   chMenu.innerHTML = '';
-  for (const [n, c] of Object.entries(CFG.chapters)){
+  for (const n of chList()){
+    const c = CFG.chapters[n];
     const el = document.createElement(c.url ? 'a' : 'button');
-    el.innerHTML = '<small></small><span></span>'; el.querySelector('small').textContent = 'Chapter ' + n; el.querySelector('span').textContent = c.title;
+    el.innerHTML = '<small></small><span></span>'; el.querySelector('small').textContent = label(n); el.querySelector('span').textContent = c.title;
     if (+n === CH) el.className = 'cur';
-    if (c.url){ el.href = c.url + '#chapter-' + n; el.target = '_blank'; el.rel = 'noopener'; }
+    if (c.url){ el.href = c.url + '#chapter-' + no(n); el.target = '_blank'; el.rel = 'noopener'; }
     else el.onclick = () => { chMenu.classList.remove('on'); openChapter(+n); };
     chMenu.appendChild(el);
   }
 }
-chBtn.onclick = e => { e.stopPropagation(); buildMenu(); const o = !chMenu.classList.contains('on'); chMenu.classList.toggle('on', o); chBtn.setAttribute('aria-expanded', o); };
+// keep the list inside the window; it scrolls when the chapters do not all fit
+function fitMenu(){
+  chMenu.style.maxHeight = Math.max(140, innerHeight - chMenu.getBoundingClientRect().top - 10) + 'px';
+  const c = chMenu.querySelector('.cur'); if (c) chMenu.scrollTop = c.offsetTop - (chMenu.clientHeight - c.offsetHeight) / 2;
+}
+addEventListener('resize', () => { if (chMenu.classList.contains('on')) fitMenu(); });
+chBtn.onclick = e => { e.stopPropagation(); buildMenu(); const o = !chMenu.classList.contains('on'); chMenu.classList.toggle('on', o); if (o) fitMenu(); chBtn.setAttribute('aria-expanded', o); };
 document.addEventListener('click', e => { if (!chMenu.contains(e.target)) { chMenu.classList.remove('on'); chBtn.setAttribute('aria-expanded', false); } });
 function openChapter(n){
   const c = CFG.chapters[n]; if (!c || c.url) return;
   CH = n; BASE = c.base || '';
-  try { history.replaceState(null, '', '#chapter-' + n); } catch(e){}
-  to3d.href = CFG.three + '#chapter-' + n;
+  try { history.replaceState(null, '', '#chapter-' + no(n)); } catch(e){}
+  to3d.href = CFG.three + '#chapter-' + no(n);
   const ready = () => {
     D = DATA[n]; LAST = D.length - 1; FACTS = ((META[n] || {}).facts || D.length) - 1; FACTS_END = ((META[n] || {}).factsEnd || 1e9) - 1;
     slider.max = LAST; document.getElementById('ptot').textContent = ' of ' + LAST;
@@ -550,9 +614,9 @@ function openChapter(n){
   sc.onerror = () => { stage.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:auto 0 45% 0;text-align:center;color:#fff">This chapter could not be loaded.</p>'); };
   document.head.appendChild(sc);
 }
-const fromHash = () => { const m = /chapter-(\d+)/.exec(location.hash); return m ? +m[1] : null; };
+const fromHash = () => { const m = /chapter-(\d+b?)/.exec(location.hash); return m ? +m[1].replace('13b', '13.5') : null; };
 addEventListener('hashchange', () => { const n = fromHash(); if (n && n !== CH && CFG.chapters[n] && !CFG.chapters[n].url) openChapter(n); });
-{ const want = fromHash(); const local = Object.keys(CFG.chapters).map(Number).filter(n => !CFG.chapters[n].url);
+{ const want = fromHash(); const local = chList().filter(n => !CFG.chapters[n].url);
   openChapter(want && local.includes(want) ? want : local[0]); }
 }
 </script>

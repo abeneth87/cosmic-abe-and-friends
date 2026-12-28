@@ -67,9 +67,13 @@ defineChapter(7, {
       ['pluto', 'This is Charon, my biggest moon.']]);
     go({demo: 'duo'}, [
       ['pluto', 'And here we are together. Can you see my big heart?'],
-      ['moon', 'Aww… Pluto has a heart!']]);
+      ['moon', 'Aww… Pluto has a heart!'],
+      ['pluto', 'And now, fly over me! This film is made from real photos.', 'pluto'],
+      ['abe', 'I feel like I am in the spaceship!', 'pluto']]);
     go({demo: 'arrokoth'}, [
-      ['pluto', 'And this is Arrokoth. It looks like two pancakes stuck together!']]);
+      ['pluto', 'And this is Arrokoth. It looks like two pancakes stuck together!'],
+      ['pluto', 'The robot came closer and closer. Look how it turns!', 'arrokoth'],
+      ['moon', 'Ha ha! A tumbling snowman!', 'arrokoth']]);
     go({demo: 'nh', page: 'nh'}, [
       ['abe', "That's so cool!"],
       ['earth', 'What else do you want to know?'],
@@ -124,6 +128,8 @@ defineChapter(7, {
       ['earth', 'It has everything it needs: a heat shield, a parachute, and instruments to study the air.']]);
     go({demo: 'titan', page: 'titan'}, [
       ['saturn', 'It went to my biggest moon, Titan. It floated down through thick orange air.'],
+      ['saturn', 'And it took photos all the way down. This is what it saw!', 'titan'],
+      ['moon', 'Hills! And river beds! And round stones!', 'titan'],
       ['abe', 'So it is still sitting there, on Titan?!'],
       ['saturn', 'Yes! Someday you can come and visit us.'],
       ['abe', 'Sure, Saturn! We will come.']]);

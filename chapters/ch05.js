@@ -102,6 +102,8 @@ defineChapter(5, {
     table({terrain: 'korolev', shot: 'close'}, [
       ['abe', 'Whoa, the table is changing! Is that ice?'],
       ['mars', 'Yes, near my north pole. This is Korolev Crater. It is full of water ice, 1.8 km thick!'],
+      ['mars', 'Look, now we fly over the real crater!', 'korolev'],
+      ['abe', 'It looks like a giant bowl of ice cream!', 'korolev'],
       ['moon', 'No robot here…']]);
     table({terrain: 'npole', shot: 'close'}, [
       ['abe', 'Looks cool…'],
@@ -157,6 +159,8 @@ defineChapter(5, {
       ['mars', 'A robot signal! It is in Jezero Crater!'],
       ['moon', 'What is that fan shape on the side?'],
       ['mars', 'A river delta. Billions of years ago a river flowed into a lake here.'],
+      ['mars', 'And this is the real place. The water came in through that deep valley.', 'jezero'],
+      ['moon', 'I can almost hear it splash!', 'jezero'],
       ['abe', "That's where our telescope is. Come on, let's go!"]]);
 
     jez({cut: true, shot: 'rover'}, [

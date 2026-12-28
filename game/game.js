@@ -34,7 +34,7 @@ const save = {
 /* ---------------- styles and on-screen parts ---------------- */
 const css = document.createElement('style');
 css.textContent = `
-body.gaming .tools,body.gaming #tMenu,body.gaming #tGrown,body.gaming #storyBar,body.gaming #xbar,body.gaming .bub,body.gaming #scope{display:none!important}
+body.gaming .tools,body.gaming #tMenu,body.gaming #storyBar,body.gaming #xbar,body.gaming .bub,body.gaming #scope{display:none!important}
 #gHud{position:fixed;inset:0;z-index:18;pointer-events:none;display:none;font-family:Fredoka,sans-serif;color:#eaf6ff}
 body.gaming #gHud{display:block}
 #gSkip{line-height:1!important;padding-top:0!important;padding-bottom:0!important;align-items:center;justify-content:center;min-height:44px}body.cine #gSkip{display:flex!important}
@@ -232,7 +232,15 @@ function gameMusic(on){
   };
   plan(); snd.timer = setInterval(plan, 150);
 }
+// what each sound looks like as a comic word: word, colour, seconds before it may come again
+const SOUND_WORDS = {dj: ['WHEEE!', 'b', 9], dust: ['TING!', 'y', 14], break: ['KAPOW!', 'r', 2], shard: ['TA-DA!', 'y', 1], open: ['DING!', 'g', 4], free: ['HOORAY!', 'g', 1], swing: ['WHOOSH!', 'b', 2], catch: ['GOTCHA!', 'y', 1], pulse: ['ZAP!', 'p', 9], bump: ['BONK!', 'r', 1.2], crack: ['CRACK!', 'o', 5], wall: ['ZOOM!', 'o', 7], dash: ['ZOOM!', 'r', 2.5], dustpop: ['POOF!', 'o', 1.5], geyser: ['WHOOSH!', 'b', 3], valve: ['CLANK!', 'o', 1], icefall: ['CRASH!', 'b', 1.5], finish: ['HOORAY!', 'r', 2]};
+const LAB_WORDS = {shard: ['CLICK!', 'g', .6], open: ['CLUNK!', 'b', 1], dust: ['POP!', 'y', .8], finish: ['HOORAY!', 'r', 2]}, wordAt = {};
+function bang(word, col = 'y', gap = 2){   // a comic word beside Abe, or in the middle when he is not in the picture
+  if (!CA.popOn || !P.pos || (wordAt[word] || -99) > G.t - gap && (wordAt[word] || -99) <= G.t) return; wordAt[word] = G.t;
+  CA.popOn(word, col, {pos: P.pos, cy: 1.1, root: {visible: true, scale: {y: 1}}}, .9);
+}
 function sfx(kind){
+  if (G.on && !G.paused){ const w = (L && L.sat ? LAB_WORDS : SOUND_WORDS)[kind]; if (w) bang(...w); }
   const ctx = actx(); if (!ctx || !snd.sfx) return; ctx.resume();
   const t = ctx.currentTime, out = snd.sfx;
   const tone = (f, at, dur, type = 'sine', vol = .2, f2) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + at + dur); g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(vol, t + at + .01); g.gain.exponentialRampToValueAtTime(.0001, t + at + dur); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + dur + .05); };
@@ -318,6 +326,7 @@ function gameChar(key){
   const keep = CA.characters[key]; const c = CA.makeChar(key); CA.characters[key] = keep;
   if (c.real){ c.real.visible = false; c.inner.visible = true; }
   if (c.hit) c.hit.visible = false;
+  if (CA.viewChar) CA.viewChar(c);
   return c;
 }
 function labelSprite(text, color = '#ffd166'){
@@ -2183,12 +2192,15 @@ function chunks(line){
   for (let i = 0; i < n; i++){ const part = w.slice(i * size, (i + 1) * size).join(' ').replace(/[.…]+$/, i < n - 1 ? '' : '$&'); out.push([who, (i ? '…' : '') + part + (i < n - 1 ? '…' : '')]); }
   return out;
 }
+const LINE_WORDS = [[/^Beep/, 'BEEP!', 'g'], [/^Click!/, 'CLICK!', 'y'], [/spring pushes/, 'POP!', 'r'], [/springs open\.$/, 'SPROING!', 'g'], [/^Smashed it/, 'SMASH!', 'r'], [/^My shield! Beaten|^Melted, by|My dust devils, gone/, 'GRRR!', 'p'], [/Break the three|Freeze!$/, 'ZAP!', 'p'], [/^Look, Abe! Mars/, 'WOW!', 'o'],
+  [/^Watch out|^Careful/, 'EEK!', 'r'], [/^It passed|lights are green/, 'YES!', 'g'], [/CubeSat is finished/, 'TA-DA!', 'y'], [/^Vesta sent us|boots are magnetic/, 'CLANK!', 'b'], [/^Wow\./, 'WOW!', 'y'], [/pulse|throwing ice/, 'WHOOSH!', 'b'], [/dragged Pluto|pulled iron rocks/, 'OH NO!', 'p']];
 function say(lines){ for (const l of lines) ui.sayQ.push(...chunks(l)); if (ui.sayT <= 0) nextLine(); }
 function nextLine(){
   const cap = document.getElementById('cap');
   const ln = ui.sayQ.shift();
   if (!ln){ cap.classList.remove('on'); ui.sayT = 0; return; }
   const [who, text] = ln; cap.textContent = '';
+  for (const [k, w, col] of LINE_WORDS) if (k.test(text)){ setTimeout(() => { if (G.on && !G.paused) bang(w, col, 3); }, 350); break; }
   if (who){ const b = document.createElement('b'); b.textContent = (L.speak[who] || who) + ': '; if (who === 'rogue') b.style.color = '#5a1d06'; cap.appendChild(b); }
   cap.appendChild(document.createTextNode(text)); cap.classList.add('on');
   ui.sayT = CHUNK_T + Math.max(0, text.split(' ').length - 4) * .2;
@@ -2744,7 +2756,7 @@ function codexAnim(){
 function joinRescued(){
   const key = L.rescue.key; if (hasPal(key)) return;
   addPal(key, L.captive);
-  L.goal.light(); L.goal.fx.setColor('#7df9ff'); L.goal.fx.list.forEach(sp => sp.material.opacity = 1);
+  bang('DING!', 'y', 1); L.goal.light(); L.goal.fx.setColor('#7df9ff'); L.goal.fx.list.forEach(sp => sp.material.opacity = 1);
   say(L.rescue.join);
 }
 function startSwing(s){

@@ -131,6 +131,9 @@ defineChapter(1, {
     scene('pluto', P4, [
       ['pluto', 'Hey guys!! Welcome to my home!'],
       ['abe', 'Hey Pluto! Thanks for having us!'],
+      ['pluto', 'Do you want to see my home from the air? Here is a film!', 'pluto'],
+      ['abe', 'Wow! You have mountains made of ice!', 'pluto'],
+      ['pluto', 'A robot flew past me and took the photos. I said cheese!', 'pluto'],
       ['moon', 'Hey… Where have you been for the last 3 days?'],
       ['venus', 'Yeah… We were worried about you…'],
       ['pluto', 'Oh!! I am all good!'],

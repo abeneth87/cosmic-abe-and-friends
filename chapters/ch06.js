@@ -99,7 +99,9 @@ defineChapter(6, {
       ['earth', 'A message takes between 4 and 20 minutes, because Mars is so far away.']]);
     jez({act: 'tour'}, [
       ['earth', 'Now watch it fly!'],
-      ['', 'Ingenuity made the first powered flight on another planet on 19 April 2021. Its last flight was on 18 January 2024.']]);
+      ['', 'Ingenuity made the first powered flight on another planet on 19 April 2021. Its last flight was on 18 January 2024.'],
+      ['earth', 'NASA made a film of it. Look how it takes off!', 'ingenuity'],
+      ['moon', 'Fly, little helicopter, fly!', 'ingenuity']]);
     jez({}, [
       ['abe', "That's a lot! But we still don't know about the rover…"],
       ['earth', "Let's take the telescope and the rover to my place."],
