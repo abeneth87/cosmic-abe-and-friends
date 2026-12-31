@@ -4903,7 +4903,7 @@ PLACE21.home26 = {ch: 26, key: 'home26', lead: 'venus', land: LAND26, light: [1.
     // Mercury's zoom line
     { const V = [], I = [], UV = [], n = 90; for (let i = 0; i <= n; i++) for (const s of [0, 1]){ V.push(i, s, 0); UV.push(i / n, s); } for (let i = 0; i < n; i++){ const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.setIndex(I); P.zm = new THREE.Mesh(G, shade9('void main(){ float k = sin(vU.y * 26.) * .5 + .5; vec3 c = mix(vec3(1., .36, .02), vec3(1., .8, .25), k); gl_FragColor = vec4(c, vU.x * (.75 + .25 * k) * smoothstep(0., .1, vU.y) * smoothstep(1., .9, vU.y)); }', {}, {side: THREE.DoubleSide})); P.zm.frustumCulled = false; P.zm.userData.noOutline = true; g.add(P.zm); P.zn = n; }
     P.s = {p: 0, z: 0}; },
-  beat(P, b, animate){ if (!animate) P.snap = 1; if (animate && b.f && b.f.zoom && !P.zw) P.s.z = 0; P.zw = b.f && b.f.zoom; const A = characters.abe; if (b.f && b.f.party && A.play) try { A.play('dance', 60); } catch (e){} },
+  beat(P, b, animate){ if (!animate) P.snap = 1; if (animate && b.f && b.f.zoom && !P.zw) P.s.z = 0; P.zw = b.f && b.f.zoom; const A = characters.abe; if (b.f && b.f.party && A.play && (chapter === 26 || (animate && idx === 0))) try { A.play('dance', chapter === 26 ? 60 : 4); A.forced.party = true; } catch (e){} },
   tick(P, b, dt, t){ const f = b.f || {}, s = P.s, sn = P.snap; P.snap = 0; const pt = f.party ? 1 : 0; s.p = sn ? pt : E26(s.p, pt, dt, 2); P.U.P.value = s.p; P.sk.D.value = 1 - s.p * .72; P.sk.W.value = t * .02; puffTick26(P, t * 1.4); if (C6.bus.g) C6.bus.g.visible = false; P.L.visible = !!f.lab; P.Y.visible = s.p > .3; P.g1.rotation.y = t * .4; P.g2.rotation.y = -t * .1; P.dr.forEach((d, i) => { d.position.y = 2.45 + Math.sin(t * 1.3 + i * 2) * .14; d.rotation.z = Math.sin(t + i) * .1; }); P.dp.scale.setScalar(1 + Math.sin(t * 5) * .06);
     if (P.Y.visible){ P.ba.rotation.y = t * .6; P.bm.forEach((o, i) => { o.rotation.z = Math.sin(t * .9 + i * 1.3) * .5; o.rotation.x = Math.cos(t * .7 + i) * .25 + .18; }); const be = Math.pow(Math.abs(Math.sin(t * 3.4)), 6); P.sp.forEach(c => c.scale.set(1 + be * .08, 1 + be * .5, 1 + be * .08)); P.bn.forEach(q => { const u = q.userData; q.position.set(u.x, u.y + Math.sin(t * 1.1 + u.p) * .3, u.z); q.rotation.z = Math.sin(t + u.p) * .12; }); const o = _o; P.cq.forEach(([x, u0, z, v, a], i) => { const u = (u0 + t * v) % 1; o.position.set(x + Math.sin(t * 1.4 + a) * .6, 11 - u * 11, z); o.rotation.set(t * 2.4 + a, t * 1.7 + a * 2, a); o.scale.setScalar(1); o.updateMatrix(); P.cf.setMatrixAt(i, o.matrix); }); P.cf.instanceMatrix.needsUpdate = true; } const L = Math.round(s.p * 20) / 20; if (L !== P.lp){ P.lp = L; PL.on.light = [1.0 - L * .28, .9 - L * .25, .35]; lightsFor(); }
     P.zm.visible = !!f.zoom; if (f.zoom) s.z += sn ? 2.2 : dt; },
@@ -5603,6 +5603,7 @@ function speakerColor(k){ return SPEC[k] ? SPEC[k].c : '#41719c'; }
 function showBeat(i, animate){
   const prevB = S[idx];
   const b = S[i]; idx = i;
+  { const A = characters.abe; if (A.forced && A.forced.party && !(chapter === 26 && b.f && b.f.party)) A.forced = null; }
   hush(); clearTimeout(autoTimer);
   finishTweens();
   const lay = place(b, animate, i > 0 ? prevB : null);
@@ -6224,6 +6225,7 @@ function startChapter(n, fromStart){
   document.getElementById('chapCard').classList.remove('on'); document.getElementById('endCard').classList.remove('on');
   const bootEl = document.getElementById('boot'); if (bootEl) bootEl.remove(); document.body.classList.remove('booting');
   startMusic(); started = true;
+  characters.abe.forced = null;   // a new chapter: Abe stands and breathes
   buildChapter(n); rebuildSeek();
   let at0 = fromStart ? 0 : parseInt(store.get('beat.' + n) || '0', 10);
   if (!(at0 > 0 && at0 < S.length - 1)) at0 = 0;
