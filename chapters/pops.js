@@ -481,5 +481,236 @@ I will catch cloud drops|SNAP!|g
 Boom, boom, boom|BOOM!|p|mid
 The hottest party in the Solar System!|YEAH!|y
 Zoooom! What is that|ZOOOM!|o|mid
-My turn, my turn|ME! ME!|o`
+My turn, my turn|ME! ME!|o`,
+27: `
+One last dance|HOORAY!|p|mid
+My feet hurt|OUCH!|p
+Will there be cake|YUM?|o
+turn on the light|CLICK!|y
+Hop, hop, hop|BOING!|g|mid
+Follow me! Faster|ZIP!|o
+I am melting|DRIP!|b
+Are we there yet|YAWN!|p
+I know this stone house|OH!|y
+ZOOM! He is back|ZOOM!|o|mid|1200
+Hi! Bye! Hi again|HI! HI!|y
+Already?|HUH?|b
+I have waved at you|WAVE!|o
+None. Who could keep up|HA HA!|o
+Sunglasses on|COOL!|y|mid
+It goes golden, brown, black|PFFF!|r|mid|3000
+By day, my ground|SIZZLE!|r
+into the dark|STEP!|p|mid
+woolly hats on|BRRR!|b|mid
+At night I drop|SHIVER!|b
+Now this is a holiday|AAAH!|b
+warmer than my best summer|HEE HEE!|p
+That is a LOT|GASP!|p
+Mercury has none|ZZZ!|p|mid
+Happy birthday, Mercury|HOORAY!|y|mid
+longer than your year|WHAT?!|p
+Two birthdays every day|YUM!|p
+draws a line|SWISH!|y|mid
+Tea time|SLURP!|b|mid
+The roof begins to smoke|UH-OH!|r|mid|1500
+Left, right, left, right|TAP TAP!|y|mid
+too tired to walk|PUFF!|r
+Beep beep|BEEP!|y|mid
+Back in a second|OOPS!|o
+pulls his whole stone house|ZOOM!|o|mid|600
+Clank! Six big wheels|CLANK!|o|mid|700
+Pop, pop, pop|POP!|p|mid|500
+side by side, after the line|RUMBLE!|y|mid
+Icicles!|CRACK!|b|mid|900
+Feels like home|MMM!|b
+The cake melts|DRIP!|p|mid|900
+FOLLOW THE LINE|WHOA!|r
+Just right|PHEW!|g
+So much light|WOW!|y
+We are out of water|OH NO!|b
+A bucket goes down|CREAK!|o|mid
+Something sparkles|PING!|b|mid|900
+ICE?! Next to|WOW!|b
+Fill the tanks|GLUG!|b
+One ice cube|CLINK!|b
+I have a big heart|BOOM!|r
+Knock, knock|KNOCK!|y|mid
+two shining robots|BEEP!|g|mid
+A house that never stops|TAP TAP!|o
+Earth blushes|AWWW!|p|mid
+without a helmet|YES!|g
+who switched off that part|GULP!|p`,
+28: `
+Who switched off that part|HUH?|p
+It was not me|NOPE!|o
+is a BLACK HOLE|OOOH!|y
+My knees are just|WOBBLE!|r
+Everybody on the bus|HOORAY!|p|mid
+Do not stop|BYE-BYE!|o
+flying bus leaves Mercury|VROOM!|y|mid
+pack a toothbrush|OH NO!|b
+Hold on tight|WHEEE!|g
+The bus lands on a lookout|WHOOSH!|b|mid
+It is so dark|WOW!|p
+Mine is prettier|HMPH!|y
+Then I need five snacks|YUM!|o
+My turn! BOING|BOING!|o|mid
+That is a big dip|WHOA!|o
+Bye-bye, little ball|WHIRL!|b|mid
+You could jump so high|HOP!|g
+Sorry, Abe|OOF!|o
+a cow and a pony|MOOO!|y
+the scale gives up|SPROING!|r|mid|300
+I did not eat anything|HEY!|r
+it is gone|GULP!|p
+why it is BLACK|AHA!|y
+It squeezes|SQUEEZE!|o|mid|900
+As small as a marble|EEK!|b
+Can I play with it|ROLL!|o
+Is it a wall|KNOCK?|b
+Question one: done|TICK!|g
+Snack one|MUNCH!|o
+One day it has no more fuel|UH-OH!|r
+The outside explodes|BOOM!|r|mid|700
+What a goodbye party|WOW!|b
+Phew|PHEW!|g
+like dresses|TA-DA!|p
+Question two: done|TICK!|g
+Three, two, one|WHOOSH!|r|mid
+longer and longer|STREEETCH!|y|mid|800
+like a noodle|SLURP!|y
+Now I am hungry again|GRRR!|o
+clock is getting slower|TICK… TOCK…|r|mid
+Goodbye, little rocket|SNIFF!|b
+Question three: done|TICK!|g
+a giant vacuum cleaner|SLURP!|r
+nobody falls in|YES!|g
+as cold as me|BRRR!|b
+Please come back|BRRR!|o
+So we are safe|AAAH!|p
+Question four: done|TICK!|g
+Clue one|AHA!|y
+NOW it has a real ring|OOOH!|y
+What shoots out there|ZOOOM!|b|mid
+I want a race|ZIP!|o
+Clue two|HMM?|y
+who is invisible|BOO!|p
+It holds them all|TA-DA!|y
+That star turns so fast|ZOOM!|b
+Clue three|AHA!|y
+like a doughnut|YUM!|o
+Five questions. Five answers|HOORAY!|p|mid
+zero snacks left|BURP!|o
+not scared any more|AAAH!|b
+Wait! What is that|LOOK!|o
+A pink cloud|WOW!|p|mid`
+};
+
+// Only for the comics: lines that are written differently on Abe's slides. The comics look here first, then in the list above.
+window.POPS_SLIDES = {
+1: `
+Didn’t You Know|OH NO!|p
+forgot to Bring the Cooling|OOPS!|p
+We should stay cool|COOL!|b
+Thanks Your majesty|TA-DA!|y
+You are you alright|WHOOSH!|y
+Why are you spinning|WHOOSH!|y
+Still cold & Shivering|BRRR!|b
+Pluto Calls Jupiter as Fat|GASP!|r
+Did you just call me BIG|STOMP!|r
+Can You come down from your stone house|KNOCK!|y
+We are going to Pluto|WHOOSH!|b`,
+2: `
+No Point in Explaining|STOMP!|r
+Woah.. What are those|WOW!|p
+Wow.. Mars.. You have|WOW!|y
+Jupiter in the Race track|GO!|g
+Show us what you got|WHOOSH!|o
+Let’s go meet Earth|YAY!|g
+Is Mars going to be hit|OH NO!|r`,
+3: `
+That won’t hit us|PHEW!|g
+They look like Peanut|GOTCHA!|g
+what if they hit|OH NO!|p
+many cool things about Deimos|TA-DA!|y
+I want you to open it|TA-DA!|y
+Wow.. Mars|WOW!|b`,
+4: `
+Wow.. Thanks Mars|WOW!|y
+Vroom.. Vroom|VROOM!|r
+playing with his robot toys|OH NO!|r`,
+5: `
+where the Toy has gone|ZOOM!|r
+Looks Cool|COOL!|b
+I get huge dust storms|WHOOSH!|o
+Wow.. So big|WOW!|y
+How big is this|GULP!|p
+I know this place|AHA!|g`,
+6: `
+This will land in a few seconds|WHIRR!|b
+They need to push enough air|WHOOSH!|b
+many times faster than an Earth|WHIRR!|y
+That’s taller than a house|WOW!|y
+So cool at night|BRRR!|b
+It’s too big in front|UH-OH!|r
+Woah.. So many|WOW!|p
+I have got a surprise friend|TA-DA!|g`,
+7: `
+Someone we found recently|TA-DA!|p
+sitting there in Titan|BRRR!|o
+Bye Guys|BYE!|y
+looks like a shooting star|WHOOSH!|b
+looks like a Rubber Duck|QUACK!|y
+But it bounced, and landed|BOING!|r`,
+8: `
+we are going to see a big hole|BOOM!|r
+What just happened|FLASH!|y
+hit it with a 100 kg|CRASH!|r
+Everyone is here|YAY!|p`,
+9: `
+And how big is this|WOW!|b
+You want the full direction|OKAY!|g
+But We don’t know much about you|HMMM!|p
+Staying cool|COOL!|b
+Happy young days|HOORAY!|y`,
+10: `
+Okay.. Let’s go|WHOOSH!|b
+Wait.. Wait|WAIT!|r
+That’s nice to know|AHA!|y
+You still haven’t told us|HEY!|p`,
+11: `
+That’s cool.. But|HMMM!|p
+Oh.. That’s cool|COOL!|b`,
+12: `
+The shooting star missed us|PHEW!|g
+There is no such thing as|HUH?|p
+smart Mars|HA HA!|r`,
+13: `
+in 1531, 1607 and 1682|AHA!|y
+wait until you see the tai|WOW!|b
+brought it back to Earth|FLOP!|p
+hit a comet on purpose|BOOM!|r
+It was very stinky|POOH!|g`,
+14: `
+No.. It is not a solid road|OOPS!|p
+who landed on my moon Titan|BUMP!|o
+Like a tiny|WHEEE!|b
+The pieces come together|TWIRL!|b
+just a floating ring of ice|WOW!|y
+Wow.. Really|WOW!|p`,
+15: `
+A big rock hit him|BONK!|r
+like a cookie half in|YUM!|y
+People sent two explorers|WHOOSH!|o
+Each one gave them a push|WHEEE!|y
+under his parachutes|POOF!|p
+I am a bird|FLAP!|y
+she dived into my clouds|WHOOSH!|b`,
+16: `
+But the cracks are warm|HMMM!|r
+Fountains! He is spraying|WHOOSH!|b
+It is just like home|BRRR!|b
+They shoot water vapour|WHOOSH!|b
+A snowman with a ring|TA-DA!|g
+there is a whole ocean|WOW!|b`
 };

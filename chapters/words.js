@@ -403,5 +403,42 @@ window.WORDS = {
     ['Slow is elegant', 'Elegant', 'Beautiful in a calm and simple way'],
     ['there is a laboratory', 'Laboratory', 'A room where scientists test things'],
     ['With tongs', 'Tongs', 'A tool with two arms to pick things up']
+  ],
+  27: [
+    ['Mercury already waits at a start line', 'Start line', 'The line where a race begins'],
+    ['Noon on Mercury', 'Noon', 'The middle of the day, when the Sun is highest'],
+    ['Sunglasses on', 'Sunglasses', 'Dark glasses that protect your eyes from bright light'],
+    ['I have almost no air', 'Atmosphere', 'The air around a planet. It works like a blanket'],
+    ['now it is midnight at your flag', 'Midnight', 'The middle of the night'],
+    ['That line has a name', 'Terminator', 'The line between day and night on a planet'],
+    ['6 kilometres an hour', 'Speed', 'How far something goes in one hour'],
+    ['into the first stone house', 'Laboratory', 'A room where scientists test things'],
+    ['And I will pull the lever', 'Lever', 'A stick that you push or pull to make a machine work'],
+    ['Park here, at my pole', 'Pole', 'The very top or the very bottom of a planet'],
+    ['the craters are deep and black', 'Crater', 'A round hole made when a space rock hits the ground'],
+    ['There is a microscope', 'Microscope', 'A tool that makes very small things look big'],
+    ['a giant heart of metal', 'Core', 'The middle part of a planet'],
+    ['Perhaps comets brought it', 'Comet', 'A ball of ice and dust that flies around the Sun']
+  ],
+  28: [
+    ['is a BLACK HOLE', 'Black hole', 'A place where gravity is so strong that not even light can get out'],
+    ['more than 1,500 light-years', 'Light-year', 'How far light travels in one year. It is a distance, not a time'],
+    ['lands on a lookout', 'Lookout', 'A place where you stand to see far'],
+    ['This trampoline is space', 'Trampoline', 'A big, bouncy net to jump on'],
+    ['That is gravity. Mister', 'Gravity', 'The pull that brings things together'],
+    ['step on the scale', 'Scale', 'A machine that shows how heavy you are'],
+    ['Now we use a torch', 'Torch', 'A small lamp that you hold in your hand'],
+    ['It squeezes', 'Squeeze', 'To press something hard, so that it gets smaller'],
+    ['called the event horizon', 'Event horizon', 'The edge of a black hole. Behind it, nothing comes back'],
+    ['This is a supernova', 'Supernova', 'The giant explosion of a big star'],
+    ['it has no more fuel', 'Fuel', 'What a star, a car or a rocket uses to keep going'],
+    ['really call it spaghettification', 'Spaghettification', 'To be pulled long and thin, like spaghetti'],
+    ['giant vacuum cleaner', 'Vacuum cleaner', 'A machine that sucks up dust from the floor'],
+    ['our galaxy, the Milky Way', 'Galaxy', 'A huge family of stars. Ours is called the Milky Way'],
+    ['Like detectives', 'Detective', 'A person who finds clues to solve a mystery'],
+    ['even in X-rays', 'X-rays', 'Light that your eyes cannot see. Doctors use it to look at bones'],
+    ['Jets! They come', 'Jet', 'A thin, very fast stream of gas'],
+    ['with somebody who is invisible', 'Invisible', 'Something that you cannot see'],
+    ['Radio dishes all around me', 'Radio dish', 'A big bowl that catches radio waves from space']
   ]
 };

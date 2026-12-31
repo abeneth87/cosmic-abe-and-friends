@@ -35,6 +35,9 @@ restrictions above:
     (shortened). The comet film is by ESA/Rosetta/MPS for OSIRIS Team
     MPS/UPD/LAM/IAA/SSO/INTA/UPM/DASP/IDA, GIF by Jacint Roger Perez,
     CC BY-SA 4.0 (made smaller). You may reuse those two under their licences.
+  - Films in Chapter 28: stars around Sagittarius A* (sgra), Max Planck Institute
+    for Extraterrestrial Physics; black hole M87* (m87), M. Wielgus and the EHT
+    Collaboration. Both belong to their makers
   - Fredoka and Comic Neue fonts from Google Fonts, SIL Open Font Licence
   - The Mars 2020 Perseverance rover 3D model in chapters/ch04/perseverance, by NASA/JPL-Caltech,
     from NASA's 3D resources (science.nasa.gov); used under NASA's media guidelines

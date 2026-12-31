@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosmic Abe &amp; Friends: picture library</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px clamp(12px,3vw,40px) 60px;background:#0d1433;color:#eef2ff;font:16px/1.4 "Baloo 2",system-ui,sans-serif}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 4px}h2{margin:30px 0 10px;font-size:22px;color:#ffd23f}p{margin:0 0 12px;max-width:70ch;color:#c9d3f5}
+input{font:inherit;padding:10px 14px;width:min(100%,340px);border-radius:10px;border:2px solid #6f7fc4;background:#fff;color:#111}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.places .g,.films .g{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+figure{margin:0;background:#5d6f9e;border-radius:12px;overflow:hidden}figure img{display:block;width:100%;height:130px;object-fit:contain;padding:8px}
+.places img{padding:0;object-fit:cover}figcaption{background:#17204a;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}figcaption b{display:block;font-size:15px}
+</style></head><body>
+<h1>Picture library</h1><p>Every cartoon, prop and place is here once. All comic scenes call these pictures by name, so a new picture with the same file name changes every scene.</p>
+<input id="q" type="search" placeholder="Find a picture, e.g. jupiter" aria-label="Find a picture"><div id="o"></div><p style="margin-top:36px;font-size:14px">© 2026 Abe. All rights reserved. Space photos: NASA, ESA and their partners.</p>
+<script src="library.js"></script><script src="uses.js"></script><script>
+const T={friends:'Friends',props:'Props',places:'Places and photos',signs:'Words and small drawings',films:'Films'},o=document.getElementById('o');
+function draw(){const q=document.getElementById('q').value.trim().toLowerCase();o.innerHTML='';
+ for(const k in T){const L=Object.entries(LIBRARY).filter(([n,f])=>f.startsWith(k+'/')&&n.includes(q)).sort((a,b)=>((USES[b[0]]||[0])[0]-(USES[a[0]]||[0])[0]));if(!L.length)continue;
+  const s=document.createElement('section');s.className=k;s.innerHTML=`<h2>${T[k]} (${L.length})</h2>`;const g=document.createElement('div');g.className='g';
+  for(const [n,f] of L){const u=USES[n]||[0,[]],e=document.createElement('figure');e.innerHTML=`<img loading="lazy" alt="" src="${f}"><figcaption><b>${n}</b>${u[0]?`called ${u[0]}×<br>Chapter${u[1].length>1?'s':''} ${u[1].join(', ')}`:'ready for a new chapter'}</figcaption>`;g.append(e)}
+  s.append(g);o.append(s)}}
+document.getElementById('q').oninput=draw;draw();
+</script></body></html>

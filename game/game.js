@@ -1768,7 +1768,7 @@ function buildLab(){
   const space = new THREE.Group(); space.position.set(0, 400, 0); space.visible = false; g.add(space); L.space = space;
   {
     const sun = new THREE.DirectionalLight('#fff6e6', 1.5); sun.position.set(40, 30, 30); space.add(sun); space.add(new THREE.HemisphereLight('#bcd4ff', '#0b0e14', .5));
-    const etex = new THREE.TextureLoader().load('tex/earth.webp'); etex.colorSpace = THREE.SRGBColorSpace;
+    const etex = CA.realTex('earth');   // the same picture as in the story
     const earth = new THREE.Mesh(new THREE.SphereGeometry(60, 64, 48), new THREE.MeshStandardMaterial({map: etex, roughness: .9})); earth.position.set(0, -68, -20); earth.rotation.set(Math.PI / 2 - .35, 0, .3); space.add(earth); L.earth = earth;   // tipped so the camera sees oceans and land, not the polar ice
     const atm = LOOK.halo(60, '#5fa8ff', 1, 1.1); atm.position.copy(earth.position); space.add(atm);
     const r = CA.rng(9), sp = new THREE.BufferGeometry(), pts = []; for (let i = 0; i < 900; i++){ const v = V3(r() - .5, r() - .2, r() - .5).normalize().multiplyScalar(180); pts.push(v.x, v.y, v.z); } sp.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
